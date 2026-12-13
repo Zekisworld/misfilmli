@@ -26,7 +26,8 @@ export async function POST(req: Request) {
       a: String(d.a).slice(0, 80), b: String(d.b).slice(0, 120),
       q: (d.q ?? []).slice(0, 3).map((x: any) => String(x ?? '').slice(0, 1500)),
       sprache: d.sprache === 'Hochdeutsch' ? 'Hochdeutsch' : 'Schweizerdeutsch',
-      laenge: String(d.laenge), x: d.x ?? {}, brief: String(d.brief ?? '').slice(0, 400),
+      laenge: String(d.laenge), x: d.x ?? {},
+      personen: Math.min(6, Math.max(1, Math.round(Number(d.personen) || 1))), brief: String(d.brief ?? '').slice(0, 400),
       widmung: String(d.widmung ?? '').slice(0, 200),
     };
     const { total, lines } = priceOf(data);

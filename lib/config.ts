@@ -12,7 +12,7 @@ export const EXTRAS: Record<string, { chf: number; title: string }> = {
   lied: { chf: 25, title: 'Euer eigenes Lied im Abspann' },
   buch: { chf: 15, title: 'Bilderbuch als PDF' },
   hoer: { chf: 15, title: 'Hörspiel zum Kinderfilm' },
-  person: { chf: 5, title: 'Weitere Person im Film' },
+  person: { chf: 5, title: 'Weitere Personen im Film' },
 };
 
 export const SCENE_SECONDS = 5;
@@ -35,6 +35,11 @@ export function priceOf(data: any): { total: number; lines: { title: string; chf
     if (!on || !EXTRAS[k]) continue;
     if (k === 'hoer' && !kid) continue;
     if (k === 'brief' && kid) continue;
+    if (k === 'person') {
+      const n = Math.min(6, Math.max(1, Math.round(Number(data?.personen) || 1)));
+      lines.push({ title: `Weitere Personen im Film (${n})`, chf: EXTRAS.person.chf * n });
+      continue;
+    }
     lines.push({ title: EXTRAS[k].title, chf: EXTRAS[k].chf });
   }
   return { total: lines.reduce((a, b) => a + b.chf, 0), lines };

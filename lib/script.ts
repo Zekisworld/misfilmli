@@ -22,7 +22,7 @@ export async function writeScript(data: any, changeRequest?: string | null, prev
 
 Angaben des Kunden:
 Schenkende Person: ${data.a}
-Beschenkte Person(en): ${data.b}
+Beschenkte Person(en): ${data.b}${data.x?.person ? `\nZusätzliche Figuren im Film: ${data.personen ?? 1} (Namen stehen bei den beschenkten Personen)` : ''}
 Empfänger: ${data.fuer}
 Anlass: ${data.anlass}
 Filmwelt (nur bei Kinderfilmen): ${data.welt || 'frei wählen, passend zum Anlass'}

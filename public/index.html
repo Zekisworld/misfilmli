@@ -365,7 +365,7 @@ const extras=[
  {k:'lied',t:'Euer eigenes Lied im Abspann',p:25,d:'Ein Lied über eure Geschichte, dazu als MP3 zum Behalten.'},
  {k:'buch',t:'Bilderbuch als PDF',p:15,d:'Eure Geschichte als illustriertes Buch mit rund 12 Seiten.'},
  {k:'hoer',t:'Hörspiel zum Kinderfilm',p:15,d:'Die Geschichte als Hörspiel zum Einschlafen, rund 10 Minuten.'},
- {k:'person',t:'Weitere Person im Film',p:5,d:'Kinder, Grosseltern oder Haustier als zusätzliche Figur.'}
+ {k:'person',t:'Weitere Personen im Film',p:5,d:'Zwei Personen sind inbegriffen. Jede weitere Figur, zum Beispiel Kinder, Grosseltern oder Haustier, kostet CHF 5.'}
 ];
 
 const faqs=[
@@ -380,13 +380,13 @@ const faqs=[
 
 /* Anlässe */
 $('#occ').innerHTML=groups.map(g=>`<div class="group"><h3><i style="background:${g.c}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15c-5-3.4-7-5.6-7-8a3.2 3.2 0 0 1 7-1.3A3.2 3.2 0 0 1 16 7c0 2.4-2 4.6-7 8z" fill="#fff"/></svg></i>${g.t}</h3><div class="tags">${g.o.map(o=>`<button data-occ="${o}">${o}</button>`).join('')}</div></div>`).join('');
-$('#xgrid').innerHTML=extras.map(x=>`<div class="x${x.star?' star':''}"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true">${icons[x.k]||''}</svg></span><h3>${x.t}</h3><p>${x.d}</p><span class="pr">+ ${chf(x.p)}</span></div>`).join('');
+$('#xgrid').innerHTML=extras.map(x=>`<div class="x${x.star?' star':''}"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true">${icons[x.k]||''}</svg></span><h3>${x.t}</h3><p>${x.d}</p><span class="pr">+ ${chf(x.p)}${x.k==='person'?' pro Person':''}</span></div>`).join('');
 $('#tiers').innerHTML=lengths.map(l=>`<div class="tier${l.top?' top':''}">${l.top?'<span class="tag">Am häufigsten gewählt</span>':''}<span class="len">${l.k} Minuten</span><span class="p">${chf(l.p)}</span><ul><li>Erzähler auf Schweizerdeutsch oder Hochdeutsch</li><li>Filmplakat inbegriffen</li></ul><button class="btn${l.top?'':' ghost'}" data-open data-len="${l.k}">Diesen Film erstellen</button></div>`).join('');
 $('#faq').innerHTML=faqs.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
 $('#gifts').innerHTML=['Geschenk für Freundin oder Freund','Geschenk für Kinder','Geschenk für Mama','Geschenk für jemanden, der alles hat','Geschenk für Eltern','Geschenk für Grosseltern'].map(g=>`<li><a href="#anlaesse">${g}</a></li>`).join('');
 
 /* Bestellablauf */
-const s={fuer:'',anlass:'',welt:'',a:'',b:'',q:['','',''],fotos:[],sprache:'Schweizerdeutsch',laenge:'3:00',x:{},brief:'',widmung:'',mail:''};
+const s={fuer:'',anlass:'',welt:'',a:'',b:'',q:['','',''],fotos:[],sprache:'Schweizerdeutsch',laenge:'3:00',x:{},personen:1,brief:'',widmung:'',mail:''};
 let i=0;
 const nameB=()=>s.b||'die beschenkte Person';
 const steps=[
@@ -398,13 +398,13 @@ const steps=[
  {t:'Lade eure Fotos hoch',h:'Ein bis vier Fotos pro Person, Gesicht gut sichtbar.',ok:()=>s.fotos.length,r:()=>`<label class="drop" for="f_fotos"><b>Fotos auswählen</b><br><span style="color:var(--mute)">JPG oder PNG, bis zu 8 Bilder</span></label><input id="f_fotos" type="file" accept="image/*" multiple hidden><div class="thumbs">${s.fotos.map(f=>`<img src="${f}" alt="Hochgeladenes Foto">`).join('')}</div><p class="note">Lade nur Fotos hoch, für die du die Einwilligung der abgebildeten Personen hast. Fotos von Kindern nur als erziehungsberechtigte Person. Die Fotos nutzen wir nur für deinen Film.</p>`},
  {t:'In welcher Sprache wird euer Film erzählt?',h:'Der Erzähler spricht den ganzen Film in dieser Sprache.',ok:()=>1,r:()=>`<div class="opts">${['Schweizerdeutsch','Hochdeutsch'].map(v=>`<button class="opt${s.sprache===v?' sel':''}" data-k="sprache" data-v="${v}">${v}</button>`).join('')}</div>`},
  {t:'Wie lang soll euer Film sein?',h:'Zwei Personen sind inbegriffen.',ok:()=>1,r:()=>`<div class="opts">${lengths.map(l=>`<button class="opt${s.laenge===l.k?' sel':''}" data-k="laenge" data-v="${l.k}"><span>${l.k} Minuten</span><span class="r">${chf(l.p)}</span></button>`).join('')}</div>`},
- {t:'Mach den Film noch persönlicher',h:'Alle Extras sind freiwillig.',ok:()=>1,r:()=>`<div class="opts" style="grid-template-columns:minmax(0,1fr)">${extras.filter(x=>x.k==='hoer'?kid():x.k==='brief'?!kid():1).map(x=>`<button class="opt${s.x[x.k]?' sel':''}" data-x="${x.k}"><span>${x.t}<small>${x.d}</small></span><span class="r">+ ${chf(x.p)}</span></button>`).join('')}</div>${s.x.brief?`<label class="fld">Dein Brief<textarea id="f_brief" data-f="brief" maxlength="400">${esc(s.brief)}</textarea><em><span id="bc">${s.brief.length}</span> von 400 Zeichen. Der Erzähler liest ihn in der gewählten Sprache vor.</em></label>`:''}`},
+ {t:'Mach den Film noch persönlicher',h:'Alle Extras sind freiwillig.',ok:()=>1,r:()=>`<div class="opts" style="grid-template-columns:minmax(0,1fr)">${extras.filter(x=>x.k==='hoer'?kid():x.k==='brief'?!kid():1).map(x=>`<button class="opt${s.x[x.k]?' sel':''}" data-x="${x.k}"><span>${x.t}<small>${x.d}</small></span><span class="r">+ ${chf(x.p)}${x.k==='person'?' pro Person':''}</span></button>`).join('')}</div>${s.x.person?`<label class="fld">Wie viele weitere Personen?<select id="f_personen" data-n="personen">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${s.personen===n?' selected':''}>${n} ${n===1?'Person':'Personen'}, + ${chf(n*5)}</option>`).join('')}</select><em>Lade auch von ihnen ein Foto hoch und nenne ihre Namen bei den Personen im Film.</em></label>`:''}${s.x.brief?`<label class="fld">Dein Brief<textarea id="f_brief" data-f="brief" maxlength="400">${esc(s.brief)}</textarea><em><span id="bc">${s.brief.length}</span> von 400 Zeichen. Der Erzähler liest ihn in der gewählten Sprache vor.</em></label>`:''}`},
  {t:'Deine Widmung',h:'Sie steht am Ende des Films.',ok:()=>1,r:()=>`<label class="fld">Widmung<input id="f_w" data-f="widmung" value="${esc(s.widmung)}" placeholder="Für ${esc(nameB())}, in Liebe"></label>`},
  {t:'Wohin dürfen wir euren Film schicken?',h:'Danach erstellen wir euer Filmplakat.',ok:()=>/\S+@\S+\.\S+/.test(s.mail),r:()=>`<label class="fld">Deine Mailadresse<input id="f_mail" type="email" data-f="mail" value="${esc(s.mail)}" autocomplete="email"><em>Hierhin kommen Drehbuch, Film und Rechnung.</em></label>`},
  {t:'Euer Filmplakat ist fertig',h:'So sieht euer Film aus. Das Plakat ist im Preis inbegriffen.',ok:()=>1,r:()=>`<div class="final"><div id="poster">${poster()}</div><div><ul class="sum">${lines().map(l=>`<li><span>${esc(l[0])}</span><span>${chf(l[1])}</span></li>`).join('')}<li class="t"><span>Total</span><span>${chf(total())}</span></li></ul><p class="note">Bezahlen mit TWINT oder Karte. Nach der Bestellung bekommst du das Drehbuch zur Freigabe. Mit der Bestellung akzeptierst du die <a href="/agb" target="_blank">AGB</a> und die <a href="/datenschutz" target="_blank">Datenschutzerklärung</a>.</p></div></div>`}
 ];
 
-function lines(){const l=lengths.find(x=>x.k===s.laenge);return [[`Film ${s.laenge} Minuten`,l.p],...extras.filter(x=>s.x[x.k]&&(x.k==='hoer'?kid():x.k==='brief'?!kid():1)).map(x=>[x.t,x.p])]}
+function lines(){const l=lengths.find(x=>x.k===s.laenge);return [[`Film ${s.laenge} Minuten`,l.p],...extras.filter(x=>s.x[x.k]&&(x.k==='hoer'?kid():x.k==='brief'?!kid():1)).map(x=>x.k==='person'?[`Weitere Personen im Film (${s.personen})`,x.p*s.personen]:[x.t,x.p])]}
 function total(){return lines().reduce((a,b)=>a+b[1],0)}
 function poster(){
  const w=worlds.find(x=>x.t===s.welt)||worlds[0];
@@ -462,6 +462,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const t=e.target;
+ if(t.dataset.n){s[t.dataset.n]=+t.value;upd();return}
  if(t.dataset.f){s[t.dataset.f]=t.value;if(t.id==='f_brief')$('#bc').textContent=t.value.length;upd()}
  if(t.dataset.q){s.q[+t.dataset.q]=t.value;upd()}
 });
