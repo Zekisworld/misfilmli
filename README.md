@@ -12,7 +12,7 @@ Personalisierte Animationsfilme als Geschenk, erzählt auf Schweizerdeutsch (Zü
    2. Kunde gibt frei oder wünscht eine Änderung (`/bestellung/...`), maximal zwei Änderungen
    3. Figuren aus den Fotos (fal.ai, Bildmodell)
    4. Ein Bild pro Szene, dann ein Clip pro Szene (fal.ai, Videomodell)
-   5. Erzählstimme pro Szene und Brief (Plapperi für Zürichdeutsch, fal.ai für Hochdeutsch)
+   5. Erzählstimme pro Szene und Brief (Suisse Speech für Zürichdeutsch, Plapperi als Reserve, fal.ai für Hochdeutsch)
    6. Extras, falls bestellt: Lied (Claude schreibt den Text, fal.ai die Musik), Bilderbuch als PDF (aus den Szenenbildern), Hörspiel (Claude schreibt die Geschichte, die Erzählstimme liest sie)
    7. Schnitt mit Musik, Widmung und Lied im Abspann (Shotstack)
    8. Film wartet auf deine Freigabe in `/admin`, dann Mail an den Kunden mit Film und Extras
@@ -34,7 +34,8 @@ Das Filmplakat im Bestellablauf wird im Browser gezeichnet (mit dem hochgeladene
 - **Stripe** (Zahlung), TWINT in den Zahlungsmethoden aktivieren
 - **Anthropic** (Drehbuch, Liedtext, Hörspielgeschichte)
 - **fal.ai** (Figuren, Bilder, Videos, Lied, hochdeutsche Stimme)
-- **Plapperi** (Zürichdeutsch)
+- **Suisse Speech** (Zürichdeutsch), 60 Gratisminuten zum Testen
+- **Plapperi** nur als Reserve, falls Suisse Speech ausfällt oder schlechter klingt
 - **Shotstack** (Schnitt)
 - **Resend** (Mails), Domain misfilmli.ch bestätigen
 
@@ -56,7 +57,8 @@ Mit dem kostenlosen Plan stattdessen einen externen Dienst wie cron-job.org nutz
 `https://misfilmli.ch/api/worker?key=DEIN_CRON_SECRET` aufruft.
 
 ### 6. Vor dem Start prüfen
-- **Plapperi:** Workspace ID und API Key aus dem Plapperi Studio eintragen. Der Anschluss folgt dem Ablauf des Studios (Übersetzung ins Zürichdeutsche, dann Sprachausgabe, jeweils als Auftrag mit Statusabfrage). Eine öffentliche API Dokumentation gibt es nicht: Vor dem Start bei plapperi@noxenum.io bestätigen lassen, welcher Schlüssel Header und welche Pfade für API Keys gelten, und bei Bedarf die `PLAPPERI_...` Variablen anpassen.
+- **Suisse Speech:** API Key unter suisse-speech.ch anlegen und als `SUISSE_API_KEY` eintragen. Stimme und Dialekt über `SUISSE_VOICE` und `SUISSE_DIALECT` wählen. Dokumentation: https://app.suisse-line.ch/api/v1/docs/
+- **Plapperi (Reserve):** Workspace ID und API Key aus dem Plapperi Studio eintragen. Der Anschluss folgt dem Ablauf des Studios (Übersetzung ins Zürichdeutsche, dann Sprachausgabe, jeweils als Auftrag mit Statusabfrage). Eine öffentliche API Dokumentation gibt es nicht: Vor dem Start bei plapperi@noxenum.io bestätigen lassen, welcher Schlüssel Header und welche Pfade für API Keys gelten, und bei Bedarf die `PLAPPERI_...` Variablen anpassen.
 - **fal.ai Modelle:** In `.env.example` stehen Vorschläge (`FAL_IMAGE_MODEL`, `FAL_VIDEO_MODEL`, `FAL_TTS_MODEL`, `FAL_MUSIC_MODEL`). Auf fal.ai prüfen, ob Namen und Eingabefelder noch stimmen, und in `lib/fal.ts` anpassen.
 - **Musik:** Eine lizenzfreie MP3 Datei als `MUSIC_URL` hinterlegen.
 - **Rechtsseiten:** Impressum, Datenschutz und AGB fehlen noch (Links in der Fusszeile von `public/index.html`).

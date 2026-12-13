@@ -8,7 +8,8 @@ const PROVIDERS = [
   ['Stripe Payments Europe Ltd.', 'Zahlungsabwicklung (Karte, TWINT)', 'Irland, USA'],
   ['Anthropic PBC', 'Erstellung von Drehbuch, Liedtext und Geschichte', 'USA'],
   ['Features & Labels Inc. (fal.ai)', 'Erstellung von Figuren, Bildern, Videos, Musik und hochdeutscher Stimme', 'USA'],
-  ['Noxenum GmbH (Plapperi)', 'Erzählstimme auf Schweizerdeutsch', 'Schweiz'],
+  ['Suisse Speech (Suisse Line)', 'Erzählstimme auf Schweizerdeutsch', 'Schweiz'],
+  ['Noxenum GmbH (Plapperi)', 'Erzählstimme auf Schweizerdeutsch (Reserve)', 'Schweiz'],
   ['Shotstack Pty Ltd.', 'Zusammenschnitt des Films', 'Australien, USA'],
   ['Resend Inc.', 'Versand von Mails', 'USA'],
 ];

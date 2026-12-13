@@ -2,16 +2,60 @@ import { env } from './config';
 import { speakGerman } from './fal';
 
 // Erzählstimme. Texte werden auf Hochdeutsch geschrieben.
-// Schweizerdeutsch: Plapperi übersetzt ins Zürichdeutsche und spricht es.
+// Schweizerdeutsch: Suisse Speech (Standard) oder Plapperi übersetzen in den Dialekt und sprechen.
+//   Umschalten mit VOICE_PROVIDER=suisse oder VOICE_PROVIDER=plapperi
 // Hochdeutsch: fal.ai spricht den Text direkt.
 
 export async function speak(text: string, sprache: string): Promise<Buffer> {
   if (sprache === 'Hochdeutsch') return speakGerman(text);
-  const ch = await plapperiTranslate(text);
-  return plapperiSpeak(ch);
+  if ((process.env.VOICE_PROVIDER || 'suisse') === 'plapperi') {
+    const ch = await plapperiTranslate(text);
+    return plapperiSpeak(ch);
+  }
+  return suisseSpeak(text);
 }
 
-// Plapperi (app.plapperi.ch, Noxenum GmbH)
+// Suisse Speech (suisse-speech.ch), Hosting in Zürich, Abrechnung pro Sekunde
+// Dokumentation: https://app.suisse-line.ch/api/v1/docs/
+// POST https://api.suisse-speech.ch/v1/tts, Header X-API-Key
+// Felder: text, model (studio = beste Qualität), voice, language, dialect, speed, format
+// Stimmen: anna, vera, lea, nora, mia, elin (Frauen), stefan, reto, lukas, jonas, andrin, felix (Männer)
+// Dialekte: zurich, bern, weitere laut Dokumentation
+async function suisseSpeak(text: string): Promise<Buffer> {
+  const base = (process.env.SUISSE_API_URL || 'https://api.suisse-speech.ch/v1').replace(/\/$/, '');
+  const bufs: Buffer[] = [];
+  for (const part of chunk(text, 1000)) {
+    const res = await fetch(`${base}/tts`, {
+      method: 'POST',
+      headers: { 'X-API-Key': env('SUISSE_API_KEY'), 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: part,
+        model: process.env.SUISSE_MODEL || 'studio',
+        voice: process.env.SUISSE_VOICE || 'anna',
+        language: 'de-CH',
+        dialect: process.env.SUISSE_DIALECT || 'zurich',
+        speed: Number(process.env.SUISSE_SPEED || '1.0'),
+        format: 'mp3',
+      }),
+    });
+    if (!res.ok) throw new Error(`Suisse Speech Fehler ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    const type = res.headers.get('content-type') || '';
+    if (!type.includes('json')) {
+      bufs.push(Buffer.from(await res.arrayBuffer()));
+      continue;
+    }
+    // Falls die API eine Adresse oder Base64 Daten zurückgibt
+    const j: any = await res.json();
+    const url = find(j, (_k, v) => typeof v === 'string' && /^https?:\/\//.test(v));
+    if (url) { bufs.push(Buffer.from(await (await fetch(url)).arrayBuffer())); continue; }
+    const b64 = find(j, (k, v) => typeof v === 'string' && /audio|base64|content/i.test(k) && v.length > 1000);
+    if (b64) { bufs.push(Buffer.from(String(b64).replace(/^data:audio\/\w+;base64,/, ''), 'base64')); continue; }
+    throw new Error(`Suisse Speech Antwort ohne Ton: ${JSON.stringify(j).slice(0, 200)}`);
+  }
+  return Buffer.concat(bufs);
+}
+
+// Plapperi (app.plapperi.ch, Noxenum GmbH), Reserve
 // Ablauf wie im Plapperi Studio: Auftrag starten, dann den Status abfragen, bis er "completed" ist.
 //   1. Übersetzung Hochdeutsch -> Zürichdeutsch: /workspaces/{id}/playground/translation/run
 //   2. Sprachausgabe:                             /workspaces/{id}/playground/synthetization/run
