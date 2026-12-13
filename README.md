@@ -52,9 +52,13 @@ Ereignisse: `checkout.session.completed` und `checkout.session.async_payment_suc
 Das Signing Secret als `STRIPE_WEBHOOK_SECRET` eintragen.
 
 ### 5. Worker jede Minute
-`vercel.json` ruft `/api/worker` jede Minute auf. Das braucht bei Vercel den Pro Plan.
-Mit dem kostenlosen Plan stattdessen einen externen Dienst wie cron-job.org nutzen, der jede Minute
-`https://misfilmli.ch/api/worker?key=DEIN_CRON_SECRET` aufruft.
+Die Produktion läuft, indem `/api/worker` jede Minute aufgerufen wird. Der Gratisplan von Vercel erlaubt das nicht, deshalb macht das ein externer Dienst:
+cron-job.org (kostenlos), neuer Cronjob, jede Minute, Adresse
+`https://misfilmli.ch/api/worker?key=DEIN_CRON_SECRET`
+
+Mit Vercel Pro kannst du stattdessen in `vercel.json` eintragen:
+`{"crons":[{"path":"/api/worker","schedule":"* * * * *"}]}`
+und in `app/api/worker/route.ts` `maxDuration` auf 300 erhöhen.
 
 ### 6. Vor dem Start prüfen
 - **Suisse Speech:** API Key unter suisse-speech.ch anlegen und als `SUISSE_API_KEY` eintragen. Stimme und Dialekt über `SUISSE_VOICE` und `SUISSE_DIALECT` wählen. Dokumentation: https://app.suisse-line.ch/api/v1/docs/
