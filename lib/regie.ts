@@ -1,0 +1,217 @@
+// Regiebücher: feste Qualitätsvorgaben pro Anlass.
+// Claude füllt nur die persönlichen Details ein, Ablauf, Bildsprache, Kamera und Ton sind vorgegeben.
+// Neue Erkenntnisse aus geprüften Filmen gehören hier hinein, nicht in den Prompt.
+
+export type Akt = { name: string; anteil: number; ziel: string };
+export type Regie = {
+  ton: string;
+  akte: Akt[];
+  bildwelt: string; // Englisch, für die Bild KI
+  pflicht: string[]; // Schlüsselbilder, die immer vorkommen
+  musik: string; // Englisch, Stil für das Lied
+  verboten?: string[];
+};
+
+const GRUPPE: Record<string, string> = {
+  Valentinstag: 'liebe', Jahrestag: 'liebe', Liebeserklärung: 'liebe', Heiratsantrag: 'liebe', Hochzeit: 'liebe', Hochzeitstag: 'liebe',
+  Geburtstag: 'familie', Geburt: 'familie', Taufe: 'familie', Muttertag: 'familie', Vatertag: 'familie', Grosseltern: 'familie',
+  Pensionierung: 'station', Lehrabschluss: 'station', Matura: 'station', 'Neues Zuhause': 'station', 'Neuer Job': 'station',
+  Dankeschön: 'dank', Abschied: 'dank', 'In Erinnerung': 'dank', 'Gute Besserung': 'dank',
+  Weihnachten: 'fest', Ostern: 'fest', Silvester: 'fest', 'Einfach so': 'fest',
+};
+
+const BASIS: Record<string, Regie> = {
+  liebe: {
+    ton: 'zärtlich, warm, mit leisem Humor, wie ein Liebesbrief, den man laut vorliest',
+    akte: [
+      { name: 'Wie alles begann', anteil: 0.25, ziel: 'der konkrete Ort und Moment des Kennenlernens' },
+      { name: 'Der Funke', anteil: 0.2, ziel: 'der Moment, in dem aus Bekanntschaft mehr wurde, das ist die Wendung des Films' },
+      { name: 'Unsere Welt', anteil: 0.35, ziel: 'die gemeinsamen Erlebnisse und Eigenheiten aus den Antworten, jede Szene ein anderes Detail' },
+      { name: 'Liebeserklärung', anteil: 0.2, ziel: 'heute, ein Detail vom Anfang kehrt zurück, Umarmung oder Kuss im Finale' },
+    ],
+    bildwelt: 'warm golden hour and soft evening light, rose, peach and warm amber palette, gentle bokeh, romantic but not kitschy',
+    pflicht: ['the place where they met', 'a close two shot of the couple looking at each other', 'a final embrace at sunset or under evening lights'],
+    musik: 'warm romantic acoustic pop ballad, gentle piano and guitar, heartfelt duet feeling',
+  },
+  familie: {
+    ton: 'herzlich, liebevoll und verschmitzt, wie eine Geschichte, die man sich am Familientisch erzählt',
+    akte: [
+      { name: 'Das ist unser Mensch', anteil: 0.25, ziel: 'die beschenkte Person in einer typischen Situation, an der man sie sofort erkennt' },
+      { name: 'Was wir zusammen lieben', anteil: 0.35, ziel: 'die gemeinsamen Unternehmungen aus den Antworten' },
+      { name: 'Die Familiengeschichte', anteil: 0.2, ziel: 'die Anekdote aus den Antworten als kleine Szene mit Pointe, das ist die Wendung' },
+      { name: 'Danke, dass es dich gibt', anteil: 0.2, ziel: 'alle zusammen, warmes Finale, ein Detail vom Anfang kehrt zurück' },
+    ],
+    bildwelt: 'cozy warm daylight, soft orange and honey tones, homely lived-in places, playful details in the background',
+    pflicht: ['the honored person in a typical everyday moment', 'the whole family together laughing', 'a warm group hug in the finale'],
+    musik: 'cheerful warm folk pop, acoustic guitar and light percussion, feel-good family song',
+  },
+  station: {
+    ton: 'stolz, aufmunternd und mit einem Augenzwinkern, wie eine gute Festrede',
+    akte: [
+      { name: 'Der Weg', anteil: 0.3, ziel: 'woher die Person kommt, die Mühen und kleinen Pannen unterwegs' },
+      { name: 'Geschafft', anteil: 0.25, ziel: 'der grosse Moment des Erfolgs, das ist die Wendung' },
+      { name: 'Was jetzt kommt', anteil: 0.3, ziel: 'die Vorfreude aus den Antworten, als bildhafte Zukunftsszenen' },
+      { name: 'Hoch die Gläser', anteil: 0.15, ziel: 'Feier mit den Menschen, die dazugehören' },
+    ],
+    bildwelt: 'bright optimistic light, fresh blue and sunny yellow palette, sense of open horizon and new beginnings',
+    pflicht: ['the person at a milestone moment, proud and relieved', 'a look towards an open horizon', 'a celebration with confetti or raised glasses'],
+    musik: 'uplifting indie pop, driving beat, bright synths and claps, triumphant chorus',
+  },
+  dank: {
+    ton: 'aufrichtig, ruhig und warm, ohne Pathos, mit kleinen hellen Momenten',
+    akte: [
+      { name: 'Was uns verbindet', anteil: 0.3, ziel: 'die gemeinsame Geschichte, konkret aus den Antworten' },
+      { name: 'Der Moment', anteil: 0.3, ziel: 'die Erinnerung, die der Film festhalten soll, ausführlich, das ist das Herz des Films' },
+      { name: 'Was bleibt', anteil: 0.4, ziel: 'Dank oder gute Wünsche, ruhiges, helles Finale' },
+    ],
+    bildwelt: 'soft natural light, calm green and warm cream palette, gentle and peaceful atmosphere',
+    pflicht: ['the two of them sharing a quiet moment together', 'a symbolic image of what connects them', 'a calm bright final image'],
+    musik: 'gentle heartfelt acoustic song, soft piano and strings, sincere and hopeful',
+  },
+  fest: {
+    ton: 'festlich, verspielt und herzlich, mit viel Wärme und kleinen Pointen',
+    akte: [
+      { name: 'Die Vorfreude', anteil: 0.25, ziel: 'die Stimmung des Fests und die beschenkte Person mittendrin' },
+      { name: 'Unser Jahr', anteil: 0.35, ziel: 'die Momente aus den Antworten als kleine Szenen' },
+      { name: 'Die Überraschung', anteil: 0.2, ziel: 'eine verspielte Wendung oder Überraschung' },
+      { name: 'Das Fest', anteil: 0.2, ziel: 'alle zusammen feiern, warmes Finale' },
+    ],
+    bildwelt: 'festive warm lighting, rich colors, sparkling lights, joyful seasonal decorations',
+    pflicht: ['the festive setting full of lights', 'a playful surprise moment', 'everyone celebrating together in the finale'],
+    musik: 'joyful festive pop with bells and warm strings, singalong chorus',
+  },
+};
+
+// Einzelne Anlässe mit eigenem Regiebuch. Alles, was hier fehlt, kommt aus der Gruppe.
+const ANLASS: Record<string, Partial<Regie>> = {
+  Valentinstag: {
+    bildwelt: 'warm evening and golden hour light, rose, red and peach palette, fairy lights and soft bokeh, a few subtle heart shaped details hidden in the scene',
+    pflicht: ['the place where they met, with the exact detail from the answers', 'the moment the spark happened', 'a final embrace under warm lights with a subtle heart detail'],
+  },
+  Hochzeit: {
+    ton: 'feierlich, glücklich und humorvoll, wie die schönste Rede am Hochzeitsfest',
+    akte: [
+      { name: 'Zwei Wege', anteil: 0.2, ziel: 'die beiden vor dem Kennenlernen oder beim Kennenlernen' },
+      { name: 'Gemeinsam', anteil: 0.35, ziel: 'die gemeinsamen Erlebnisse aus den Antworten' },
+      { name: 'Die Frage', anteil: 0.15, ziel: 'Antrag oder Entscheidung, das ist die Wendung' },
+      { name: 'Der grosse Tag', anteil: 0.3, ziel: 'Hochzeit, Tanz, Gäste, ein Detail vom Anfang kehrt zurück' },
+    ],
+    bildwelt: 'bright elegant celebration light, ivory, blush and gold palette, flowers and string lights',
+    pflicht: ['the couple at the moment they met', 'the proposal or yes moment', 'the first dance in the finale'],
+    musik: 'romantic wedding pop ballad, piano and strings building to a joyful chorus',
+  },
+  Muttertag: {
+    ton: 'dankbar, zärtlich und humorvoll, aus Sicht der Kinder erzählt',
+    pflicht: ['the mother in a typical caring everyday moment', 'a funny family chaos moment that she handles', 'children hugging their mother in the finale'],
+    bildwelt: 'soft spring morning light, pastel pink, lilac and fresh green, flowers in the scene',
+  },
+  Vatertag: {
+    ton: 'dankbar, verschmitzt und herzlich, aus Sicht der Kinder erzählt',
+    pflicht: ['the father in a typical everyday moment', 'a funny father moment from the answers', 'children and father together in the finale'],
+  },
+  Abschied: {
+    ton: 'herzlich, dankbar und leicht wehmütig, aber hoffnungsvoll, nie traurig oder schwer',
+    bildwelt: 'warm late afternoon light, calm amber and soft blue palette, open roads, horizons and paths',
+    pflicht: ['the two of them in their shared place', 'the memory from the answers', 'a waving goodbye towards a bright horizon'],
+  },
+  'In Erinnerung': {
+    ton: 'liebevoll, ruhig und tröstend, feiert das Leben der Person, keine Trauerbilder, kein Tod, keine Krankheit',
+    akte: [
+      { name: 'So war sie, so war er', anteil: 0.35, ziel: 'die Person, wie man sie kannte, lebendig und typisch' },
+      { name: 'Unsere Erinnerung', anteil: 0.35, ziel: 'die Erinnerung aus den Antworten' },
+      { name: 'Was bleibt', anteil: 0.3, ziel: 'ruhiges, helles Bild, die Person lächelt, Dankbarkeit' },
+    ],
+    bildwelt: 'gentle soft light, warm cream, sage green and soft gold palette, peaceful and comforting',
+    pflicht: ['the person smiling in a typical moment of their life', 'the shared memory', 'a peaceful bright landscape with warm light in the finale'],
+    musik: 'gentle comforting acoustic song, soft piano, warm and peaceful',
+    verboten: ['Tod', 'Sterben', 'Grab', 'Friedhof', 'Krankheit', 'Spital'],
+  },
+  'Gute Besserung': {
+    ton: 'aufmunternd, lustig und herzlich, keine Spitalbilder, sondern Vorfreude auf gesunde Tage',
+    pflicht: ['the person cozy at home with tea and blankets, smiling', 'a funny cheer up moment', 'the person healthy and active again in the finale'],
+    verboten: ['Spital', 'Krankheit', 'Schmerzen'],
+  },
+  Weihnachten: {
+    bildwelt: 'cozy winter evening, snow outside, warm candle and fairy light glow, red, gold and pine green palette',
+    pflicht: ['a snowy village or home with glowing windows', 'decorating the tree or baking together', 'everyone around the glowing tree in the finale'],
+    musik: 'warm Christmas pop song with sleigh bells, piano and strings, cozy singalong chorus',
+  },
+  Geburtstag: {
+    pflicht: ['the birthday person in a typical moment', 'a surprise party moment', 'blowing out candles on a cake in the finale'],
+  },
+};
+
+// Kinderfilme: eigene Dramaturgie als Abenteuer in der gewählten Welt
+const KIND: Partial<Regie> = {
+  ton: 'abenteuerlich, lustig und mutmachend, kindgerecht, nie gruselig, das Kind ist der Held',
+  akte: [
+    { name: 'Der Ruf', anteil: 0.2, ziel: 'das Kind in seiner Welt, etwas Besonderes passiert' },
+    { name: 'Das Abenteuer', anteil: 0.35, ziel: 'das Kind nutzt seine Stärken aus den Antworten' },
+    { name: 'Das Hindernis', anteil: 0.2, ziel: 'ein kleines Problem, das das Kind mit Mut und Witz löst, das ist die Wendung' },
+    { name: 'Das grosse Fest', anteil: 0.25, ziel: 'Feier zu Ehren des Kindes, passend zum Anlass' },
+  ],
+  bildwelt: 'vibrant colorful storybook adventure lighting, saturated friendly colors, magical sparkles',
+  musik: 'playful upbeat children song, bouncy rhythm, glockenspiel and ukulele, easy singalong',
+};
+
+export function regieFuer(data: any): { gruppe: string; regie: Regie } {
+  const gruppe = GRUPPE[data.anlass] ?? 'fest';
+  let regie: Regie = { ...BASIS[gruppe], ...(ANLASS[data.anlass] ?? {}) } as Regie;
+  if (data.fuer === 'Meinem Kind') regie = { ...regie, ...KIND } as Regie;
+  return { gruppe, regie };
+}
+
+// Verteilt n Szenen auf die Akte, jeder Akt bekommt mindestens eine Szene
+export function szenenProAkt(akte: Akt[], n: number): number[] {
+  const roh = akte.map((a) => Math.max(1, Math.round(a.anteil * n)));
+  let diff = n - roh.reduce((s, x) => s + x, 0);
+  let i = roh.length - 1;
+  while (diff !== 0 && i >= 0) {
+    if (diff > 0) { roh[i]++; diff--; }
+    else if (roh[i] > 1) { roh[i]--; diff++; }
+    else i--;
+    if (i < 0) i = roh.length - 1;
+  }
+  return roh;
+}
+
+// Kamera im Wechsel, damit der Film lebendig wirkt und Köpfe nie abgeschnitten sind
+export const KAMERA = [
+  'wide establishing shot, characters small but complete in the scene',
+  'medium shot from the knees up, full heads with headroom',
+  'medium close two shot, both faces fully visible with headroom',
+  'medium wide shot, characters in action, full bodies visible',
+];
+
+export const FLOSKELN = [
+  'wie im Märchen', 'für immer und ewig', 'unvergesslich', 'unvergessliche Momente', 'ein ganz besonderer Mensch',
+  'die Zeit steht still', 'Schmetterlinge im Bauch', 'auf Wolke sieben', 'Seelenverwandte', 'Liebe auf den ersten Blick',
+  'das Beste kommt noch', 'Herz aus Gold', 'jeder Moment zählt', 'magisch', 'perfekt',
+];
+
+export const CHECKLISTE = [
+  'Jede Szene enthält mindestens ein konkretes Detail aus den Antworten des Kunden (Ort, Tätigkeit, Eigenheit, Zitat).',
+  'Jedes Detail aus den Antworten kommt mindestens einmal vor. Nichts Wichtiges fehlt.',
+  'Keine erfundenen Fakten über die Personen.',
+  'Der Erzähltext beschreibt nicht, was man im Bild ohnehin sieht, sondern ergänzt Gefühl, Gedanke oder Pointe.',
+  'Der Film hat eine klare Wendung im dafür vorgesehenen Akt.',
+  'Das Finale greift ein Detail vom Anfang wieder auf.',
+  'Mindestens zwei Szenen haben ein Augenzwinkern oder eine kleine Pointe (ausser der Ton verlangt Ruhe).',
+  'Keine Floskel aus der Verbotsliste, keine Wiederholung desselben Worts in aufeinanderfolgenden Szenen.',
+  'Kein Gedankenstrich, kein Bindestrich als Satzzeichen.',
+  'Höchstens 14 Wörter Erzähltext pro Szene, gut sprechbar, natürliche Sätze.',
+  'Die Pflichtbilder kommen alle vor.',
+  'Jede Szene hat einen anderen Ort oder eine andere Tätigkeit als die vorherige.',
+  'Jedes Bild beschreibt genau eine klare Handlung, die man in 5 Sekunden versteht.',
+];
+
+// Musterbeispiel, an dem sich Stil und Dichte orientieren (fiktive Personen)
+export const MUSTER = `Beispiel (Valentinstag, fiktiv: Lena und Marco, kennengelernt im Kletterkurs, er hat sie mit selbstgebackenem Zopf erobert, Lieblingsmoment: gemeinsamer Sonnenaufgang auf dem Pilatus):
+{"titel":"Am selben Seil","szenen":[
+{"text":"Kletterhalle Luzern, Anfängerkurs. Marco hing mehr im Seil als an der Wand.","bild":"wide establishing shot, indoor climbing gym with colorful holds, a young man dangling awkwardly in the rope while a young woman belays him and laughs, warm indoor light"},
+{"text":"Lena hielt ihn fest. Und irgendwie hat sie nie wieder losgelassen.","bild":"medium close two shot, the young woman holding the rope looking up, the man smiling down at her, both faces fully visible"},
+{"text":"Seine Geheimwaffe: ein Zopf, eigenhändig gebacken. Etwas schief. Völlig unwiderstehlich.","bild":"medium shot, the man proudly presenting a slightly lopsided braided bread at her door, she tries not to laugh"},
+{"text":"Seither teilen sie alles. Sogar den letzten Rest vom Zopf.","bild":"medium wide shot, the couple at a kitchen table on a sunday morning sharing bread and coffee, golden morning light"},
+{"text":"Vier Uhr früh auf dem Pilatus. Müde Augen, warme Hände, ein Himmel nur für sie.","bild":"wide shot, the couple wrapped in one blanket on a mountain top at sunrise, pink and orange sky"},
+{"text":"Und wenn es mal wackelt, weiss Marco: Lena hält das Seil.","bild":"medium close two shot, the couple embracing at sunset on the mountain, a small heart shaped cloud in the sky"}
+]}`;

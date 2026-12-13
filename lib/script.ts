@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { env, sceneCount } from './config';
+import { regieFuer, szenenProAkt, KAMERA, FLOSKELN, CHECKLISTE, MUSTER } from './regie';
 
 export type Scene = { bild: string; bewegung: string; text: string };
 export type Script = { titel: string; figuren: string; szenen: Scene[]; widmung: string; brief?: string };
@@ -8,52 +9,86 @@ export type Script = { titel: string; figuren: string; szenen: Scene[]; widmung:
 // bild und bewegung sind englische Anweisungen für die Bild und Video KI,
 // text ist der Erzähltext in der gewählten Sprache.
 export async function writeScript(data: any, changeRequest?: string | null, previous?: Script | null): Promise<Script> {
-  const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') });
   const n = sceneCount(data);
-  // Erzähltexte immer auf Hochdeutsch. Bei Schweizerdeutsch übersetzt Plapperi sie beim Sprechen.
+  // Erzähltexte immer auf Hochdeutsch. Bei Schweizerdeutsch spricht Suisse Speech sie im Zürcher Dialekt.
   const sprache = 'Hochdeutsch (Schweizer Schreibweise ohne ß)';
+  const { regie } = regieFuer(data);
+  const verteilung = szenenProAkt(regie.akte, n);
+  let nr = 1;
+  const akte = regie.akte
+    .map((a, i) => {
+      const von = nr; nr += verteilung[i];
+      const bis = nr - 1;
+      return `Akt ${i + 1} «${a.name}», Szene ${von}${bis > von ? ` bis ${bis}` : ''}: ${a.ziel}`;
+    })
+    .join('\n');
+  const verboten = [...FLOSKELN, ...(regie.verboten ?? [])].join(', ');
 
   const brief = data.x?.brief && data.brief ? `\nBrief des Schenkenden, wird am Ende vorgelesen: ${data.brief}` : '';
   const aenderung = changeRequest && previous
     ? `\n\nDas bisherige Drehbuch war:\n${JSON.stringify(previous)}\n\nDer Kunde wünscht diese Änderung: ${changeRequest}\nÜbernimm alles andere möglichst unverändert.`
     : '';
 
-  const prompt = `Du schreibst das Drehbuch für einen kurzen, persönlichen 3D Animationsfilm als Geschenk.
+  const prompt = `Du bist Drehbuchautor für kurze, persönliche 3D Animationsfilme, die als Geschenk zu Tränen rühren und zum Lachen bringen.
 
-Angaben des Kunden:
+ANGABEN DES KUNDEN
 Schenkende Person: ${data.a}
 Beschenkte Person(en): ${data.b}${data.x?.person ? `\nZusätzliche Figuren im Film: ${data.personen ?? 1} (Namen stehen bei den beschenkten Personen)` : ''}
 Empfänger: ${data.fuer}
 Anlass: ${data.anlass}
-Filmwelt (nur bei Kinderfilmen): ${data.welt || 'frei wählen, passend zum Anlass'}
+Filmwelt (nur bei Kinderfilmen): ${data.welt || 'keine, realistische Welt passend zum Anlass'}
 Antworten:
 1. ${data.q?.[0] || ''}
 2. ${data.q?.[1] || ''}
 3. ${data.q?.[2] || ''}
 Widmung: ${data.widmung || ''}${brief}${aenderung}
 
-Regeln:
-Genau ${n} Szenen. Jede Szene dauert 5 Sekunden.
-"text" ist der Erzähltext dieser Szene auf ${sprache}, höchstens 14 Wörter, warm, persönlich, mit einem Augenzwinkern, ohne Gedankenstriche.
-"bild" beschreibt auf Englisch das Standbild der Szene für eine Bild KI: Ort, Licht, was die Figuren tun. Die Figuren heissen dort "the main characters".
-"bewegung" beschreibt auf Englisch in einem Satz die Bewegung für eine Video KI.
-"figuren" beschreibt auf Englisch kurz Kleidungsstil und Stimmung der Figuren, passend zum Anlass.
-Erfinde keine Fakten über die Personen, die nicht in den Antworten stehen. Keine bekannten Filmfiguren, keine Marken.
-"titel" ist ein kurzer Filmtitel in der gewählten Sprache. "widmung" ist die Widmung des Kunden, unverändert.
+REGIEBUCH FÜR DIESEN ANLASS
+Ton: ${regie.ton}
+Ablauf in Akten (genau ${n} Szenen):
+${akte}
+Bildwelt für alle Szenen: ${regie.bildwelt}
+Pflichtbilder, die vorkommen müssen: ${regie.pflicht.join('; ')}
+Kameraeinstellungen im Wechsel, jede Szene beginnt in "bild" mit einer davon: ${KAMERA.join(' | ')}
+
+QUALITÄTSREGELN
+${CHECKLISTE.map((c) => '- ' + c).join('\n')}
+Verbotene Floskeln: ${verboten}
+
+FORMAT
+"text": Erzähltext der Szene auf ${sprache}, höchstens 14 Wörter.
+"bild": auf Englisch, Kameraeinstellung, Ort, Licht, was die Figuren tun, passend zur Bildwelt. Die Figuren heissen dort "the main characters". Köpfe immer vollständig im Bild.
+"bewegung": auf Englisch, ein Satz für die Video KI, eine klare, ruhige Bewegung.
+"figuren": auf Englisch, Kleidungsstil und Stimmung der Figuren, passend zum Anlass.
+"titel": kurzer, origineller Filmtitel auf Hochdeutsch, der ein Detail aus den Antworten aufgreift. "widmung": die Widmung des Kunden, unverändert.
+Keine bekannten Filmfiguren, keine Marken.
+
+${MUSTER}
 
 Antworte nur mit JSON in dieser Form:
 {"titel":"","figuren":"","szenen":[{"bild":"","bewegung":"","text":""}],"widmung":""}`;
 
-  const res = await client.messages.create({
-    model: env('ANTHROPIC_MODEL', 'claude-sonnet-5-5'),
-    max_tokens: 4000,
-    messages: [{ role: 'user', content: prompt }],
-  });
-  const raw = res.content.map((c: any) => (c.type === 'text' ? c.text : '')).join('');
-  const json = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
-  const script = JSON.parse(json) as Script;
-  if (!Array.isArray(script.szenen) || script.szenen.length === 0) throw new Error('Drehbuch ohne Szenen');
+  const entwurf = (await askJson(prompt, 6000)) as Script;
+  if (!Array.isArray(entwurf.szenen) || entwurf.szenen.length === 0) throw new Error('Drehbuch ohne Szenen');
+
+  // Lektorat: Claude prüft den Entwurf gegen die Checkliste und verbessert ihn
+  let script = entwurf;
+  try {
+    const geprueft = (await askJson(`Du bist strenger Lektor für Geschenkfilm Drehbücher. Prüfe diesen Entwurf Punkt für Punkt gegen das Regiebuch und die Qualitätsregeln und gib die verbesserte Fassung zurück. Ändere nur, was gegen eine Regel verstösst oder generisch klingt. Ersetze jede allgemeine Formulierung durch ein konkretes Detail aus den Antworten des Kunden.
+
+${prompt.slice(0, prompt.indexOf('FORMAT'))}
+
+ENTWURF
+${JSON.stringify(entwurf)}
+
+Antworte nur mit JSON in derselben Form wie der Entwurf, mit genau ${n} Szenen.`, 6000)) as Script;
+    if (Array.isArray(geprueft?.szenen) && geprueft.szenen.length >= Math.min(n, entwurf.szenen.length)) script = geprueft;
+  } catch {
+    // Lektorat ist eine Verbesserung, kein Muss: bei Fehler bleibt der Entwurf
+  }
+
   script.szenen = script.szenen.slice(0, n);
+  script.widmung = data.widmung || script.widmung;
   if (data.x?.brief && data.brief) script.brief = data.brief;
   return script;
 }
@@ -81,7 +116,7 @@ export async function writeSong(data: any, script: Script): Promise<{ style: str
 Sprache: ${sprachText(data)}. Anlass: ${data.anlass}. Für: ${data.b}. Von: ${data.a}.
 Filmtitel: ${script.titel}. Die Geschichte in Stichworten: ${script.szenen.map((s) => s.text).join(' ')}
 Aufbau: [verse] 4 Zeilen, [chorus] 4 Zeilen, [verse] 4 Zeilen, [chorus] 4 Zeilen. Einfache Reime, Namen erwähnen, keine Gedankenstriche.
-"style" beschreibt auf Englisch Musikstil, Tempo und Stimme in einem Satz, passend zum Anlass.
+"style" beschreibt auf Englisch Musikstil, Tempo und Stimme in einem Satz. Orientiere dich an: ${regieFuer(data).regie.musik}.
 Antworte nur mit JSON: {"style":"","lyrics":""} und markiere die Teile im Text mit [verse] und [chorus].`);
   return { style: String(j.style), lyrics: String(j.lyrics) };
 }
