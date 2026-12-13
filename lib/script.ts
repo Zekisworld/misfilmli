@@ -59,3 +59,43 @@ Antworte nur mit JSON in dieser Form:
   if (data.x?.brief && data.brief) script.brief = data.brief;
   return script;
 }
+
+function sprachText(data: any) {
+  return data.sprache !== 'Hochdeutsch'
+    ? 'Zürichdeutsch (Mundart, so geschrieben wie man es spricht, ohne ß)'
+    : 'Hochdeutsch (Schweizer Schreibweise ohne ß)';
+}
+
+async function askJson(prompt: string, maxTokens = 4000): Promise<any> {
+  const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') });
+  const res = await client.messages.create({
+    model: env('ANTHROPIC_MODEL', 'claude-sonnet-5-5'),
+    max_tokens: maxTokens,
+    messages: [{ role: 'user', content: prompt }],
+  });
+  const raw = res.content.map((c: any) => (c.type === 'text' ? c.text : '')).join('');
+  return JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+}
+
+// Liedtext für den Abspann
+export async function writeSong(data: any, script: Script): Promise<{ style: string; lyrics: string }> {
+  const j = await askJson(`Schreibe ein kurzes, fröhlich berührendes Lied für den Abspann eines persönlichen Geschenkfilms.
+Sprache: ${sprachText(data)}. Anlass: ${data.anlass}. Für: ${data.b}. Von: ${data.a}.
+Filmtitel: ${script.titel}. Die Geschichte in Stichworten: ${script.szenen.map((s) => s.text).join(' ')}
+Aufbau: [verse] 4 Zeilen, [chorus] 4 Zeilen, [verse] 4 Zeilen, [chorus] 4 Zeilen. Einfache Reime, Namen erwähnen, keine Gedankenstriche.
+"style" beschreibt auf Englisch Musikstil, Tempo und Stimme in einem Satz, passend zum Anlass.
+Antworte nur mit JSON: {"style":"","lyrics":""} und markiere die Teile im Text mit [verse] und [chorus].`);
+  return { style: String(j.style), lyrics: String(j.lyrics) };
+}
+
+// Geschichte für das Hörspiel (Kinderfilme), rund 10 Minuten
+export async function writeStory(data: any, script: Script): Promise<string[]> {
+  const j = await askJson(`Schreibe eine Gutenachtgeschichte für ein Hörspiel von rund 10 Minuten, rund 1300 Wörter.
+Sprache: ${sprachText(data)}. Hauptfigur: ${data.b}. Erzählt für: ${data.fuer}. Welt: ${data.welt || 'frei'}.
+Sie baut auf diesem Film auf: ${script.titel}. ${script.szenen.map((s) => s.text).join(' ')}
+Was das Kind mag und kann: ${(data.q ?? []).join(' ')}
+Warm, spannend, aber nicht gruselig, ruhiges Ende zum Einschlafen. Keine Gedankenstriche. Keine bekannten Figuren oder Marken.
+Teile die Geschichte in Absätze von höchstens 60 Wörtern.
+Antworte nur mit JSON: {"absaetze":["",""]}`, 8000);
+  return (j.absaetze ?? []).map(String).filter(Boolean);
+}

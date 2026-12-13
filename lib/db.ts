@@ -48,3 +48,9 @@ export async function mirror(url: string, path: string) {
   await putFile(path, buf, res.headers.get('content-type') ?? 'application/octet-stream');
   return path;
 }
+
+export async function getFile(path: string): Promise<Buffer> {
+  const { data, error } = await db().storage.from('media').download(path);
+  if (error) throw error;
+  return Buffer.from(await data.arrayBuffer());
+}

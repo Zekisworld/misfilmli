@@ -10,6 +10,8 @@ export async function submitRender(opts: {
   voices: (string | null)[];
   widmung: string;
   briefVoice?: string | null;
+  song?: string | null;
+  stills?: string[];
 }) {
   const L = SCENE_SECONDS;
   const n = opts.clips.length;
@@ -40,6 +42,22 @@ export async function submitRender(opts: {
       transition: { in: 'fade', out: 'fade' },
     },
   ];
+
+  // Abspann mit eigenem Lied: Szenenbilder als Diashow, Lied darüber
+  if (opts.song && opts.stills?.length) {
+    const start = end + 5;
+    const ABSPANN = 60;
+    const per = 4;
+    for (let t = 0, i = 0; t < ABSPANN; t += per, i++) {
+      video.push({
+        asset: { type: 'image', src: opts.stills[i % opts.stills.length] } as any,
+        start: start + t,
+        length: per,
+        transition: { in: 'fade' },
+      });
+    }
+    audio.push({ asset: { type: 'audio', src: opts.song, volume: 1, effect: 'fadeOut' }, start, length: ABSPANN });
+  }
 
   const music = process.env.MUSIC_URL;
   const body = {

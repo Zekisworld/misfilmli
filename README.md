@@ -12,20 +12,17 @@ Personalisierte Animationsfilme als Geschenk, erzählt auf Schweizerdeutsch (Zü
    2. Kunde gibt frei oder wünscht eine Änderung (`/bestellung/...`), maximal zwei Änderungen
    3. Figuren aus den Fotos (fal.ai, Bildmodell)
    4. Ein Bild pro Szene, dann ein Clip pro Szene (fal.ai, Videomodell)
-   5. Erzählstimme pro Szene und Brief (Plapperi für Zürichdeutsch, ElevenLabs für Hochdeutsch)
-   6. Schnitt mit Musik und Widmung (Shotstack)
-   7. Film wartet auf deine Freigabe in `/admin`, dann Mail an den Kunden
+   5. Erzählstimme pro Szene und Brief (Plapperi für Zürichdeutsch, fal.ai für Hochdeutsch)
+   6. Extras, falls bestellt: Lied (Claude schreibt den Text, fal.ai die Musik), Bilderbuch als PDF (aus den Szenenbildern), Hörspiel (Claude schreibt die Geschichte, die Erzählstimme liest sie)
+   7. Schnitt mit Musik, Widmung und Lied im Abspann (Shotstack)
+   8. Film wartet auf deine Freigabe in `/admin`, dann Mail an den Kunden mit Film und Extras
 5. **Kontrollseite** (`/admin`, mit Passwort): alle Bestellungen, Filme ansehen, freigeben, neu starten.
 
 Ablauf und Status jeder Bestellung stehen in `lib/pipeline.ts`.
 
-## Noch nicht automatisiert
+## Rechtsseiten
 
-Diese Extras werden bezahlt, aber noch nicht automatisch erstellt. Bis sie eingebaut sind, musst du sie von Hand liefern oder auf der Website ausblenden:
-
-- Eigenes Lied im Abspann
-- Bilderbuch als PDF
-- Hörspiel zum Kinderfilm
+`/impressum`, `/datenschutz` und `/agb` sind allgemein formuliert. Firmenname, Adresse und UID in `lib/company.ts` eintragen und die Texte vor dem Start von einer Fachperson prüfen lassen.
 
 Das Filmplakat im Bestellablauf wird im Browser gezeichnet (mit dem hochgeladenen Foto), nicht von der KI.
 
@@ -35,9 +32,9 @@ Das Filmplakat im Bestellablauf wird im Browser gezeichnet (mit dem hochgeladene
 - **Vercel** (Hosting), mit diesem GitHub Repository verbinden
 - **Supabase** (Datenbank und Speicher)
 - **Stripe** (Zahlung), TWINT in den Zahlungsmethoden aktivieren
-- **Anthropic** (Drehbuch)
-- **fal.ai** (Bilder und Videos)
-- **Plapperi** (Zürichdeutsch) und **ElevenLabs** (Hochdeutsch)
+- **Anthropic** (Drehbuch, Liedtext, Hörspielgeschichte)
+- **fal.ai** (Figuren, Bilder, Videos, Lied, hochdeutsche Stimme)
+- **Plapperi** (Zürichdeutsch)
 - **Shotstack** (Schnitt)
 - **Resend** (Mails), Domain misfilmli.ch bestätigen
 
@@ -59,8 +56,8 @@ Mit dem kostenlosen Plan stattdessen einen externen Dienst wie cron-job.org nutz
 `https://misfilmli.ch/api/worker?key=DEIN_CRON_SECRET` aufruft.
 
 ### 6. Vor dem Start prüfen
-- **Plapperi:** Die API ist öffentlich nicht dokumentiert. In `lib/voice.ts` Adresse, Felder und Antwortformat an die Plapperi Dokumentation anpassen.
-- **fal.ai Modelle:** In `.env` stehen Vorschläge (`FAL_IMAGE_MODEL`, `FAL_VIDEO_MODEL`). Auf fal.ai prüfen, ob die Namen und Eingabefelder noch stimmen, und in `lib/fal.ts` anpassen.
+- **Plapperi:** Adresse und Feldnamen aus der Plapperi API Dokumentation als `PLAPPERI_...` Variablen eintragen (siehe `lib/voice.ts`). Die Antwort darf die Tondatei, eine Adresse oder Base64 Daten sein.
+- **fal.ai Modelle:** In `.env.example` stehen Vorschläge (`FAL_IMAGE_MODEL`, `FAL_VIDEO_MODEL`, `FAL_TTS_MODEL`, `FAL_MUSIC_MODEL`). Auf fal.ai prüfen, ob Namen und Eingabefelder noch stimmen, und in `lib/fal.ts` anpassen.
 - **Musik:** Eine lizenzfreie MP3 Datei als `MUSIC_URL` hinterlegen.
 - **Rechtsseiten:** Impressum, Datenschutz und AGB fehlen noch (Links in der Fusszeile von `public/index.html`).
 

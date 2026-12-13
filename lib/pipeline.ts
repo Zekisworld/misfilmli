@@ -1,6 +1,7 @@
-import { db, getOrder, updateOrder, signedUrl, mirror, putFile } from './db';
-import { writeScript } from './script';
-import { submitCharacters, submitSceneImage, submitSceneVideo, check } from './fal';
+import { db, getOrder, updateOrder, signedUrl, mirror, putFile, getFile } from './db';
+import { writeScript, writeSong, writeStory } from './script';
+import { buildBook } from './book';
+import { submitCharacters, submitSceneImage, submitSceneVideo, submitSong, check } from './fal';
 import { speak } from './voice';
 import { submitRender, checkRender } from './render';
 import { mailScriptReady, mailFilmReady, mailAdmin } from './mail';
@@ -15,12 +16,13 @@ import { requireReview } from './config';
 // scene_images   ein Bild pro Szene
 // scene_videos   ein Clip pro Szene
 // audio          Erzählstimme pro Szene und Brief
+// extras         Lied, Bilderbuch und Hörspiel, falls bestellt
 // rendering      Schnitt
 // review         wartet auf deine Freigabe in /admin (wenn REQUIRE_REVIEW=true)
 // delivered      Film verschickt
 // failed         Fehler, in /admin neu starten
 
-export const ACTIVE = ['paid', 'script_change', 'characters', 'scene_images', 'scene_videos', 'audio', 'rendering'];
+export const ACTIVE = ['paid', 'script_change', 'characters', 'scene_images', 'scene_videos', 'audio', 'extras', 'rendering'];
 
 const MAX_ATTEMPTS = 3;
 
@@ -145,7 +147,66 @@ async function step(o: any) {
         brief = await putFile(`${o.id}/brief.mp3`, mp3, 'audio/mpeg');
       }
       const done = sceneDone && (!o.script.brief || brief);
-      return save({ voices, briefVoice: brief }, done ? 'rendering' : undefined);
+      return save({ voices, briefVoice: brief }, done ? 'extras' : undefined);
+    }
+
+    case 'extras': {
+      const x = o.data?.x ?? {};
+      const kid = o.data?.fuer === 'Meinem Kind';
+      const next: any = {};
+
+      // Lied: Text schreiben, Musik KI beauftragen, auf Ergebnis warten
+      if (x.lied && !p.song) {
+        if (!p.songJob) {
+          const { style, lyrics } = await writeSong(o.data, o.script);
+          next.songJob = await submitSong(style, lyrics);
+          next.lyrics = lyrics;
+        } else {
+          const url = await check(p.songJob);
+          if (url) next.song = await mirror(url, `${o.id}/lied.mp3`);
+        }
+      }
+
+      // Bilderbuch: bis zu 10 Szenen gleichmässig verteilt
+      if (x.buch && !p.book) {
+        const scenes = o.script.szenen;
+        const k = Math.min(10, scenes.length);
+        const idx = Array.from({ length: k }, (_, j) => Math.round((j * (scenes.length - 1)) / Math.max(1, k - 1)));
+        const pages = [];
+        for (const i of idx) pages.push({ image: await getFile(p.images[i]), text: scenes[i].text });
+        const pdf = await buildBook({
+          titel: o.script.titel,
+          cover: await getFile(p.characters),
+          pages,
+          widmung: o.script.widmung || o.data.widmung,
+        });
+        next.book = await putFile(`${o.id}/bilderbuch.pdf`, pdf, 'application/pdf');
+      }
+
+      // Hörspiel: Geschichte schreiben, Absatz für Absatz sprechen lassen, zusammenfügen
+      if (x.hoer && kid && !p.hoer) {
+        const story: string[] = p.story ?? (await writeStory(o.data, o.script));
+        next.story = story;
+        const parts: (string | null)[] = p.storyParts?.length ? [...p.storyParts] : story.map(() => null);
+        let made = 0;
+        for (let i = 0; i < story.length && made < 8; i++) {
+          if (parts[i]) continue;
+          const mp3 = await speak(story[i], o.data.sprache);
+          parts[i] = await putFile(`${o.id}/hoer/teil${String(i + 1).padStart(2, '0')}.mp3`, mp3, 'audio/mpeg');
+          made++;
+        }
+        next.storyParts = parts;
+        if (parts.every(Boolean)) {
+          // MP3 Teile derselben Stimme lassen sich direkt aneinanderhängen
+          const bufs = [];
+          for (const part of parts) bufs.push(await getFile(part as string));
+          next.hoer = await putFile(`${o.id}/hoerspiel.mp3`, Buffer.concat(bufs), 'audio/mpeg');
+        }
+      }
+
+      const merged = { ...p, ...next };
+      const done = (!x.lied || merged.song) && (!x.buch || merged.book) && (!(x.hoer && kid) || merged.hoer);
+      return save(next, done ? 'rendering' : undefined);
     }
 
     case 'rendering': {
@@ -153,7 +214,9 @@ async function step(o: any) {
         const clips = await Promise.all(p.clips.map((c: string) => signedUrl(c)));
         const voices = await Promise.all((p.voices ?? []).map((v: string | null) => (v ? signedUrl(v) : null)));
         const briefVoice = p.briefVoice ? await signedUrl(p.briefVoice) : null;
-        const renderId = await submitRender({ clips, voices, widmung: o.script.widmung || o.data.widmung, briefVoice });
+        const song = p.song ? await signedUrl(p.song) : null;
+        const stills = song ? await Promise.all((p.images ?? []).map((i: string) => signedUrl(i))) : [];
+        const renderId = await submitRender({ clips, voices, widmung: o.script.widmung || o.data.widmung, briefVoice, song, stills });
         return save({ renderId });
       }
       const url = await checkRender(p.renderId);
@@ -174,7 +237,14 @@ async function step(o: any) {
 export async function deliver(id: string) {
   const o = await getOrder(id);
   if (!o.film_url) throw new Error('Kein Film vorhanden');
-  const url = await signedUrl(o.film_url, 60 * 60 * 24 * 30);
-  await mailFilmReady(o, url);
+  const days = 60 * 60 * 24 * 30;
+  const p = o.pipeline ?? {};
+  const links = {
+    film: await signedUrl(o.film_url, days),
+    lied: p.song ? await signedUrl(p.song, days) : null,
+    buch: p.book ? await signedUrl(p.book, days) : null,
+    hoer: p.hoer ? await signedUrl(p.hoer, days) : null,
+  };
+  await mailFilmReady(o, links);
   await updateOrder(id, { status: 'delivered' });
 }

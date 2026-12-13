@@ -26,9 +26,14 @@ export async function mailScriptReady(o: any) {
     wrap(`<h2>Euer Drehbuch: ${esc(o.script?.titel)}</h2><p>Lies es durch und gib es frei. Danach produzieren wir euren Film, spätestens 48 Stunden später ist er da.</p>${button(statusLink(o), 'Drehbuch ansehen und freigeben')}`));
 }
 
-export async function mailFilmReady(o: any, url: string) {
+export async function mailFilmReady(o: any, links: { film: string; lied?: string | null; buch?: string | null; hoer?: string | null }) {
+  const extra = [
+    links.lied && `<li><a href="${links.lied}">Euer Lied als MP3</a></li>`,
+    links.buch && `<li><a href="${links.buch}">Euer Bilderbuch als PDF</a></li>`,
+    links.hoer && `<li><a href="${links.hoer}">Euer Hörspiel als MP3</a></li>`,
+  ].filter(Boolean).join('');
   await send(o.email, 'Euer Film ist da',
-    wrap(`<h2>Euer Film ist da</h2><p>Hier könnt ihr ihn ansehen und herunterladen. Der Link ist 30 Tage gültig.</p>${button(url, 'Film ansehen')}<p>Viel Freude beim Verschenken!</p>`));
+    wrap(`<h2>Euer Film ist da</h2><p>Hier könnt ihr ihn ansehen und herunterladen. Die Links sind 30 Tage gültig.</p>${button(links.film, 'Film ansehen')}${extra ? `<p>Dazu gehört:</p><ul>${extra}</ul>` : ''}<p>Viel Freude beim Verschenken!</p>`));
 }
 
 export async function mailAdmin(subject: string, text: string) {

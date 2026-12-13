@@ -12,6 +12,7 @@ const STEPS: Record<string, string> = {
   scene_images: 'Die Szenen werden gezeichnet',
   scene_videos: 'Die Szenen werden animiert',
   audio: 'Der Erzähler spricht euren Text',
+  extras: 'Lied, Bilderbuch und Hörspiel entstehen',
   rendering: 'Der Film wird geschnitten',
   review: 'Letzte Kontrolle',
   delivered: 'Euer Film ist fertig',
@@ -24,7 +25,18 @@ export default async function OrderPage({ params, searchParams }: { params: { id
     return <h1>Bestellung nicht gefunden</h1>;
   }
   const s = o.script;
-  const film = o.status === 'delivered' && o.film_url ? await signedUrl(o.film_url, 60 * 60 * 24) : null;
+  const done = o.status === 'delivered';
+  const p = o.pipeline ?? {};
+  const film = done && o.film_url ? await signedUrl(o.film_url, 60 * 60 * 24) : null;
+  const extras = done
+    ? (
+        await Promise.all([
+          p.song && signedUrl(p.song, 86400).then((u) => ({ u, t: 'Lied als MP3' })),
+          p.book && signedUrl(p.book, 86400).then((u) => ({ u, t: 'Bilderbuch als PDF' })),
+          p.hoer && signedUrl(p.hoer, 86400).then((u) => ({ u, t: 'Hörspiel als MP3' })),
+        ])
+      ).filter(Boolean)
+    : [];
 
   return (
     <>
@@ -37,7 +49,10 @@ export default async function OrderPage({ params, searchParams }: { params: { id
       {film && (
         <div className="card">
           <video src={film} controls playsInline style={{ width: '100%', borderRadius: 14 }} />
-          <div className="row"><a className="btn" href={film} download>Film herunterladen</a></div>
+          <div className="row">
+            <a className="btn" href={film} download>Film herunterladen</a>
+            {extras.map((x: any) => <a key={x.t} className="btn ghost" href={x.u} download>{x.t}</a>)}
+          </div>
         </div>
       )}
 

@@ -226,7 +226,7 @@ header .btn{min-height:42px;padding:0 18px;font-size:15px}
 <section class="band" id="preise">
   <div class="wrap">
     <h2>Einmal bezahlen, kein Abo</h2>
-    <p class="lead">Zwei Personen im Film sind inbegriffen, jede weitere kostet CHF 5. Bezahlen mit TWINT, Karte, PayPal, Apple Pay oder Google Pay.</p>
+    <p class="lead">Zwei Personen im Film sind inbegriffen, jede weitere kostet CHF 5. Bezahlen mit TWINT, Karte, Apple Pay oder Google Pay.</p>
     <div class="tiers" id="tiers"></div>
   </div>
 </section>
@@ -258,8 +258,8 @@ footer .copy{grid-column:1/-1;border-top:1px solid #4a3468;padding-top:16px;font
   <div class="wrap">
     <div><a class="logo" href="#top">misfilmli</a><p style="margin-top:10px">Personalisierte Geschenkfilme aus der Schweiz, erzählt auf Schweizerdeutsch oder Hochdeutsch.</p></div>
     <div><h3>Geschenkideen</h3><ul id="gifts"></ul></div>
-    <div><h3>Hilfe</h3><ul><li><a href="#fragen">Häufige Fragen</a></li><li><a href="#ablauf">So geht's</a></li><li><a href="#preise">Preise</a></li><li><a href="#top">Kontakt</a></li></ul></div>
-    <div><h3>Rechtliches</h3><ul><li><a href="#top">Impressum</a></li><li><a href="#top">Datenschutz</a></li><li><a href="#top">AGB</a></li></ul></div>
+    <div><h3>Hilfe</h3><ul><li><a href="#fragen">Häufige Fragen</a></li><li><a href="#ablauf">So geht's</a></li><li><a href="#preise">Preise</a></li><li><a href="/impressum">Kontakt</a></li></ul></div>
+    <div><h3>Rechtliches</h3><ul><li><a href="/impressum">Impressum</a></li><li><a href="/datenschutz">Datenschutz</a></li><li><a href="/agb">AGB</a></li></ul></div>
     <p class="copy">© 2026 misfilmli</p>
   </div>
 </footer>
@@ -400,7 +400,7 @@ const steps=[
  {t:'Mach den Film noch persönlicher',h:'Alle Extras sind freiwillig.',ok:()=>1,r:()=>`<div class="opts" style="grid-template-columns:minmax(0,1fr)">${extras.filter(x=>x.k==='hoer'?kid():x.k==='brief'?!kid():1).map(x=>`<button class="opt${s.x[x.k]?' sel':''}" data-x="${x.k}"><span>${x.t}<small>${x.d}</small></span><span class="r">+ ${chf(x.p)}</span></button>`).join('')}</div>${s.x.brief?`<label class="fld">Dein Brief<textarea id="f_brief" data-f="brief" maxlength="400">${esc(s.brief)}</textarea><em><span id="bc">${s.brief.length}</span> von 400 Zeichen. Der Erzähler liest ihn in der gewählten Sprache vor.</em></label>`:''}`},
  {t:'Deine Widmung',h:'Sie steht am Ende des Films.',ok:()=>1,r:()=>`<label class="fld">Widmung<input id="f_w" data-f="widmung" value="${esc(s.widmung)}" placeholder="Für ${esc(nameB())}, in Liebe"></label>`},
  {t:'Wohin dürfen wir euren Film schicken?',h:'Danach erstellen wir euer Filmplakat.',ok:()=>/\S+@\S+\.\S+/.test(s.mail),r:()=>`<label class="fld">Deine Mailadresse<input id="f_mail" type="email" data-f="mail" value="${esc(s.mail)}" autocomplete="email"><em>Hierhin kommen Drehbuch, Film und Rechnung.</em></label>`},
- {t:'Euer Filmplakat ist fertig',h:'So sieht euer Film aus. Das Plakat ist im Preis inbegriffen.',ok:()=>1,r:()=>`<div class="final"><div id="poster">${poster()}</div><div><ul class="sum">${lines().map(l=>`<li><span>${esc(l[0])}</span><span>${chf(l[1])}</span></li>`).join('')}<li class="t"><span>Total</span><span>${chf(total())}</span></li></ul><p class="note">Bezahlen mit TWINT, Karte, PayPal, Apple Pay oder Google Pay. Nach der Bestellung bekommst du das Drehbuch zur Freigabe.</p></div></div>`}
+ {t:'Euer Filmplakat ist fertig',h:'So sieht euer Film aus. Das Plakat ist im Preis inbegriffen.',ok:()=>1,r:()=>`<div class="final"><div id="poster">${poster()}</div><div><ul class="sum">${lines().map(l=>`<li><span>${esc(l[0])}</span><span>${chf(l[1])}</span></li>`).join('')}<li class="t"><span>Total</span><span>${chf(total())}</span></li></ul><p class="note">Bezahlen mit TWINT oder Karte. Nach der Bestellung bekommst du das Drehbuch zur Freigabe. Mit der Bestellung akzeptierst du die <a href="/agb" target="_blank">AGB</a> und die <a href="/datenschutz" target="_blank">Datenschutzerklärung</a>.</p></div></div>`}
 ];
 
 function lines(){const l=lengths.find(x=>x.k===s.laenge);return [[`Film ${s.laenge} Minuten`,l.p],...extras.filter(x=>s.x[x.k]&&(x.k==='hoer'?kid():x.k==='brief'?!kid():1)).map(x=>[x.t,x.p])]}

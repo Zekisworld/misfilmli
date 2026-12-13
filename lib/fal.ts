@@ -60,7 +60,31 @@ export async function check(job: { model: string; id: string }): Promise<string 
   if (st.status !== 'COMPLETED') return null;
   const res: any = await fal.queue.result(job.model, { requestId: job.id });
   const d = res.data ?? res;
-  const url = d?.images?.[0]?.url ?? d?.image?.url ?? d?.video?.url;
+  const url = d?.images?.[0]?.url ?? d?.image?.url ?? d?.video?.url ?? d?.audio?.url ?? d?.audio_file?.url;
   if (!url) throw new Error(`Kein Ergebnis von ${job.model}: ${JSON.stringify(d).slice(0, 300)}`);
   return url;
+}
+
+// Eigenes Lied im Abspann. Modell und Eingabefelder bei fal.ai prüfen.
+export async function submitSong(style: string, lyrics: string) {
+  init();
+  const model = env('FAL_MUSIC_MODEL', 'fal-ai/minimax-music/v2');
+  const { request_id } = await fal.queue.submit(model, {
+    input: { prompt: style, lyrics_prompt: lyrics },
+  });
+  return { model, id: request_id };
+}
+
+// Hochdeutsche Erzählstimme über fal.ai. Gibt die MP3 Datei zurück.
+export async function speakGerman(text: string): Promise<Buffer> {
+  init();
+  const model = env('FAL_TTS_MODEL', 'fal-ai/elevenlabs/tts/multilingual-v2');
+  const res: any = await fal.subscribe(model, {
+    input: { text, voice: process.env.FAL_TTS_VOICE || undefined },
+  });
+  const d = res.data ?? res;
+  const url = d?.audio?.url ?? d?.audio_file?.url ?? d?.url;
+  if (!url) throw new Error(`Keine Stimme von ${model}`);
+  const a = await fetch(url);
+  return Buffer.from(await a.arrayBuffer());
 }
