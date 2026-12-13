@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { runWorker, remindLeads } from '@/lib/pipeline';
+import { runWorker, remindLeads, askReviews } from '@/lib/pipeline';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,5 +17,6 @@ export async function GET(req: Request) {
   }
   const results = await runWorker();
   await remindLeads().catch((e) => console.error('Erinnerungen', e?.message ?? e));
+  await askReviews().catch((e) => console.error('Bewertungen', e?.message ?? e));
   return NextResponse.json({ results });
 }

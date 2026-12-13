@@ -5,7 +5,7 @@ import { submitCharacters, submitSceneImage, submitSceneVideo, submitSong, submi
 import { regieFuer } from './regie';
 import { speak } from './voice';
 import { submitRender, checkRender } from './render';
-import { mailScriptReady, mailFilmReady, mailAdmin, mailPosterReminder } from './mail';
+import { mailScriptReady, mailFilmReady, mailAdmin, mailPosterReminder, mailReviewRequest } from './mail';
 import { requireReview, SCENE_SECONDS } from './config';
 
 // Ablauf einer Bestellung:
@@ -275,7 +275,7 @@ export async function deliver(id: string) {
     plakat: p.poster ? await signedUrl(p.poster, days) : null,
   };
   await mailFilmReady(o, links);
-  await updateOrder(id, { status: 'delivered' });
+  await updateOrder(id, { status: 'delivered', pipeline: { ...p, deliveredAt: new Date().toISOString() } });
 }
 
 // Erinnerung an Interessenten mit Gratis Plakat, die nach 24 Stunden nicht bestellt haben
@@ -303,5 +303,21 @@ export async function remindLeads() {
     if (alt?.length) continue;
     const bild = l.poster_url && !String(l.poster_url).startsWith('http') ? await signedUrl(l.poster_url, 60 * 60 * 24 * 14) : l.poster_url;
     await mailPosterReminder(l.email, bild, l.data?.b ?? '').catch((e) => console.error('Erinnerung', e?.message ?? e));
+  }
+}
+
+// Bewertungsanfrage 48 Stunden nach der Lieferung, einmal pro Bestellung
+export async function askReviews() {
+  const vor48h = new Date(Date.now() - 48 * 3600_000).toISOString();
+  const { data: orders } = await db()
+    .from('orders')
+    .select('*')
+    .eq('status', 'delivered')
+    .lt('pipeline->>deliveredAt', vor48h)
+    .is('pipeline->>reviewAsked', null)
+    .limit(10);
+  for (const o of orders ?? []) {
+    await updateOrder(o.id, { pipeline: { ...(o.pipeline ?? {}), reviewAsked: new Date().toISOString() } });
+    await mailReviewRequest(o).catch((e) => console.error('Bewertungsanfrage', e?.message ?? e));
   }
 }

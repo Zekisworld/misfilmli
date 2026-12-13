@@ -1,5 +1,6 @@
 import { db, signedUrl } from '@/lib/db';
 import AdminActions from './AdminActions';
+import ReviewActions from './ReviewActions';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -14,6 +15,7 @@ export default async function Admin() {
     }))
   );
   const review = rows.filter((o) => o.status === 'review');
+  const { data: reviews } = await db().from('reviews').select('*').order('created_at', { ascending: false }).limit(100);
 
   return (
     <>
@@ -25,6 +27,18 @@ export default async function Admin() {
           <h3>{o.script?.titel} <span className="mute">für {o.data?.b}</span></h3>
           {o.film && <video src={o.film} controls playsInline style={{ width: '100%', borderRadius: 14 }} />}
           <AdminActions id={o.id} status={o.status} />
+        </div>
+      ))}
+
+      <h2>Bewertungen</h2>
+      <p className="mute">Gib alle echten Bewertungen frei, auch kritische. Ablehnen nur bei Beleidigungen oder Daten Dritter. Wer der Veröffentlichung nicht zugestimmt hat, erscheint nie auf der Website, zählt aber im Durchschnitt.</p>
+      {(reviews ?? []).length === 0 && <p className="mute">Noch keine Bewertungen.</p>}
+      {(reviews ?? []).map((r: any) => (
+        <div className="card" key={r.id}>
+          <b style={{ color: '#e0a800' }}>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</b> <span className="mute">{r.name}{r.ort ? `, ${r.ort}` : ''} · {r.anlass} · {new Date(r.created_at).toLocaleDateString('de-CH')}</span>
+          <p>{r.text || <span className="mute">ohne Text</span>}</p>
+          <p className="mute">{r.publish ? (r.approved ? 'Auf der Website sichtbar' : 'Wartet auf Freigabe') : 'Keine Zustimmung zur Veröffentlichung'}</p>
+          {r.publish && <ReviewActions id={r.id} approved={r.approved} />}
         </div>
       ))}
 

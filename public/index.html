@@ -66,6 +66,7 @@ header .btn{min-height:42px;padding:0 18px;font-size:15px}
 <section class="hero band" id="top">
   <div class="wrap">
     <div>
+      <p class="lpbadge" id="lpB" hidden></p>
       <h1><span id="lpH">Eure Geschichte als eigener Film.</span> <span class="hl">Erzählt auf Schweizerdeutsch oder&nbsp;Hochdeutsch.</span></h1>
       <p class="lead" id="lpL">Aus euren Fotos werden Filmfiguren, aus euren Erinnerungen ein Drehbuch. Für jeden Anlass, der zählt: Liebe, Familie, Lebensstationen, Abschied.</p>
       
@@ -102,6 +103,18 @@ header .btn{min-height:42px;padding:0 18px;font-size:15px}
 .pair video{display:block;width:100%;height:auto;border-radius:28px;box-shadow:0 20px 40px rgba(42,24,64,.25);background:#2a1840}
 @media(max-width:760px){.ex,.ex2{grid-template-columns:minmax(0,1fr)}.ex2 .txt{order:-1}}
 </style>
+<section class="band lpx" id="lpx" hidden>
+  <div class="wrap">
+    <h2 id="lpWhyT"></h2>
+    <div class="lpwhy" id="lpWhy"></div>
+    <div class="lpfilm">
+      <h3>So könnte euer Film klingen</h3>
+      <p class="lpnote">Beispiel mit erfundenen Namen. Euer Film erzählt eure eigene Geschichte, mit euren Figuren.</p>
+      <ol id="lpFilm"></ol>
+    </div>
+    <div class="lpcta"><button class="btn" data-open>Gratis Filmplakat erstellen</button><p class="free">Kostenlos und ohne Zahlungsdaten. In 3 Minuten seht ihr euch als Filmfiguren.</p></div>
+  </div>
+</section>
 <section class="band" id="figuren">
   <div class="wrap ex">
     <div>
@@ -241,6 +254,13 @@ header .btn{min-height:42px;padding:0 18px;font-size:15px}
 .faq details[open] summary::after{content:"−"}
 .faq p{color:var(--mute);margin:0 0 16px}
 </style>
+<section class="band" id="bewertungen" hidden>
+  <div class="wrap">
+    <h2>Das sagen unsere Kundinnen und Kunden</h2>
+    <p class="lead" id="rvSum"></p>
+    <div class="rvgrid" id="rvGrid"></div>
+  </div>
+</section>
 <section class="band" id="fragen" style="background:var(--soft)">
   <div class="wrap">
     <h2>Häufige Fragen</h2>
@@ -307,6 +327,26 @@ footer .copy{grid-column:1/-1;border-top:1px solid #4a3468;padding-top:16px;font
 .final{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
 .final svg{width:100%;height:auto;border-radius:12px;box-shadow:0 18px 36px rgba(0,0,0,.25)}
 .pwrap{display:grid;justify-items:center;gap:14px;margin-top:18px}.pwrap #poster{width:min(100%,320px)}
+[hidden]{display:none!important}
+.lpbadge{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:999px;background:var(--sun);color:#2a1840;font:800 14px Nunito,sans-serif}
+.lpx{background:linear-gradient(180deg,var(--soft),var(--bg))}
+.lpwhy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:24px 0 40px}
+.lpw{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px}
+.lpw h3{font-size:21px;margin:8px 0 6px}.lpw p{margin:0;color:var(--mute)}
+.lpn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--rose);color:#fff;font:800 17px 'Baloo 2',sans-serif}
+.lpfilm{background:#2a1840;color:#fff;border-radius:26px;padding:clamp(20px,3vw,34px)}
+.lpfilm h3{font-size:clamp(24px,2.6vw,32px);margin:0}
+.lpnote{color:#cdbfe0;font-size:14px;margin:6px 0 18px}
+.lpfilm ol{list-style:none;margin:0;padding:4px 0 8px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory}
+.lpfilm li{scroll-snap-align:start;background:linear-gradient(160deg,#3d2560,#1f1030);border-radius:16px;padding:16px 16px 18px;border:1px solid rgba(255,255,255,.12);position:relative}
+.lpfilm li::before{content:'';position:absolute;left:0;right:0;top:0;height:8px;border-radius:16px 16px 0 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 10px,transparent 10px 20px)}
+.lpfilm li span{display:block;margin-top:6px;font:800 12px Nunito,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--sun)}
+.lpfilm q{display:block;margin-top:8px;font:700 17px/1.4 Nunito,sans-serif;quotes:'«' '»'}
+.lpcta{text-align:center;margin-top:34px}
+.rvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;margin-top:20px}
+.rv{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.rv .st{color:#f5b800;font-size:20px;letter-spacing:2px}.rv p{margin:8px 0}.rv small{color:var(--mute);font-weight:700}
+.rvtrust{margin:12px 0 0;font:800 15px Nunito,sans-serif}.rvtrust b{color:var(--sun)}
 .free{margin:10px 0 0;font:700 14px Nunito,sans-serif;opacity:.85}
 .pst{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;box-shadow:0 18px 36px rgba(0,0,0,.25);background:#2a1840;color:#fff;text-align:center}
 .pst img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -336,6 +376,7 @@ footer .copy{grid-column:1/-1;border-top:1px solid #4a3468;padding-top:16px;font
   <div class="fbot"><div class="tot" id="tot"></div><button class="btn" id="next">Weiter</button></div>
 </div>
 
+<script src="/lp.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -423,7 +464,7 @@ const faqs=[
 $('#occ').innerHTML=groups.map(g=>`<div class="group"><h3><i style="background:${g.c}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15c-5-3.4-7-5.6-7-8a3.2 3.2 0 0 1 7-1.3A3.2 3.2 0 0 1 16 7c0 2.4-2 4.6-7 8z" fill="#fff"/></svg></i>${g.t}</h3><div class="tags">${g.o.map(o=>`<button data-occ="${o}">${o}</button>`).join('')}</div></div>`).join('');
 $('#xgrid').innerHTML=extras.map(x=>`<div class="x${x.star?' star':''}"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true">${icons[x.k]||''}</svg></span><h3>${x.t}</h3><p>${x.d}</p><span class="pr">+ ${chf(x.p)}${x.k==='person'?' pro Person':''}</span></div>`).join('');
 $('#tiers').innerHTML=lengths.map(l=>`<div class="tier${l.top?' top':''}">${l.top?'<span class="tag">Am häufigsten gewählt</span>':''}<span class="len">${l.k} Minuten</span><span class="p">${chf(l.p)}</span><ul><li>Erzähler auf Schweizerdeutsch oder Hochdeutsch</li><li>Filmplakat inbegriffen</li></ul><button class="btn${l.top?'':' ghost'}" data-open data-len="${l.k}">Diesen Film erstellen</button></div>`).join('');
-$('#faq').innerHTML=faqs.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+$('#faq').innerHTML=(((window.LPDATA||{})[location.pathname.replace(/^\/|\/$/g,'').toLowerCase()]||{}).faq||[]).concat(faqs).map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
 $('#gifts').innerHTML=['Geschenk für Freundin oder Freund','Geschenk für Kinder','Geschenk für Mama','Geschenk für jemanden, der alles hat','Geschenk für Eltern','Geschenk für Grosseltern'].map(g=>`<li><a href="#anlaesse">${g}</a></li>`).join('');
 
 /* Bestellablauf */
@@ -509,6 +550,15 @@ if(lp){
  document.title=lp.title+' · misfilmli';
  const md=document.querySelector('meta[name="description"]');if(md)md.setAttribute('content',lp.l);
  $('#lpH').textContent=lp.h;$('#lpL').textContent=lp.l;
+ const x=(window.LPDATA||{})[lpKey];
+ if(x){
+  const badge=typeof x.badge==='function'?x.badge():x.badge;
+  if(badge){$('#lpB').textContent=badge;$('#lpB').hidden=false}
+  $('#lpWhyT').textContent=x.whyT;
+  $('#lpWhy').innerHTML=x.why.map((w,n)=>`<div class="lpw"><span class="lpn">${n+1}</span><h3>${esc(w[0])}</h3><p>${esc(w[1])}</p></div>`).join('');
+  $('#lpFilm').innerHTML=x.film.map((t,n)=>`<li><span>Szene ${n+1}</span><q>${esc(t)}</q></li>`).join('');
+  $('#lpx').hidden=false;
+ }
 }
 function open(pre){
  pre=pre?.anlass?{...pre}:{...(lp?.pre||{}),...(pre||{})};
@@ -554,6 +604,17 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.q){const k=$('#k'+t.dataset.q);if(k)k.hidden=!kurz(t.value)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#flow').classList.contains('on'))close()});
+// Echte Bewertungen laden, Bereich erscheint erst, wenn es welche gibt
+fetch('/api/reviews').then(r=>r.json()).then(d=>{
+ if(!d||!d.count)return;
+ const st=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+ if(d.count>=3){const t=document.createElement('p');t.className='rvtrust';t.innerHTML=`<b>★ ${String(d.avg).replace('.',',')}</b> von 5 aus ${d.count} Bewertungen echter Käufer`;const f=document.querySelector('.hero .free');if(f)f.after(t)}
+ if(d.reviews&&d.reviews.length){
+  $('#rvSum').textContent=`${String(d.avg).replace('.',',')} von 5 Sternen aus ${d.count} Bewertungen. Nur Käuferinnen und Käufer können bewerten.`;
+  $('#rvGrid').innerHTML=d.reviews.map(r=>`<div class="rv"><div class="st">${st(r.stars)}</div>${r.text?`<p>${esc(r.text)}</p>`:''}<small>${esc(r.name||'Kunde')}${r.ort?', '+esc(r.ort):''} · ${esc(r.anlass)} · Verifizierter Kauf</small></div>`).join('');
+  $('#bewertungen').hidden=false;
+ }
+}).catch(()=>{});
 const hashGo=()=>{if(location.hash==='#erstellen')open()};
 window.addEventListener('hashchange',hashGo);hashGo();
 }

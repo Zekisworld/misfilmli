@@ -38,3 +38,18 @@ create table if not exists leads (
 );
 create index if not exists leads_email_idx on leads(email);
 alter table leads enable row level security;
+
+-- Bewertungen von echten Käufern, erscheinen erst nach Freigabe auf der Website
+create table if not exists reviews (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  order_id uuid not null unique references orders(id) on delete cascade,
+  stars integer not null check (stars between 1 and 5),
+  text text not null default '',
+  name text not null default '',
+  ort text not null default '',
+  anlass text not null default '',
+  publish boolean not null default false,
+  approved boolean not null default false
+);
+alter table reviews enable row level security;

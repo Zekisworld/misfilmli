@@ -54,3 +54,13 @@ export async function mailPosterReminder(to: string, posterUrl: string | null, b
   await send(to, 'Euer Film wartet noch auf euch',
     wrap(`<h2>Euer Film wartet noch auf euch</h2><p>Gestern hast du euer Filmplakat${b ? ` für ${esc(b)}` : ''} erstellt. Aus euren Figuren wird in 48 Stunden ein ganzer Film, erzählt auf Schweizerdeutsch oder Hochdeutsch.</p>${posterUrl ? `<p><img src="${posterUrl}" alt="Euer Filmplakat" style="width:100%;max-width:300px;border-radius:12px"></p>` : ''}${button(`${siteUrl()}/#erstellen`, 'Jetzt unseren Film erstellen')}<p style="color:#888;font-size:13px">Das ist die einzige Erinnerung. Danach schreiben wir dir nicht mehr.</p>`));
 }
+
+// Bewertungsanfrage zwei Tage nach dem fertigen Film
+export async function mailReviewRequest(o: any) {
+  const link = `${siteUrl()}/bewertung/${o.id}?t=${o.token}`;
+  const sterne = [5, 4, 3, 2, 1]
+    .map((n) => `<a href="${link}&s=${n}" style="text-decoration:none;font-size:28px;color:#ffcc33">${'★'.repeat(n)}<span style="color:#ddd">${'★'.repeat(5 - n)}</span></a>`)
+    .join('<br>');
+  await send(o.email, 'Wie hat euer Film gefallen?',
+    wrap(`<h2>Wie hat euer Film gefallen?</h2><p>Wir hoffen, ${esc(o.data?.b ?? '')} hatte Freude an «${esc(o.script?.titel ?? 'eurem Film')}». Deine ehrliche Meinung hilft uns und anderen, die ein Geschenk suchen. Ein Klick reicht:</p><p>${sterne}</p>${button(link, 'Bewertung schreiben')}<p style="color:#888;font-size:13px">Das ist die einzige Anfrage. Danke!</p>`));
+}
