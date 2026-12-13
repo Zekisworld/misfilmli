@@ -10,10 +10,8 @@ export type Script = { titel: string; figuren: string; szenen: Scene[]; widmung:
 export async function writeScript(data: any, changeRequest?: string | null, previous?: Script | null): Promise<Script> {
   const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') });
   const n = sceneCount(data);
-  const mundart = data.sprache !== 'Hochdeutsch';
-  const sprache = mundart
-    ? 'Zürichdeutsch (Mundart, so geschrieben wie man es spricht, ohne ß)'
-    : 'Hochdeutsch (Schweizer Schreibweise ohne ß)';
+  // Erzähltexte immer auf Hochdeutsch. Bei Schweizerdeutsch übersetzt Plapperi sie beim Sprechen.
+  const sprache = 'Hochdeutsch (Schweizer Schreibweise ohne ß)';
 
   const brief = data.x?.brief && data.brief ? `\nBrief des Schenkenden, wird am Ende vorgelesen: ${data.brief}` : '';
   const aenderung = changeRequest && previous
@@ -91,7 +89,7 @@ Antworte nur mit JSON: {"style":"","lyrics":""} und markiere die Teile im Text m
 // Geschichte für das Hörspiel (Kinderfilme), rund 10 Minuten
 export async function writeStory(data: any, script: Script): Promise<string[]> {
   const j = await askJson(`Schreibe eine Gutenachtgeschichte für ein Hörspiel von rund 10 Minuten, rund 1300 Wörter.
-Sprache: ${sprachText(data)}. Hauptfigur: ${data.b}. Erzählt für: ${data.fuer}. Welt: ${data.welt || 'frei'}.
+Sprache: Hochdeutsch (Schweizer Schreibweise ohne ß), kurze, gut vorlesbare Sätze. Hauptfigur: ${data.b}. Erzählt für: ${data.fuer}. Welt: ${data.welt || 'frei'}.
 Sie baut auf diesem Film auf: ${script.titel}. ${script.szenen.map((s) => s.text).join(' ')}
 Was das Kind mag und kann: ${(data.q ?? []).join(' ')}
 Warm, spannend, aber nicht gruselig, ruhiges Ende zum Einschlafen. Keine Gedankenstriche. Keine bekannten Figuren oder Marken.

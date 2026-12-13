@@ -56,7 +56,7 @@ Mit dem kostenlosen Plan stattdessen einen externen Dienst wie cron-job.org nutz
 `https://misfilmli.ch/api/worker?key=DEIN_CRON_SECRET` aufruft.
 
 ### 6. Vor dem Start prüfen
-- **Plapperi:** Adresse und Feldnamen aus der Plapperi API Dokumentation als `PLAPPERI_...` Variablen eintragen (siehe `lib/voice.ts`). Die Antwort darf die Tondatei, eine Adresse oder Base64 Daten sein.
+- **Plapperi:** Workspace ID und API Key aus dem Plapperi Studio eintragen. Der Anschluss folgt dem Ablauf des Studios (Übersetzung ins Zürichdeutsche, dann Sprachausgabe, jeweils als Auftrag mit Statusabfrage). Eine öffentliche API Dokumentation gibt es nicht: Vor dem Start bei plapperi@noxenum.io bestätigen lassen, welcher Schlüssel Header und welche Pfade für API Keys gelten, und bei Bedarf die `PLAPPERI_...` Variablen anpassen.
 - **fal.ai Modelle:** In `.env.example` stehen Vorschläge (`FAL_IMAGE_MODEL`, `FAL_VIDEO_MODEL`, `FAL_TTS_MODEL`, `FAL_MUSIC_MODEL`). Auf fal.ai prüfen, ob Namen und Eingabefelder noch stimmen, und in `lib/fal.ts` anpassen.
 - **Musik:** Eine lizenzfreie MP3 Datei als `MUSIC_URL` hinterlegen.
 - **Rechtsseiten:** Impressum, Datenschutz und AGB fehlen noch (Links in der Fusszeile von `public/index.html`).

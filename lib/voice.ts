@@ -1,43 +1,126 @@
 import { env } from './config';
 import { speakGerman } from './fal';
 
-// Erzählstimme. Zürichdeutsch über Plapperi, Hochdeutsch über fal.ai.
-// Gibt die Tondatei als MP3 zurück.
+// Erzählstimme. Texte werden auf Hochdeutsch geschrieben.
+// Schweizerdeutsch: Plapperi übersetzt ins Zürichdeutsche und spricht es.
+// Hochdeutsch: fal.ai spricht den Text direkt.
 
 export async function speak(text: string, sprache: string): Promise<Buffer> {
-  return sprache === 'Hochdeutsch' ? speakGerman(text) : plapperi(text);
+  if (sprache === 'Hochdeutsch') return speakGerman(text);
+  const ch = await plapperiTranslate(text);
+  return plapperiSpeak(ch);
 }
 
-// Plapperi: Die Schnittstelle ist öffentlich nicht dokumentiert.
-// Alle Teile, die sich unterscheiden können, sind über Umgebungsvariablen einstellbar:
-//   PLAPPERI_API_URL        volle Adresse des Sprachaufrufs
-//   PLAPPERI_API_KEY        Schlüssel aus dem Plapperi Studio
-//   PLAPPERI_AUTH_HEADER    Name des Schlüssel Felds, Standard "Authorization" (mit "Bearer ")
-//   PLAPPERI_TEXT_FIELD     Name des Textfelds im JSON, Standard "text"
-//   PLAPPERI_VOICE          Stimme, falls nötig
-//   PLAPPERI_VOICE_FIELD    Name des Stimmfelds, Standard "voice"
-//   PLAPPERI_EXTRA_JSON     weitere feste Felder als JSON, zum Beispiel {"dialect":"zh"}
-// Antwort: entweder direkt die Tondatei, oder JSON mit einer Adresse oder Base64 Daten.
-async function plapperi(text: string): Promise<Buffer> {
+// Plapperi (app.plapperi.ch, Noxenum GmbH)
+// Ablauf wie im Plapperi Studio: Auftrag starten, dann den Status abfragen, bis er "completed" ist.
+//   1. Übersetzung Hochdeutsch -> Zürichdeutsch: /workspaces/{id}/playground/translation/run
+//   2. Sprachausgabe:                             /workspaces/{id}/playground/synthetization/run
+// Felder: text, dialect, voice, style, beam_size
+// Preise (Dez 2026): Sprache CHF 0.25 pro 1000 Zeichen, Übersetzung CHF 0.05 pro 1000 Zeichen.
+// Pro Aufruf höchstens 2000 Zeichen, am besten bis 500.
+//
+// Eine öffentliche API Dokumentation gibt es nicht. Pfade, Schlüssel Feld und Werte sind deshalb
+// über Umgebungsvariablen einstellbar. Vor dem Start bei plapperi@noxenum.io bestätigen lassen.
+
+const BASE = () => (process.env.PLAPPERI_API_URL || 'https://api.plapperi.ch').replace(/\/$/, '');
+const WS = () => env('PLAPPERI_WORKSPACE_ID');
+
+function headers() {
   const key = env('PLAPPERI_API_KEY');
-  const authHeader = process.env.PLAPPERI_AUTH_HEADER || 'Authorization';
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  headers[authHeader] = authHeader.toLowerCase() === 'authorization' ? `Bearer ${key}` : key;
+  const name = process.env.PLAPPERI_AUTH_HEADER || 'x-api-key';
+  const h: Record<string, string> = { 'Content-Type': 'application/json' };
+  h[name] = name.toLowerCase() === 'authorization' ? `Bearer ${key}` : key;
+  return h;
+}
 
-  const body: Record<string, any> = { ...(process.env.PLAPPERI_EXTRA_JSON ? JSON.parse(process.env.PLAPPERI_EXTRA_JSON) : {}) };
-  body[process.env.PLAPPERI_TEXT_FIELD || 'text'] = text;
-  if (process.env.PLAPPERI_VOICE) body[process.env.PLAPPERI_VOICE_FIELD || 'voice'] = process.env.PLAPPERI_VOICE;
+function params() {
+  const p: Record<string, any> = {
+    dialect: process.env.PLAPPERI_DIALECT || 'zh',
+    voice: process.env.PLAPPERI_VOICE || 'Alba',
+  };
+  if (process.env.PLAPPERI_STYLE) p.style = process.env.PLAPPERI_STYLE;
+  if (process.env.PLAPPERI_BEAM_SIZE) p.beam_size = Number(process.env.PLAPPERI_BEAM_SIZE);
+  return p;
+}
 
-  const res = await fetch(env('PLAPPERI_API_URL'), { method: 'POST', headers, body: JSON.stringify(body) });
-  if (!res.ok) throw new Error(`Plapperi Fehler ${res.status}: ${(await res.text()).slice(0, 300)}`);
+async function runJob(kind: 'translation' | 'synthetization', text: string): Promise<any> {
+  const path = `${BASE()}/workspaces/${WS()}/playground/${kind}`;
+  const start = await fetch(`${path}/run`, {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify({ text, ...params() }),
+  });
+  if (!start.ok) throw new Error(`Plapperi ${kind} Fehler ${start.status}: ${(await start.text()).slice(0, 300)}`);
+  const s: any = await start.json();
+  if (s.status === 'completed') return s;
+  const jobId = s.jobId ?? s.job_id ?? s.id;
+  if (!jobId) throw new Error(`Plapperi ${kind}: keine Auftragsnummer`);
 
-  const type = res.headers.get('content-type') || '';
-  if (!type.includes('json')) return Buffer.from(await res.arrayBuffer());
+  // Höchstens rund 2 Minuten warten
+  for (let i = 0; i < 60; i++) {
+    await new Promise((r) => setTimeout(r, 2000));
+    const res = await fetch(`${path}/status/${jobId}`, { headers: headers() });
+    if (!res.ok) throw new Error(`Plapperi Status Fehler ${res.status}`);
+    const j: any = await res.json();
+    const st = String(j.status ?? '').toLowerCase();
+    if (st === 'completed') return j;
+    if (st === 'failed' || st === 'error') throw new Error(`Plapperi ${kind} fehlgeschlagen`);
+  }
+  throw new Error(`Plapperi ${kind}: Zeitüberschreitung`);
+}
 
-  const j: any = await res.json();
-  const url = j.url || j.audio_url || j.audioUrl || j.data?.url || j.result?.url;
-  if (url) return Buffer.from(await (await fetch(url)).arrayBuffer());
-  const b64 = j.audio || j.audio_base64 || j.audioContent || j.data?.audio;
-  if (typeof b64 === 'string') return Buffer.from(b64.replace(/^data:audio\/\w+;base64,/, ''), 'base64');
-  throw new Error(`Plapperi Antwort ohne Ton: ${JSON.stringify(j).slice(0, 300)}`);
+// Sucht im Ergebnis den ersten Wert, der passt (Antwortformat ist nicht dokumentiert)
+function find(obj: any, test: (k: string, v: any) => boolean): any {
+  if (!obj || typeof obj !== 'object') return undefined;
+  for (const [k, v] of Object.entries(obj)) {
+    if (test(k, v)) return v;
+    const inner = find(v, test);
+    if (inner !== undefined) return inner;
+  }
+  return undefined;
+}
+
+async function plapperiTranslate(text: string): Promise<string> {
+  if (process.env.PLAPPERI_TRANSLATE === 'false') return text;
+  const parts = chunk(text, 500);
+  const out: string[] = [];
+  for (const p of parts) {
+    const j = await runJob('translation', p);
+    const t = find(j, (k, v) => typeof v === 'string' && /^(translation|translated|text_ch|output|result|text)$/i.test(k) && v !== p) ?? find(j, (k, v) => typeof v === 'string' && /text/i.test(k));
+    if (!t) throw new Error('Plapperi Übersetzung ohne Text');
+    out.push(t);
+  }
+  return out.join(' ');
+}
+
+async function plapperiSpeak(text: string): Promise<Buffer> {
+  const bufs: Buffer[] = [];
+  for (const p of chunk(text, 500)) {
+    const j = await runJob('synthetization', p);
+    const url = find(j, (_k, v) => typeof v === 'string' && /^https?:\/\//.test(v));
+    if (url) {
+      bufs.push(Buffer.from(await (await fetch(url)).arrayBuffer()));
+      continue;
+    }
+    const b64 = find(j, (k, v) => typeof v === 'string' && /audio|base64|content/i.test(k) && v.length > 1000);
+    if (b64) {
+      bufs.push(Buffer.from(String(b64).replace(/^data:audio\/\w+;base64,/, ''), 'base64'));
+      continue;
+    }
+    throw new Error('Plapperi Antwort ohne Ton');
+  }
+  return Buffer.concat(bufs);
+}
+
+// Text an Satzgrenzen in Stücke von höchstens max Zeichen teilen
+function chunk(text: string, max: number): string[] {
+  const sentences = text.match(/[^.!?]+[.!?]*\s*/g) ?? [text];
+  const out: string[] = [];
+  let cur = '';
+  for (const s of sentences) {
+    if ((cur + s).length > max && cur) { out.push(cur.trim()); cur = ''; }
+    cur += s;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
 }
