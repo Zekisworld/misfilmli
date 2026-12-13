@@ -13,7 +13,7 @@ function limited(ip: string) {
   const list = (hits.get(ip) ?? []).filter((t) => now - t < 3600_000);
   list.push(now);
   hits.set(ip, list);
-  return list.length > 40;
+  return list.length > 12;
 }
 
 export async function POST(req: Request) {
