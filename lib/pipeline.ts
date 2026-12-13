@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import { db, getOrder, updateOrder, signedUrl, mirror, putFile, getFile } from './db';
 import { writeScript, writeSong, writeStory } from './script';
 import { buildBook } from './book';
@@ -6,7 +7,7 @@ import { regieFuer } from './regie';
 import { speak } from './voice';
 import { submitRender, checkRender } from './render';
 import { mailScriptReady, mailFilmReady, mailAdmin, mailPosterReminder, mailReviewRequest } from './mail';
-import { requireReview, SCENE_SECONDS } from './config';
+import { requireReview, SCENE_SECONDS, siteUrl } from './config';
 
 // Ablauf einer Bestellung:
 // new            wartet auf Zahlung
@@ -244,11 +245,27 @@ async function step(o: any) {
         const song = p.song ? await signedUrl(p.song) : null;
         const stills = song ? await Promise.all((p.images ?? []).map((i: string) => signedUrl(i))) : [];
         const music = p.music ? await signedUrl(p.music) : null;
-        const renderId = await submitRender({ clips, voices, widmung: o.script.widmung || o.data.widmung, briefVoice, song, stills, music });
-        return save({ renderId });
+        const opts = { clips, voices, widmung: o.script.widmung || o.data.widmung, briefVoice, song, stills, music };
+        const renderId = await submitRender(opts);
+        // Hochformat ist ein Zusatz: scheitert es, wird der Film trotzdem geliefert
+        const renderIdHoch = await submitRender({ ...opts, hoch: true }).catch(() => null);
+        return save({ renderId, renderIdHoch });
+      }
+      if (p.renderIdHoch && !p.filmHoch && !p.hochFailed) {
+        try {
+          const h = await checkRender(p.renderIdHoch);
+          if (h) return save({ filmHoch: await mirror(h, `${o.id}/film_hochformat.mp4`) });
+        } catch {
+          return save({ hochFailed: true });
+        }
       }
       const url = await checkRender(p.renderId);
       if (!url) return;
+      // auf das Hochformat höchstens rund 10 Minuten länger warten
+      if (p.renderIdHoch && !p.filmHoch && !p.hochFailed) {
+        const w = (p.hochWait ?? 0) + 1;
+        if (w < 10) return save({ hochWait: w });
+      }
       const path = await mirror(url, `${o.id}/film.mp4`);
       await updateOrder(o.id, { film_url: path, pipeline: { ...p, film: path } });
       if (requireReview()) {
@@ -273,9 +290,13 @@ export async function deliver(id: string) {
     buch: p.book ? await signedUrl(p.book, days) : null,
     hoer: p.hoer ? await signedUrl(p.hoer, days) : null,
     plakat: p.poster ? await signedUrl(p.poster, days) : null,
+    hoch: p.filmHoch ? await signedUrl(p.filmHoch, days) : null,
+    geschenk: '',
   };
+  const gift = p.gift ?? randomBytes(12).toString('hex');
+  links.geschenk = `${siteUrl()}/film/${o.id}?g=${gift}`;
   await mailFilmReady(o, links);
-  await updateOrder(id, { status: 'delivered', pipeline: { ...p, deliveredAt: new Date().toISOString() } });
+  await updateOrder(id, { status: 'delivered', pipeline: { ...p, gift, deliveredAt: new Date().toISOString() } });
 }
 
 // Erinnerung an Interessenten mit Gratis Plakat, die nach 24 Stunden nicht bestellt haben
@@ -302,7 +323,8 @@ export async function remindLeads() {
     const { data: alt } = await db().from('leads').select('id').ilike('email', email).not('reminded_at', 'is', null).neq('id', l.id).limit(1);
     if (alt?.length) continue;
     const bild = l.poster_url && !String(l.poster_url).startsWith('http') ? await signedUrl(l.poster_url, 60 * 60 * 24 * 14) : l.poster_url;
-    await mailPosterReminder(l.email, bild, l.data?.b ?? '').catch((e) => console.error('Erinnerung', e?.message ?? e));
+    const weiter = l.token ? `${siteUrl()}/?w=${l.id}&t=${l.token}` : `${siteUrl()}/#erstellen`;
+    await mailPosterReminder(l.email, bild, l.data?.b ?? '', weiter).catch((e) => console.error('Erinnerung', e?.message ?? e));
   }
 }
 

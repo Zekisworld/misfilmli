@@ -13,12 +13,14 @@ export async function submitRender(opts: {
   song?: string | null;
   stills?: string[];
   music?: string | null;
+  hoch?: boolean; // Hochformat 9:16 zum Teilen auf Instagram und TikTok
 }) {
+  const fit = opts.hoch ? 'crop' : 'contain';
   const L = SCENE_SECONDS;
   const n = opts.clips.length;
   const video = opts.clips.map((src, i) => ({
     asset: { type: 'video', src, volume: 0 },
-    fit: 'contain',
+    fit,
     start: i * L,
     length: L,
     transition: i ? { in: 'fade' } : undefined,
@@ -31,7 +33,7 @@ export async function submitRender(opts: {
   );
   if (opts.briefVoice) {
     const briefLen = 20;
-    video.push({ asset: { type: 'video', src: opts.clips[n - 1], volume: 0 }, fit: 'contain', start: end, length: briefLen, transition: { in: 'fade' } });
+    video.push({ asset: { type: 'video', src: opts.clips[n - 1], volume: 0 }, fit, start: end, length: briefLen, transition: { in: 'fade' } });
     audio.push({ asset: { type: 'audio', src: opts.briefVoice, volume: 1 }, start: end + 0.5, length: briefLen - 0.5 });
     end += briefLen;
   }
@@ -53,7 +55,7 @@ export async function submitRender(opts: {
     for (let t = 0, i = 0; t < ABSPANN; t += per, i++) {
       video.push({
         asset: { type: 'image', src: opts.stills[i % opts.stills.length] } as any,
-        fit: 'contain',
+        fit,
         start: start + t,
         length: per,
         transition: { in: 'fade' },
@@ -70,7 +72,7 @@ export async function submitRender(opts: {
       background: '#000000',
       tracks: [{ clips: titles }, { clips: audio }, ...(bgm.length ? [{ clips: bgm }] : []), { clips: video }],
     },
-    output: { format: 'mp4', resolution: 'hd' },
+    output: opts.hoch ? { format: 'mp4', resolution: 'hd', aspectRatio: '9:16' } : { format: 'mp4', resolution: 'hd' },
   };
 
   const res = await fetch(`${base()}/render`, {

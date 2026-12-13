@@ -10,26 +10,21 @@ import { STYLE } from '@/lib/fal';
 import { posterMotiv } from '@/lib/regie';
 import { db, mirror, signedUrl } from '@/lib/db';
 import { mailPoster } from '@/lib/mail';
+import { limited, ipOf, UPLOAD_PATH } from '@/lib/limit';
+import { randomBytes } from 'crypto';
+import { siteUrl } from '@/lib/config';
 
-// Einfache Bremse gegen Missbrauch: pro Adresse höchstens 6 Plakate pro Stunde (pro Serverinstanz)
-const hits = new Map<string, number[]>();
-function limited(ip: string) {
-  const now = Date.now();
-  const list = (hits.get(ip) ?? []).filter((t) => now - t < 3600_000);
-  list.push(now);
-  hits.set(ip, list);
-  return list.length > 6;
-}
 
 export async function POST(req: Request) {
   try {
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unbekannt';
-    if (limited(ip)) return NextResponse.json({ error: 'Zu viele Plakate, bitte später nochmals versuchen' }, { status: 429 });
+    // höchstens 6 Plakate pro Stunde und Besucher
+    if (limited('poster:' + ipOf(req), 6)) return NextResponse.json({ error: 'Zu viele Plakate, bitte später nochmals versuchen' }, { status: 429 });
 
     const b = await req.json();
-    const photos: string[] = (b.photos ?? [])
-      .filter((p: any) => typeof p === 'string' && p.startsWith('data:image/') && p.length < 4_000_000)
-      .slice(0, 4);
+    const paths: string[] = (b.paths ?? []).filter((x: any) => typeof x === 'string' && UPLOAD_PATH.test(x)).slice(0, 8);
+    const photos: string[] = paths.length
+      ? await Promise.all(paths.slice(0, 4).map((x) => signedUrl(x, 3600)))
+      : (b.photos ?? []).filter((p: any) => typeof p === 'string' && p.startsWith('data:image/') && p.length < 4_000_000).slice(0, 4);
     if (!photos.length) return NextResponse.json({ error: 'Keine Fotos' }, { status: 400 });
     const data = {
       anlass: String(b.anlass ?? '').slice(0, 60),
@@ -50,9 +45,11 @@ export async function POST(req: Request) {
     const email = String(b.mail ?? '').trim().slice(0, 200);
     if (/^\S+@\S+\.\S+$/.test(email)) {
       try {
+        const token = randomBytes(16).toString('hex');
+        const state = typeof b.state === 'object' && b.state ? JSON.parse(JSON.stringify(b.state).slice(0, 20000)) : {};
         const { data: lead } = await db()
           .from('leads')
-          .insert({ email, data: { ...data, a: String(b.a ?? '').slice(0, 80), b: String(b.b ?? '').slice(0, 120) }, poster_url: url })
+          .insert({ email, token, data: { ...data, a: String(b.a ?? '').slice(0, 80), b: String(b.b ?? '').slice(0, 120), paths, state }, poster_url: url })
           .select('id')
           .single();
         let link = url;
@@ -61,7 +58,8 @@ export async function POST(req: Request) {
           await db().from('leads').update({ poster_url: path }).eq('id', lead.id);
           link = await signedUrl(path, 60 * 60 * 24 * 30);
         }
-        await mailPoster(email, link, String(b.b ?? ''));
+        const weiter = lead?.id ? `${siteUrl()}/?w=${lead.id}&t=${token}` : `${siteUrl()}/#erstellen`;
+        await mailPoster(email, link, String(b.b ?? ''), weiter);
       } catch (e: any) {
         console.error('Plakat Mail', e?.message ?? e);
       }

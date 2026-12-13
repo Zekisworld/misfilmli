@@ -3,6 +3,7 @@ export const fetchCache = 'force-no-store';
 import { NextResponse } from 'next/server';
 import { randomBytes } from 'crypto';
 import { db, putFile } from '@/lib/db';
+import { UPLOAD_PATH } from '@/lib/limit';
 import { priceOf, siteUrl, LENGTHS } from '@/lib/config';
 import { stripe } from '@/lib/stripe';
 
@@ -14,13 +15,14 @@ export async function POST(req: Request) {
     const body = await req.json();
     const d = body?.data ?? {};
     const photos: string[] = Array.isArray(body?.photos) ? body.photos.slice(0, 8) : [];
+    const uploaded: string[] = (Array.isArray(body?.paths) ? body.paths : []).filter((x: any) => typeof x === 'string' && UPLOAD_PATH.test(x)).slice(0, 8);
 
     // Pflichtangaben prüfen
     const email = String(d.mail ?? '').trim();
     if (!/^\S+@\S+\.\S+$/.test(email)) return bad('Mailadresse fehlt');
     if (!d.a || !d.b || !d.anlass || !d.fuer) return bad('Angaben unvollständig');
     if (!LENGTHS[d.laenge]) return bad('Filmlänge ungültig');
-    if (!photos.length) return bad('Mindestens ein Foto nötig');
+    if (!photos.length && !uploaded.length) return bad('Mindestens ein Foto nötig');
     if (d.brief && String(d.brief).length > 400) return bad('Brief zu lang');
 
     const data = {
@@ -45,8 +47,8 @@ export async function POST(req: Request) {
     if (error) throw error;
 
     // Fotos kommen als verkleinerte JPEG Daten aus dem Browser
-    const paths: string[] = [];
-    for (let i = 0; i < photos.length; i++) {
+    const paths: string[] = [...uploaded];
+    for (let i = 0; i < photos.length && !uploaded.length; i++) {
       const m = /^data:(image\/(jpeg|png|webp));base64,(.+)$/.exec(photos[i]);
       if (!m) continue;
       const buf = Buffer.from(m[3], 'base64');

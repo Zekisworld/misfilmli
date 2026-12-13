@@ -35,6 +35,7 @@ export default async function OrderPage({ params, searchParams }: { params: { id
           p.song && signedUrl(p.song, 86400).then((u) => ({ u, t: 'Lied als MP3' })),
           p.book && signedUrl(p.book, 86400).then((u) => ({ u, t: 'Bilderbuch als PDF' })),
           p.hoer && signedUrl(p.hoer, 86400).then((u) => ({ u, t: 'Hörspiel als MP3' })),
+          p.filmHoch && signedUrl(p.filmHoch, 86400).then((u) => ({ u, t: 'Hochformat für Instagram' })),
         ])
       ).filter(Boolean)
     : [];
@@ -51,7 +52,8 @@ export default async function OrderPage({ params, searchParams }: { params: { id
         <div className="card">
           <video src={film} controls playsInline style={{ width: '100%', borderRadius: 14 }} />
           <div className="row">
-            <a className="btn" href={film} download>Film herunterladen</a>
+            {p.gift && <a className="btn" href={`/film/${o.id}?g=${p.gift}`}>Geschenkseite zum Weiterschicken</a>}
+            <a className="btn ghost" href={film} download>Film herunterladen</a>
             {extras.map((x: any) => <a key={x.t} className="btn ghost" href={x.u} download>{x.t}</a>)}
           </div>
         </div>

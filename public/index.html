@@ -468,7 +468,7 @@ $('#faq').innerHTML=(((window.LPDATA||{})[location.pathname.replace(/^\/|\/$/g,'
 $('#gifts').innerHTML=['Geschenk für Freundin oder Freund','Geschenk für Kinder','Geschenk für Mama','Geschenk für jemanden, der alles hat','Geschenk für Eltern','Geschenk für Grosseltern'].map(g=>`<li><a href="#anlaesse">${g}</a></li>`).join('');
 
 /* Bestellablauf */
-const s={fuer:'',anlass:'',welt:'',a:'',b:'',q:['','','','',''],hilfe:{},fotos:[],sprache:'Schweizerdeutsch',laenge:'3:00',x:{},personen:1,brief:'',widmung:'',mail:''};
+const s={fuer:'',anlass:'',welt:'',a:'',b:'',q:['','','','',''],hilfe:{},fotos:[],paths:[],folder:'',up:0,sprache:'Schweizerdeutsch',laenge:'3:00',x:{},personen:1,brief:'',widmung:'',mail:''};
 let i=0;
 const nameB=()=>s.b||'die beschenkte Person';
 const steps=[
@@ -476,7 +476,7 @@ const steps=[
  {t:'Wofür ist euer Film?',h:'Der Anlass bestimmt Fragen, Stimmung und Titel.',ok:()=>s.anlass,r:()=>groups.map(g=>`<h3 style="margin-top:20px">${g.t}</h3><div class="opts" style="margin-top:8px">${g.o.map(o=>`<button class="opt${s.anlass===o?' sel':''}" data-k="anlass" data-v="${o}"><span class="sw" style="background:${g.c}"></span>${o}</button>`).join('')}</div>`).join('')},
  {t:'Wer spielt mit?',h:'Diese Namen erscheinen im Film und auf dem Plakat.',ok:()=>s.a.trim()&&s.b.trim(),r:()=>`<label class="fld">Dein Name<input id="f_a" data-f="a" value="${esc(s.a)}" autocomplete="given-name"></label><label class="fld">Name der beschenkten Person<input id="f_b" data-f="b" value="${esc(s.b)}"><em>Bei Paaren, Familien oder Teams einfach alle Namen eintragen.</em></label>`},
  {t:'In welcher Welt spielt das Abenteuer?',h:'Vier Welten für den Kinderfilm.',show:kid,ok:()=>s.welt,r:()=>`<div class="opts">${worlds.map(w=>`<button class="opt${s.welt===w.t?' sel':''}" data-k="welt" data-v="${w.t}"><span class="sw" style="background:linear-gradient(135deg,${w.a},${w.b})"></span>${w.t}</button>`).join('')}</div>`},
- {t:'Lade eure Fotos hoch',h:'Ein bis vier Fotos pro Person, Gesicht gut sichtbar.',ok:()=>s.fotos.length,r:()=>`<label class="drop" for="f_fotos"><b>Fotos auswählen</b><br><span style="color:var(--mute)">JPG oder PNG, bis zu 8 Bilder</span></label><input id="f_fotos" type="file" accept="image/*" multiple hidden><div class="thumbs">${s.fotos.map(f=>`<img src="${f}" alt="Hochgeladenes Foto">`).join('')}</div><p class="note">Lade nur Fotos hoch, für die du die Einwilligung der abgebildeten Personen hast. Fotos von Kindern nur als erziehungsberechtigte Person. Die Fotos nutzen wir nur für deinen Film.</p>`},
+ {t:'Lade eure Fotos hoch',h:'Ein bis vier Fotos pro Person, Gesicht gut sichtbar.',ok:()=>s.fotos.length&&!s.up,r:()=>`${s.up?`<p class="note">Fotos werden hochgeladen ...</p>`:''}<label class="drop" for="f_fotos"><b>Fotos auswählen</b><br><span style="color:var(--mute)">JPG oder PNG, bis zu 8 Bilder</span></label><input id="f_fotos" type="file" accept="image/*" multiple hidden><div class="thumbs">${s.fotos.map(f=>`<img src="${f}" alt="Hochgeladenes Foto">`).join('')}</div><p class="note">Lade nur Fotos hoch, für die du die Einwilligung der abgebildeten Personen hast. Fotos von Kindern nur als erziehungsberechtigte Person. Die Fotos nutzen wir nur für deinen Film.</p>`},
  {k:'mail',t:'Wohin dürfen wir euer Gratis Filmplakat schicken?',h:'Wir schicken dir das Plakat auch per Mail. Kostenlos und ohne Zahlungsdaten.',ok:()=>/\S+@\S+\.\S+/.test(s.mail),r:()=>`<label class="fld">Deine Mailadresse<input id="f_mail" type="email" data-f="mail" value="${esc(s.mail)}" autocomplete="email"><em>Hierhin kommen Plakat, Drehbuch und Film. Keine Werbung, kein Newsletter.</em></label>`},
  {k:'plakat',t:'Euer Gratis Filmplakat',h:'So seht ihr als Filmfiguren aus. Gefällt es dir? Dann machen wir daraus euren Film.',ok:()=>!pst.busy,r:()=>`<div class="pwrap"><div id="poster">${poster()}</div><p class="note">Das Plakat gehört dir, auch wenn du nicht bestellst. Für den Film fehlen nur noch ein paar Fragen zu eurer Geschichte, rund 5 Minuten.</p></div>`},
  {t:'Erzähl uns eure Geschichte',h:'Stichworte reichen. Je konkreter, desto persönlicher wird der Film. Tipp: Drück aufs Mikrofon deiner Tastatur und erzähl einfach.',ok:()=>s.q[0].trim()&&s.q[1].trim(),r:()=>qsFor().map((q,j)=>`<label class="fld">${esc(q[0].replace(/\{n\}/g,nameB()))}<textarea id="f_q${j}" data-q="${j}" placeholder="${esc(q[1])}">${esc(s.q[j])}</textarea>${j>1?'<em>Optional, aber jedes Detail macht den Film besser</em>':''}</label><div class="help"><p class="kurz" id="k${j}"${kurz(s.q[j])?'':' hidden'}>Magst du ein Beispiel ergänzen? Je konkreter, desto persönlicher der Film.</p>${s.hilfe[j]?'':`<button type="button" class="hb" data-help="${j}">✨ Hilf mir</button>`}<ul class="hl2" id="h${j}">${(s.hilfe[j]||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`).join('')},
@@ -500,7 +500,7 @@ async function makePoster(){
  const k=pKey();if(pst.busy||pst.key===k&&pst.url||pst.failed===k||!s.fotos.length)return;
  pst={key:k,url:'',busy:true,failed:''};const el=$('#poster');if(el)el.innerHTML=posterAI();upd();
  try{
-  const r=await fetch('/api/poster',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({photos:s.fotos.slice(0,4),anlass:s.anlass,fuer:s.fuer,welt:s.welt,mail:s.mail,a:s.a,b:s.b,sprache:s.sprache,laenge:s.laenge})});
+  const r=await fetch('/api/poster',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paths:allUp()?s.paths:[],photos:allUp()?[]:s.fotos.slice(0,4).filter(f=>f.startsWith('data:')),state:stateOf(),anlass:s.anlass,fuer:s.fuer,welt:s.welt,mail:s.mail,a:s.a,b:s.b,sprache:s.sprache,laenge:s.laenge})});
   const j=await r.json();if(!r.ok||!j.url)throw 0;
   await new Promise(res=>{const im=new Image();im.onload=im.onerror=res;im.src=j.url});
   pst={key:k,url:j.url,busy:false,failed:''};
@@ -524,7 +524,7 @@ function render(){
  upd();
  if(steps[i].k==='plakat'||i===steps.length-1)makePoster();
  const f=$('#fotos');const fi=$('#f_fotos');
- if(fi)fi.onchange=e=>{const fs=[...e.target.files].slice(0,8-s.fotos.length);let n=fs.length;if(!n)return;fs.forEach(file=>{shrink(file).then(d=>{if(d)s.fotos.push(d);if(--n===0)render()})})};
+ if(fi)fi.onchange=async e=>{const fs=[...e.target.files].slice(0,8-s.fotos.length);if(!fs.length)return;const ds=(await Promise.all(fs.map(shrink))).filter(Boolean);const start=s.fotos.length;s.fotos.push(...ds);s.up++;render();await upload(ds,start);s.up--;render()};
 }
 function upd(){
  $('#tot').innerHTML=steps[i].k==='plakat'||steps[i].k==='mail'?`Gratis<small>Filmplakat ohne Zahlungsdaten</small>`:`${chf(total())}<small>${i===steps.length-1?'Filmplakat inbegriffen':'Aktueller Preis'}</small>`;
@@ -560,6 +560,20 @@ if(lp){
   $('#lpx').hidden=false;
  }
 }
+// Fotos direkt in den privaten Speicher laden. Klappt das nicht, gehen sie wie bisher mit der Bestellung mit.
+async function upload(ds,start){
+ try{
+  const r=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ds.length,start,folder:s.folder})});
+  const j=await r.json();if(!r.ok)throw 0;s.folder=j.folder;
+  await Promise.all(j.uploads.map(async(u,k)=>{
+   const blob=await (await fetch(ds[k])).blob();
+   const put=await fetch(u.url,{method:'PUT',headers:{'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});
+   if(put.ok)s.paths[start+k]=u.path;
+  }));
+ }catch(e){}
+}
+const allUp=()=>s.fotos.length>0&&s.fotos.every((_,k)=>s.paths[k]);
+const stateOf=()=>{const {fotos,hilfe,paths,folder,up,...rest}=s;return rest};
 function open(pre){
  pre=pre?.anlass?{...pre}:{...(lp?.pre||{}),...(pre||{})};
  skip=false;if(pre.fuer)s.fuer=pre.fuer;if(pre.anlass){s.anlass=pre.anlass;skip=!pre.fuer}if(pre.len)s.laenge=pre.len;
@@ -569,10 +583,10 @@ function close(){$('#flow').classList.remove('on');document.body.style.overflow=
 function shrink(file){return new Promise(res=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.85))};img.onerror=()=>{URL.revokeObjectURL(url);res(null)};img.src=url})}
 async function finish(){
  const nb=$('#next');nb.disabled=true;nb.textContent='Einen Moment ...';
- const {fotos,hilfe,...rest}=s;
+ const {fotos,hilfe,paths,folder,up,...rest}=s;
  const data={...rest,poster:pst.url&&pst.key===pKey()?pst.url:'',qt:qsFor().map(q=>q[0].replace(/\{n\}/g,nameB()))};
  try{
-  const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data,photos:fotos})});
+  const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data,paths:allUp()?paths:[],photos:allUp()?[]:fotos.filter(f=>f.startsWith('data:'))})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.url)throw new Error(j.error||'Bestellung fehlgeschlagen');
   location.href=j.url;
@@ -615,6 +629,19 @@ fetch('/api/reviews').then(r=>r.json()).then(d=>{
   $('#bewertungen').hidden=false;
  }
 }).catch(()=>{});
+// Weitermachen aus der Plakat Mail: ?w=<id>&t=<token>
+(async()=>{
+ const q=new URLSearchParams(location.search);const w=q.get('w'),t=q.get('t');if(!w||!t)return;
+ history.replaceState(null,'',location.pathname);
+ try{
+  const r=await fetch(`/api/lead?id=${encodeURIComponent(w)}&t=${encodeURIComponent(t)}`);const d=await r.json();if(!r.ok)return;
+  Object.assign(s,d.state||{});s.hilfe={};s.mail=d.mail||s.mail;
+  s.paths=d.paths||[];s.fotos=(d.fotos||[]).filter(Boolean);
+  if(s.fotos.length!==s.paths.length){s.fotos=[];s.paths=[]}
+  if(d.poster)pst={key:pKey(),url:d.poster,busy:false,failed:''};
+  open();i=steps.findIndex(x=>x.k==='plakat');if(i<0)i=0;render();
+ }catch(e){}
+})();
 const hashGo=()=>{if(location.hash==='#erstellen')open()};
 window.addEventListener('hashchange',hashGo);hashGo();
 }

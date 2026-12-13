@@ -26,15 +26,16 @@ export async function mailScriptReady(o: any) {
     wrap(`<h2>Euer Drehbuch: ${esc(o.script?.titel)}</h2><p>Lies es durch und gib es frei. Danach produzieren wir euren Film, spätestens 48 Stunden später ist er da.</p>${button(statusLink(o), 'Drehbuch ansehen und freigeben')}`));
 }
 
-export async function mailFilmReady(o: any, links: { film: string; lied?: string | null; buch?: string | null; hoer?: string | null; plakat?: string | null }) {
+export async function mailFilmReady(o: any, links: { film: string; lied?: string | null; buch?: string | null; hoer?: string | null; plakat?: string | null; hoch?: string | null; geschenk?: string }) {
   const extra = [
     links.plakat && `<li><a href="${links.plakat}">Euer Filmplakat</a></li>`,
+    links.hoch && `<li><a href="${links.hoch}">Film im Hochformat für Instagram und TikTok</a></li>`,
     links.lied && `<li><a href="${links.lied}">Euer Lied als MP3</a></li>`,
     links.buch && `<li><a href="${links.buch}">Euer Bilderbuch als PDF</a></li>`,
     links.hoer && `<li><a href="${links.hoer}">Euer Hörspiel als MP3</a></li>`,
   ].filter(Boolean).join('');
   await send(o.email, 'Euer Film ist da',
-    wrap(`<h2>Euer Film ist da</h2><p>Hier könnt ihr ihn ansehen und herunterladen. Die Links sind 30 Tage gültig.</p>${button(links.film, 'Film ansehen')}${extra ? `<p>Dazu gehört:</p><ul>${extra}</ul>` : ''}<p>Viel Freude beim Verschenken!</p>`));
+    wrap(`<h2>Euer Film ist da</h2>${links.geschenk ? `<p>Am schönsten verschenkst du ihn mit der Geschenkseite: Schick diesen Link an ${esc(o.data?.b ?? 'die beschenkte Person')}. Dort öffnet sich der Film mit Plakat und Widmung.</p>${button(links.geschenk, 'Geschenkseite öffnen')}` : ''}<p>Den Film als Datei zum Herunterladen findest du hier. Die Links sind 30 Tage gültig.</p>${button(links.film, 'Film herunterladen')}${extra ? `<p>Dazu gehört:</p><ul>${extra}</ul>` : ''}<p>Viel Freude beim Verschenken!</p>`));
 }
 
 export async function mailAdmin(subject: string, text: string) {
@@ -44,15 +45,15 @@ export async function mailAdmin(subject: string, text: string) {
 }
 
 // Gratis Filmplakat: sofort nach dem Erstellen, damit es der Kunde behalten kann
-export async function mailPoster(to: string, posterUrl: string, b: string) {
+export async function mailPoster(to: string, posterUrl: string, b: string, weiter: string) {
   await send(to, 'Euer Filmplakat ist da',
-    wrap(`<h2>Euer Filmplakat${b ? ` für ${esc(b)}` : ''}</h2><p>So seht ihr als Filmfiguren aus. Das Plakat gehört dir, auch ohne Bestellung.</p><p><img src="${posterUrl}" alt="Euer Filmplakat" style="width:100%;max-width:360px;border-radius:12px"></p><p>Für den ganzen Film fehlen nur noch ein paar Fragen zu eurer Geschichte, rund 5 Minuten.</p>${button(`${siteUrl()}/#erstellen`, 'Unseren Film erstellen')}`));
+    wrap(`<h2>Euer Filmplakat${b ? ` für ${esc(b)}` : ''}</h2><p>So seht ihr als Filmfiguren aus. Das Plakat gehört dir, auch ohne Bestellung.</p><p><img src="${posterUrl}" alt="Euer Filmplakat" style="width:100%;max-width:360px;border-radius:12px"></p><p>Für den ganzen Film fehlen nur noch ein paar Fragen zu eurer Geschichte, rund 5 Minuten.</p>${button(weiter, 'Hier weitermachen')}`));
 }
 
 // Eine einzige Erinnerung, 24 Stunden später, nur wenn noch nicht bestellt wurde
-export async function mailPosterReminder(to: string, posterUrl: string | null, b: string) {
+export async function mailPosterReminder(to: string, posterUrl: string | null, b: string, weiter: string) {
   await send(to, 'Euer Film wartet noch auf euch',
-    wrap(`<h2>Euer Film wartet noch auf euch</h2><p>Gestern hast du euer Filmplakat${b ? ` für ${esc(b)}` : ''} erstellt. Aus euren Figuren wird in 48 Stunden ein ganzer Film, erzählt auf Schweizerdeutsch oder Hochdeutsch.</p>${posterUrl ? `<p><img src="${posterUrl}" alt="Euer Filmplakat" style="width:100%;max-width:300px;border-radius:12px"></p>` : ''}${button(`${siteUrl()}/#erstellen`, 'Jetzt unseren Film erstellen')}<p style="color:#888;font-size:13px">Das ist die einzige Erinnerung. Danach schreiben wir dir nicht mehr.</p>`));
+    wrap(`<h2>Euer Film wartet noch auf euch</h2><p>Gestern hast du euer Filmplakat${b ? ` für ${esc(b)}` : ''} erstellt. Aus euren Figuren wird in 48 Stunden ein ganzer Film, erzählt auf Schweizerdeutsch oder Hochdeutsch.</p>${posterUrl ? `<p><img src="${posterUrl}" alt="Euer Filmplakat" style="width:100%;max-width:300px;border-radius:12px"></p>` : ''}${button(weiter, 'Beim Plakat weitermachen')}<p style="color:#888;font-size:13px">Das ist die einzige Erinnerung. Danach schreiben wir dir nicht mehr.</p>`));
 }
 
 // Bewertungsanfrage zwei Tage nach dem fertigen Film
