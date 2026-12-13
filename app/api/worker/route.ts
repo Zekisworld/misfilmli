@@ -3,6 +3,7 @@ import { runWorker } from '@/lib/pipeline';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 export const maxDuration = 60; // Mit Vercel Pro auf 300 erhöhen
 
 // Wird jede Minute aufgerufen (Vercel Cron oder externer Cron Dienst)

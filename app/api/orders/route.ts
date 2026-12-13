@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 import { NextResponse } from 'next/server';
 import { randomBytes } from 'crypto';
 import { db, putFile } from '@/lib/db';

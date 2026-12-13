@@ -2,6 +2,7 @@ import { db, signedUrl } from '@/lib/db';
 import AdminActions from './AdminActions';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 // Kontrollseite: alle Bestellungen, Filme vor dem Versand ansehen und freigeben.
 export default async function Admin() {

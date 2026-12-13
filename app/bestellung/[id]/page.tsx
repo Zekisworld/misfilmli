@@ -2,6 +2,7 @@ import { getOrder, signedUrl } from '@/lib/db';
 import ScriptActions from './ScriptActions';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 const STEPS: Record<string, string> = {
   new: 'Wartet auf die Zahlung',

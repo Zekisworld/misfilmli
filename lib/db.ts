@@ -7,6 +7,8 @@ export function db(): SupabaseClient {
   if (!client) {
     client = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
       auth: { persistSession: false },
+      // Next.js speichert fetch Antworten sonst zwischen, dann sieht man alte Stände
+      global: { fetch: (url: RequestInfo | URL, init?: RequestInit) => fetch(url, { ...init, cache: 'no-store' }) },
     });
   }
   return client;
