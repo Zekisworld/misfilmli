@@ -31,7 +31,7 @@ export async function POST(req: Request) {
     const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') });
     const res = await client.messages.create({
       model: env('ANTHROPIC_HELP_MODEL', 'claude-haiku-5-5'),
-      max_tokens: 300,
+      max_tokens: 1500,
       messages: [
         {
           role: 'user',
@@ -53,6 +53,7 @@ Antworte nur mit JSON: {"fragen":["",""]}`,
       ],
     });
     const raw = res.content.map((c: any) => (c.type === 'text' ? c.text : '')).join('');
+    if (raw.indexOf('{') < 0) throw new Error(`Antwort ohne JSON (${res.stop_reason}): ${raw.slice(0, 120)}`);
     const j = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
     const fragen = (j.fragen ?? []).map((x: any) => String(x).replace(/\s[–—-]\s/g, ', ').slice(0, 120)).filter(Boolean).slice(0, 3);
     if (!fragen.length) throw new Error('Keine Nachfragen');
