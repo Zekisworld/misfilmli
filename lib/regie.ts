@@ -199,7 +199,7 @@ export const CHECKLISTE = [
   'Mindestens zwei Szenen haben ein Augenzwinkern oder eine kleine Pointe (ausser der Ton verlangt Ruhe).',
   'Keine Floskel aus der Verbotsliste, keine Wiederholung desselben Worts in aufeinanderfolgenden Szenen.',
   'Kein Gedankenstrich, kein Bindestrich als Satzzeichen.',
-  'Höchstens 14 Wörter Erzähltext pro Szene, gut sprechbar, natürliche Sätze.',
+  'Höchstens 11 Wörter Erzähltext pro Szene, damit der Erzähler ruhig und mit Pausen sprechen kann. Gut sprechbar, natürliche Sätze.',
   'Die Pflichtbilder kommen alle vor.',
   'Jede Szene hat einen anderen Ort oder eine andere Tätigkeit als die vorherige.',
   'Jedes Bild beschreibt genau eine klare Handlung, die man in 5 Sekunden versteht.',
@@ -252,4 +252,21 @@ export function musterFuer(data: any, gruppe: string): string {
   if (gruppe === 'liebe') return MUSTER_LIEBE;
   if (gruppe === 'dank' || gruppe === 'station') return MUSTER_DANK;
   return MUSTER_FAMILIE;
+}
+
+// Motiv für das Filmplakat, Englisch für die Bild KI
+const POSE: Record<string, string> = {
+  liebe: 'the couple in a warm loving pose, foreheads close, looking happy',
+  familie: 'the family together in a joyful group pose, laughing',
+  station: 'the main character proud and confident in the front, friends cheering behind',
+  dank: 'the characters side by side, smiling warmly, a calm and heartfelt mood',
+  fest: 'the characters together in a festive joyful pose',
+};
+export function posterMotiv(data: any): string {
+  const { gruppe, regie } = regieFuer(data);
+  const kind = data.fuer === 'Meinem Kind';
+  const pose = kind
+    ? `the child as the brave hero of an adventure${data.welt ? ` in this world: ${data.welt}` : ''}, heroic and playful pose`
+    : POSE[gruppe] ?? POSE.fest;
+  return `${pose}. Setting and mood for the occasion "${data.anlass}": ${regie.bildwelt}`;
 }

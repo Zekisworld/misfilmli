@@ -26,8 +26,9 @@ export async function mailScriptReady(o: any) {
     wrap(`<h2>Euer Drehbuch: ${esc(o.script?.titel)}</h2><p>Lies es durch und gib es frei. Danach produzieren wir euren Film, spätestens 48 Stunden später ist er da.</p>${button(statusLink(o), 'Drehbuch ansehen und freigeben')}`));
 }
 
-export async function mailFilmReady(o: any, links: { film: string; lied?: string | null; buch?: string | null; hoer?: string | null }) {
+export async function mailFilmReady(o: any, links: { film: string; lied?: string | null; buch?: string | null; hoer?: string | null; plakat?: string | null }) {
   const extra = [
+    links.plakat && `<li><a href="${links.plakat}">Euer Filmplakat</a></li>`,
     links.lied && `<li><a href="${links.lied}">Euer Lied als MP3</a></li>`,
     links.buch && `<li><a href="${links.buch}">Euer Bilderbuch als PDF</a></li>`,
     links.hoer && `<li><a href="${links.hoer}">Euer Hörspiel als MP3</a></li>`,

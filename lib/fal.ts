@@ -12,7 +12,7 @@ function init() {
   }
 }
 
-const STYLE =
+export const STYLE =
   'stylized 3D animated family feature film look, big expressive eyes, soft rounded shapes, warm cinematic lighting, high quality CGI render, no text, no logos';
 
 export async function submitCharacters(photoUrls: string[], figuren: string) {
@@ -84,11 +84,33 @@ export async function speakGerman(text: string): Promise<Buffer> {
   init();
   const model = env('FAL_TTS_MODEL', 'fal-ai/elevenlabs/tts/multilingual-v2');
   const res: any = await fal.subscribe(model, {
-    input: { text, voice: process.env.FAL_TTS_VOICE || undefined },
+    input: {
+      text,
+      // Warme Erzählstimme, etwas langsamer und mit mehr Ausdruck als die Standardeinstellung
+      voice: process.env.FAL_TTS_VOICE || 'George',
+      language_code: 'de',
+      stability: 0.4,
+      similarity_boost: 0.8,
+      style: 0.35,
+      speed: 0.92,
+    },
   });
   const d = res.data ?? res;
   const url = d?.audio?.url ?? d?.audio_file?.url ?? d?.url;
   if (!url) throw new Error(`Keine Stimme von ${model}`);
   const a = await fetch(url);
   return Buffer.from(await a.arrayBuffer());
+}
+
+// Hintergrundmusik ohne Gesang, passend zum Anlass, so lang wie der Film
+export async function submitMusic(style: string, seconds: number) {
+  init();
+  const model = env('FAL_BGM_MODEL', 'fal-ai/stable-audio-25/text-to-audio');
+  const { request_id } = await fal.queue.submit(model, {
+    input: {
+      prompt: `Instrumental film score background music, no vocals, no singing. ${style.replace(/song|singalong|duet|vocals?|chorus/gi, 'melody')}. Gentle, warm and cinematic, soft dynamics so a narrator can be heard clearly, smooth intro and gentle ending.`,
+      seconds_total: Math.min(190, Math.max(20, Math.round(seconds))),
+    },
+  });
+  return { model, id: request_id };
 }

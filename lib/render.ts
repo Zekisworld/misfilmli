@@ -12,6 +12,7 @@ export async function submitRender(opts: {
   briefVoice?: string | null;
   song?: string | null;
   stills?: string[];
+  music?: string | null;
 }) {
   const L = SCENE_SECONDS;
   const n = opts.clips.length;
@@ -61,12 +62,13 @@ export async function submitRender(opts: {
     audio.push({ asset: { type: 'audio', src: opts.song, volume: 1, effect: 'fadeOut' }, start, length: ABSPANN });
   }
 
-  const music = process.env.MUSIC_URL;
+  const music = opts.music || process.env.MUSIC_URL;
+  // Musik nur unter dem Film und der Widmung, nicht unter dem eigenen Lied im Abspann
+  const bgm = music ? [{ asset: { type: 'audio', src: music, volume: 0.25, effect: 'fadeInFadeOut' }, start: 0, length: end + 5 }] : [];
   const body = {
     timeline: {
       background: '#000000',
-      soundtrack: music ? { src: music, effect: 'fadeInFadeOut', volume: 0.2 } : undefined,
-      tracks: [{ clips: titles }, { clips: audio }, { clips: video }],
+      tracks: [{ clips: titles }, { clips: audio }, ...(bgm.length ? [{ clips: bgm }] : []), { clips: video }],
     },
     output: { format: 'mp4', resolution: 'hd' },
   };

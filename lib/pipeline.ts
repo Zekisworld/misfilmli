@@ -1,11 +1,12 @@
 import { db, getOrder, updateOrder, signedUrl, mirror, putFile, getFile } from './db';
 import { writeScript, writeSong, writeStory } from './script';
 import { buildBook } from './book';
-import { submitCharacters, submitSceneImage, submitSceneVideo, submitSong, check } from './fal';
+import { submitCharacters, submitSceneImage, submitSceneVideo, submitSong, submitMusic, check } from './fal';
+import { regieFuer } from './regie';
 import { speak } from './voice';
 import { submitRender, checkRender } from './render';
 import { mailScriptReady, mailFilmReady, mailAdmin } from './mail';
-import { requireReview } from './config';
+import { requireReview, SCENE_SECONDS } from './config';
 
 // Ablauf einer Bestellung:
 // new            wartet auf Zahlung
@@ -79,6 +80,11 @@ async function step(o: any) {
     }
 
     case 'characters': {
+      // Plakat aus der Vorschau sichern, bevor der Link bei fal.ai abläuft
+      if (o.data?.poster && !p.poster) {
+        const poster = await mirror(o.data.poster, `${o.id}/plakat.jpg`).catch(() => null);
+        if (poster) return save({ poster });
+      }
       if (!p.charJob) {
         const urls = await Promise.all(o.photos.map((path: string) => signedUrl(path)));
         const job = await submitCharacters(urls, o.script?.figuren ?? '');
@@ -131,6 +137,13 @@ async function step(o: any) {
 
     case 'audio': {
       const scenes = o.script.szenen;
+      // Hintergrundmusik früh beauftragen, sie ist bis zum Schnitt fertig
+      if (!p.musicJob && !process.env.MUSIC_URL) {
+        const { regie } = regieFuer(o.data);
+        const sek = scenes.length * SCENE_SECONDS + 5 + (o.script.brief ? 20 : 0);
+        const musicJob = await submitMusic(regie.musik, sek).catch(() => null);
+        if (musicJob) p.musicJob = musicJob;
+      }
       const voices: (string | null)[] = p.voices?.length ? p.voices : scenes.map(() => null);
       // Höchstens 4 Sprachdateien pro Durchlauf, damit die Funktion nicht zu lange läuft
       let made = 0;
@@ -210,13 +223,28 @@ async function step(o: any) {
     }
 
     case 'rendering': {
+      if (p.musicJob && !p.music && !p.musicFailed) {
+        try {
+          const url = await check(p.musicJob);
+          if (!url) {
+            // höchstens rund 10 Minuten auf die Musik warten, danach ohne schneiden
+            const wait = (p.musicWait ?? 0) + 1;
+            if (wait < 10) return save({ musicWait: wait });
+            return save({ musicFailed: true });
+          }
+          return save({ music: await mirror(url, `${o.id}/musik.mp3`) });
+        } catch {
+          return save({ musicFailed: true });
+        }
+      }
       if (!p.renderId) {
         const clips = await Promise.all(p.clips.map((c: string) => signedUrl(c)));
         const voices = await Promise.all((p.voices ?? []).map((v: string | null) => (v ? signedUrl(v) : null)));
         const briefVoice = p.briefVoice ? await signedUrl(p.briefVoice) : null;
         const song = p.song ? await signedUrl(p.song) : null;
         const stills = song ? await Promise.all((p.images ?? []).map((i: string) => signedUrl(i))) : [];
-        const renderId = await submitRender({ clips, voices, widmung: o.script.widmung || o.data.widmung, briefVoice, song, stills });
+        const music = p.music ? await signedUrl(p.music) : null;
+        const renderId = await submitRender({ clips, voices, widmung: o.script.widmung || o.data.widmung, briefVoice, song, stills, music });
         return save({ renderId });
       }
       const url = await checkRender(p.renderId);
@@ -244,6 +272,7 @@ export async function deliver(id: string) {
     lied: p.song ? await signedUrl(p.song, days) : null,
     buch: p.book ? await signedUrl(p.book, days) : null,
     hoer: p.hoer ? await signedUrl(p.hoer, days) : null,
+    plakat: p.poster ? await signedUrl(p.poster, days) : null,
   };
   await mailFilmReady(o, links);
   await updateOrder(id, { status: 'delivered' });

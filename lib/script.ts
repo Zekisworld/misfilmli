@@ -54,7 +54,7 @@ ${CHECKLISTE.map((c) => '- ' + c).join('\n')}
 Verbotene Floskeln: ${verboten}
 
 FORMAT
-"text": Erzähltext der Szene auf ${sprache}, höchstens 14 Wörter.
+"text": Erzähltext der Szene auf ${sprache}, höchstens 11 Wörter, wie ein Märchenerzähler gesprochen.
 "bild": auf Englisch, Kameraeinstellung, Ort, Licht, was die Figuren tun, passend zur Bildwelt. Die Figuren heissen dort "the main characters". Köpfe immer vollständig im Bild.
 "bewegung": auf Englisch, ein Satz für die Video KI, eine klare, ruhige Bewegung.
 "figuren": auf Englisch, Kleidungsstil und Stimmung der Figuren, passend zum Anlass.

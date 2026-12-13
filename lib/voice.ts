@@ -34,7 +34,8 @@ async function suisseSpeak(text: string): Promise<Buffer> {
         voice: process.env.SUISSE_VOICE || 'anna',
         language: 'de-CH',
         dialect: process.env.SUISSE_DIALECT || 'zurich',
-        speed: Number(process.env.SUISSE_SPEED || '1.0'),
+        speed: Number(process.env.SUISSE_SPEED || '0.92'),
+        style: process.env.SUISSE_STYLE || 'warm und erzählerisch wie eine Märchenerzählerin, ruhiges Tempo, kleine Pausen zwischen den Sätzen, lächelnd',
         format: 'mp3',
       }),
     });

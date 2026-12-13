@@ -32,6 +32,7 @@ export async function POST(req: Request) {
       laenge: String(d.laenge), x: d.x ?? {},
       personen: Math.min(6, Math.max(1, Math.round(Number(d.personen) || 1))), brief: String(d.brief ?? '').slice(0, 400),
       widmung: String(d.widmung ?? '').slice(0, 200),
+      poster: /^https:\/\/([a-z0-9-]+\.)*fal\.media\//.test(String(d.poster ?? '')) ? String(d.poster) : '',
     };
     const { total, lines } = priceOf(data);
     const token = randomBytes(24).toString('hex');
