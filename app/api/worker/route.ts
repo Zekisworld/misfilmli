@@ -4,7 +4,7 @@ import { runWorker, remindLeads, askReviews } from '@/lib/pipeline';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
-export const maxDuration = 60; // Mit Vercel Pro auf 300 erhöhen
+export const maxDuration = 300; // Vercel Pro: bis 5 Minuten pro Durchlauf
 
 // Wird jede Minute aufgerufen (Vercel Cron oder externer Cron Dienst)
 // und bringt jede laufende Bestellung einen Schritt weiter.

@@ -146,9 +146,9 @@ async function step(o: any) {
         if (musicJob) p.musicJob = musicJob;
       }
       const voices: (string | null)[] = p.voices?.length ? p.voices : scenes.map(() => null);
-      // Höchstens 4 Sprachdateien pro Durchlauf, damit die Funktion nicht zu lange läuft
+      // Höchstens 12 Sprachdateien pro Durchlauf, damit die Funktion nicht zu lange läuft
       let made = 0;
-      for (let i = 0; i < scenes.length && made < 4; i++) {
+      for (let i = 0; i < scenes.length && made < 12; i++) {
         if (voices[i] || !scenes[i].text) continue;
         const mp3 = await speak(scenes[i].text, o.data.sprache);
         voices[i] = await putFile(`${o.id}/stimme${i + 1}.mp3`, mp3, 'audio/mpeg');
@@ -203,7 +203,7 @@ async function step(o: any) {
         next.story = story;
         const parts: (string | null)[] = p.storyParts?.length ? [...p.storyParts] : story.map(() => null);
         let made = 0;
-        for (let i = 0; i < story.length && made < 4; i++) {
+        for (let i = 0; i < story.length && made < 12; i++) {
           if (parts[i]) continue;
           const mp3 = await speak(story[i], o.data.sprache);
           parts[i] = await putFile(`${o.id}/hoer/teil${String(i + 1).padStart(2, '0')}.mp3`, mp3, 'audio/mpeg');
