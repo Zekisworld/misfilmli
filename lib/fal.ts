@@ -20,8 +20,9 @@ export async function submitCharacters(photoUrls: string[], figuren: string) {
   const model = env('FAL_IMAGE_MODEL', 'fal-ai/nano-banana/edit');
   const { request_id } = await fal.queue.submit(model, {
     input: {
-      prompt: `Turn the people in the reference photos into ${STYLE}. Keep every person clearly recognizable: face, hair, glasses, beard and typical clothing. Show them together, full body, standing side by side, neutral friendly pose, plain soft background. ${figuren}`,
+      prompt: `Turn the people in the reference photos into ${STYLE}. Keep every person clearly recognizable: face, hair, glasses, beard and typical clothing. Show them together, standing side by side, neutral friendly pose, plain soft background, whole heads and hair fully visible with space above them. ${figuren}`,
       image_urls: photoUrls,
+      aspect_ratio: '16:9',
     },
   });
   return { model, id: request_id };
@@ -32,8 +33,9 @@ export async function submitSceneImage(characterUrl: string, bild: string) {
   const model = env('FAL_IMAGE_MODEL', 'fal-ai/nano-banana/edit');
   const { request_id } = await fal.queue.submit(model, {
     input: {
-      prompt: `${STYLE}. The main characters are exactly the characters from the reference image, same faces, hair and clothes. Scene: ${bild}. Wide 16:9 film frame.`,
+      prompt: `${STYLE}. The main characters are exactly the characters from the reference image, same faces, hair and clothes. Scene: ${bild}. Wide 16:9 film frame, medium wide shot, the characters' complete heads and faces are fully inside the frame with headroom above, nobody cut off at the top.`,
       image_urls: [characterUrl],
+      aspect_ratio: '16:9',
     },
   });
   return { model, id: request_id };
@@ -47,6 +49,8 @@ export async function submitSceneVideo(imageUrl: string, bewegung: string) {
       prompt: `${bewegung} Smooth playful animation film motion, keep characters and setting consistent with the start image. No text.`,
       image_url: imageUrl,
       duration: '5',
+      aspect_ratio: '16:9',
+      resolution: '720p',
     },
   });
   return { model, id: request_id };
