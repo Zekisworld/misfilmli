@@ -1,0 +1,66 @@
+import { fal } from '@fal-ai/client';
+import { env } from './config';
+
+// Bild und Video KI über fal.ai. Aufträge laufen in einer Warteschlange:
+// submit gibt eine Auftragsnummer zurück, check fragt später nach dem Ergebnis.
+
+let ready = false;
+function init() {
+  if (!ready) {
+    fal.config({ credentials: env('FAL_KEY') });
+    ready = true;
+  }
+}
+
+const STYLE =
+  'stylized 3D animated family feature film look, big expressive eyes, soft rounded shapes, warm cinematic lighting, high quality CGI render, no text, no logos';
+
+export async function submitCharacters(photoUrls: string[], figuren: string) {
+  init();
+  const model = env('FAL_IMAGE_MODEL', 'fal-ai/nano-banana/edit');
+  const { request_id } = await fal.queue.submit(model, {
+    input: {
+      prompt: `Turn the people in the reference photos into ${STYLE}. Keep every person clearly recognizable: face, hair, glasses, beard and typical clothing. Show them together, full body, standing side by side, neutral friendly pose, plain soft background. ${figuren}`,
+      image_urls: photoUrls,
+    },
+  });
+  return { model, id: request_id };
+}
+
+export async function submitSceneImage(characterUrl: string, bild: string) {
+  init();
+  const model = env('FAL_IMAGE_MODEL', 'fal-ai/nano-banana/edit');
+  const { request_id } = await fal.queue.submit(model, {
+    input: {
+      prompt: `${STYLE}. The main characters are exactly the characters from the reference image, same faces, hair and clothes. Scene: ${bild}. Wide 16:9 film frame.`,
+      image_urls: [characterUrl],
+    },
+  });
+  return { model, id: request_id };
+}
+
+export async function submitSceneVideo(imageUrl: string, bewegung: string) {
+  init();
+  const model = env('FAL_VIDEO_MODEL', 'fal-ai/bytedance/seedance/v1/pro/image-to-video');
+  const { request_id } = await fal.queue.submit(model, {
+    input: {
+      prompt: `${bewegung} Smooth playful animation film motion, keep characters and setting consistent with the start image. No text.`,
+      image_url: imageUrl,
+      duration: '5',
+    },
+  });
+  return { model, id: request_id };
+}
+
+// Gibt die Adresse des Ergebnisses zurück, null wenn noch nicht fertig.
+// Wirft einen Fehler, wenn der Auftrag gescheitert ist.
+export async function check(job: { model: string; id: string }): Promise<string | null> {
+  init();
+  const st: any = await fal.queue.status(job.model, { requestId: job.id });
+  if (st.status !== 'COMPLETED') return null;
+  const res: any = await fal.queue.result(job.model, { requestId: job.id });
+  const d = res.data ?? res;
+  const url = d?.images?.[0]?.url ?? d?.image?.url ?? d?.video?.url;
+  if (!url) throw new Error(`Kein Ergebnis von ${job.model}: ${JSON.stringify(d).slice(0, 300)}`);
+  return url;
+}

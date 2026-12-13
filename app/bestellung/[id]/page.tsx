@@ -1,0 +1,65 @@
+import { getOrder, signedUrl } from '@/lib/db';
+import ScriptActions from './ScriptActions';
+
+export const dynamic = 'force-dynamic';
+
+const STEPS: Record<string, string> = {
+  new: 'Wartet auf die Zahlung',
+  paid: 'Wir schreiben euer Drehbuch',
+  script_change: 'Wir passen euer Drehbuch an',
+  script_ready: 'Euer Drehbuch ist bereit zur Freigabe',
+  characters: 'Eure Figuren entstehen',
+  scene_images: 'Die Szenen werden gezeichnet',
+  scene_videos: 'Die Szenen werden animiert',
+  audio: 'Der Erzähler spricht euren Text',
+  rendering: 'Der Film wird geschnitten',
+  review: 'Letzte Kontrolle',
+  delivered: 'Euer Film ist fertig',
+  failed: 'Es gab ein Problem, wir kümmern uns darum',
+};
+
+export default async function OrderPage({ params, searchParams }: { params: { id: string }; searchParams: { t?: string } }) {
+  const o = await getOrder(params.id).catch(() => null);
+  if (!o || o.token !== searchParams.t) {
+    return <h1>Bestellung nicht gefunden</h1>;
+  }
+  const s = o.script;
+  const film = o.status === 'delivered' && o.film_url ? await signedUrl(o.film_url, 60 * 60 * 24) : null;
+
+  return (
+    <>
+      <p className="pill">{STEPS[o.status] ?? o.status}</p>
+      <h1>{s?.titel ?? `Euer Film für ${o.data?.b}`}</h1>
+      <p className="mute">
+        {o.data?.anlass} · {o.data?.laenge} Minuten · erzählt auf {o.data?.sprache}
+      </p>
+
+      {film && (
+        <div className="card">
+          <video src={film} controls playsInline style={{ width: '100%', borderRadius: 14 }} />
+          <div className="row"><a className="btn" href={film} download>Film herunterladen</a></div>
+        </div>
+      )}
+
+      {s && (
+        <div className="card">
+          <h2>Drehbuch</h2>
+          {s.szenen.map((sc: any, i: number) => (
+            <div className="scene" key={i}>
+              <b>Szene {i + 1}</b>
+              <div>{sc.text}</div>
+            </div>
+          ))}
+          {s.brief && <p><b>Brief am Schluss:</b> {s.brief}</p>}
+          <p><b>Widmung:</b> {s.widmung}</p>
+        </div>
+      )}
+
+      {o.status === 'script_ready' && <ScriptActions id={o.id} t={o.token} changes={o.pipeline?.changes ?? 0} />}
+
+      {!['delivered', 'script_ready'].includes(o.status) && (
+        <p className="mute">Diese Seite zeigt immer den aktuellen Stand. Wir schicken dir eine Mail, sobald es weitergeht.</p>
+      )}
+    </>
+  );
+}

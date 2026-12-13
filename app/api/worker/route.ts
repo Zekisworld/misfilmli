@@ -1,0 +1,19 @@
+import { NextResponse } from 'next/server';
+import { runWorker } from '@/lib/pipeline';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+export const maxDuration = 300;
+
+// Wird jede Minute aufgerufen (Vercel Cron oder externer Cron Dienst)
+// und bringt jede laufende Bestellung einen Schritt weiter.
+export async function GET(req: Request) {
+  const secret = process.env.CRON_SECRET;
+  const auth = req.headers.get('authorization');
+  const q = new URL(req.url).searchParams.get('key');
+  if (!secret || (auth !== `Bearer ${secret}` && q !== secret)) {
+    return NextResponse.json({ error: 'Nicht erlaubt' }, { status: 401 });
+  }
+  const results = await runWorker();
+  return NextResponse.json({ results });
+}

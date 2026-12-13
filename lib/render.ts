@@ -1,0 +1,71 @@
+import { env, SCENE_SECONDS } from './config';
+
+// Schnitt über Shotstack: Szenen hintereinander, Erzählstimme pro Szene,
+// Musik leise darunter, am Ende Titel mit Widmung.
+
+const base = () => `https://api.shotstack.io/edit/${env('SHOTSTACK_ENV', 'v1')}`;
+
+export async function submitRender(opts: {
+  clips: string[];
+  voices: (string | null)[];
+  widmung: string;
+  briefVoice?: string | null;
+}) {
+  const L = SCENE_SECONDS;
+  const n = opts.clips.length;
+  const video = opts.clips.map((src, i) => ({
+    asset: { type: 'video', src, volume: 0 },
+    start: i * L,
+    length: L,
+    transition: i ? { in: 'fade' } : undefined,
+  }));
+
+  // Brief: über einer verlängerten letzten Szene, falls bestellt
+  let end = n * L;
+  const audio: any[] = opts.voices.flatMap((src, i) =>
+    src ? [{ asset: { type: 'audio', src, volume: 1 }, start: i * L + 0.3, length: L - 0.3 }] : []
+  );
+  if (opts.briefVoice) {
+    const briefLen = 20;
+    video.push({ asset: { type: 'video', src: opts.clips[n - 1], volume: 0 }, start: end, length: briefLen, transition: { in: 'fade' } });
+    audio.push({ asset: { type: 'audio', src: opts.briefVoice, volume: 1 }, start: end + 0.5, length: briefLen - 0.5 });
+    end += briefLen;
+  }
+
+  const titles = [
+    {
+      asset: { type: 'title', text: opts.widmung || 'Für dich', style: 'minimal', size: 'medium' },
+      start: end,
+      length: 5,
+      transition: { in: 'fade', out: 'fade' },
+    },
+  ];
+
+  const music = process.env.MUSIC_URL;
+  const body = {
+    timeline: {
+      background: '#000000',
+      soundtrack: music ? { src: music, effect: 'fadeInFadeOut', volume: 0.2 } : undefined,
+      tracks: [{ clips: titles }, { clips: audio }, { clips: video }],
+    },
+    output: { format: 'mp4', resolution: 'hd' },
+  };
+
+  const res = await fetch(`${base()}/render`, {
+    method: 'POST',
+    headers: { 'x-api-key': env('SHOTSTACK_API_KEY'), 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const j: any = await res.json();
+  if (!res.ok || !j?.response?.id) throw new Error(`Shotstack Fehler: ${JSON.stringify(j).slice(0, 300)}`);
+  return j.response.id as string;
+}
+
+export async function checkRender(id: string): Promise<string | null> {
+  const res = await fetch(`${base()}/render/${id}`, { headers: { 'x-api-key': env('SHOTSTACK_API_KEY') } });
+  const j: any = await res.json();
+  const st = j?.response?.status;
+  if (st === 'done') return j.response.url;
+  if (st === 'failed') throw new Error(`Schnitt fehlgeschlagen: ${j.response.error ?? ''}`);
+  return null;
+}

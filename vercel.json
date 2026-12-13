@@ -1,0 +1,6 @@
+{
+  "crons": [{ "path": "/api/worker", "schedule": "* * * * *" }],
+  "functions": {
+    "app/api/worker/route.ts": { "maxDuration": 300 }
+  }
+}
