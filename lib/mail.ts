@@ -42,3 +42,15 @@ export async function mailAdmin(subject: string, text: string) {
   if (!to) return;
   await send(to, `misfilmli: ${subject}`, wrap(`<p>${esc(text)}</p>${button(`${siteUrl()}/admin`, 'Zur Kontrollseite')}`));
 }
+
+// Gratis Filmplakat: sofort nach dem Erstellen, damit es der Kunde behalten kann
+export async function mailPoster(to: string, posterUrl: string, b: string) {
+  await send(to, 'Euer Filmplakat ist da',
+    wrap(`<h2>Euer Filmplakat${b ? ` für ${esc(b)}` : ''}</h2><p>So seht ihr als Filmfiguren aus. Das Plakat gehört dir, auch ohne Bestellung.</p><p><img src="${posterUrl}" alt="Euer Filmplakat" style="width:100%;max-width:360px;border-radius:12px"></p><p>Für den ganzen Film fehlen nur noch ein paar Fragen zu eurer Geschichte, rund 5 Minuten.</p>${button(`${siteUrl()}/#erstellen`, 'Unseren Film erstellen')}`));
+}
+
+// Eine einzige Erinnerung, 24 Stunden später, nur wenn noch nicht bestellt wurde
+export async function mailPosterReminder(to: string, posterUrl: string | null, b: string) {
+  await send(to, 'Euer Film wartet noch auf euch',
+    wrap(`<h2>Euer Film wartet noch auf euch</h2><p>Gestern hast du euer Filmplakat${b ? ` für ${esc(b)}` : ''} erstellt. Aus euren Figuren wird in 48 Stunden ein ganzer Film, erzählt auf Schweizerdeutsch oder Hochdeutsch.</p>${posterUrl ? `<p><img src="${posterUrl}" alt="Euer Filmplakat" style="width:100%;max-width:300px;border-radius:12px"></p>` : ''}${button(`${siteUrl()}/#erstellen`, 'Jetzt unseren Film erstellen')}<p style="color:#888;font-size:13px">Das ist die einzige Erinnerung. Danach schreiben wir dir nicht mehr.</p>`));
+}

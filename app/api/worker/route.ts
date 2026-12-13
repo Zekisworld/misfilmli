@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { runWorker } from '@/lib/pipeline';
+import { runWorker, remindLeads } from '@/lib/pipeline';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -16,5 +16,6 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Nicht erlaubt' }, { status: 401 });
   }
   const results = await runWorker();
+  await remindLeads().catch((e) => console.error('Erinnerungen', e?.message ?? e));
   return NextResponse.json({ results });
 }

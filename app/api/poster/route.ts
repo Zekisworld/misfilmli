@@ -8,6 +8,8 @@ import { fal } from '@fal-ai/client';
 import { env } from '@/lib/config';
 import { STYLE } from '@/lib/fal';
 import { posterMotiv } from '@/lib/regie';
+import { db, mirror, signedUrl } from '@/lib/db';
+import { mailPoster } from '@/lib/mail';
 
 // Einfache Bremse gegen Missbrauch: pro Adresse höchstens 6 Plakate pro Stunde (pro Serverinstanz)
 const hits = new Map<string, number[]>();
@@ -43,6 +45,27 @@ export async function POST(req: Request) {
     const d = res.data ?? res;
     const url = d?.images?.[0]?.url ?? d?.image?.url;
     if (!url) throw new Error('Kein Plakat erhalten');
+
+    // Interessent speichern und Plakat per Mail schicken. Fehler hier dürfen die Vorschau nicht stoppen.
+    const email = String(b.mail ?? '').trim().slice(0, 200);
+    if (/^\S+@\S+\.\S+$/.test(email)) {
+      try {
+        const { data: lead } = await db()
+          .from('leads')
+          .insert({ email, data: { ...data, a: String(b.a ?? '').slice(0, 80), b: String(b.b ?? '').slice(0, 120) }, poster_url: url })
+          .select('id')
+          .single();
+        let link = url;
+        if (lead?.id) {
+          const path = await mirror(url, `leads/${lead.id}/plakat.jpg`);
+          await db().from('leads').update({ poster_url: path }).eq('id', lead.id);
+          link = await signedUrl(path, 60 * 60 * 24 * 30);
+        }
+        await mailPoster(email, link, String(b.b ?? ''));
+      } catch (e: any) {
+        console.error('Plakat Mail', e?.message ?? e);
+      }
+    }
     return NextResponse.json({ url });
   } catch (e: any) {
     console.error('Plakat', e?.message ?? e);

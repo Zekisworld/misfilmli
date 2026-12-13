@@ -5,7 +5,7 @@ import { submitCharacters, submitSceneImage, submitSceneVideo, submitSong, submi
 import { regieFuer } from './regie';
 import { speak } from './voice';
 import { submitRender, checkRender } from './render';
-import { mailScriptReady, mailFilmReady, mailAdmin } from './mail';
+import { mailScriptReady, mailFilmReady, mailAdmin, mailPosterReminder } from './mail';
 import { requireReview, SCENE_SECONDS } from './config';
 
 // Ablauf einer Bestellung:
@@ -276,4 +276,32 @@ export async function deliver(id: string) {
   };
   await mailFilmReady(o, links);
   await updateOrder(id, { status: 'delivered' });
+}
+
+// Erinnerung an Interessenten mit Gratis Plakat, die nach 24 Stunden nicht bestellt haben
+export async function remindLeads() {
+  const vor24h = new Date(Date.now() - 24 * 3600_000).toISOString();
+  const vor72h = new Date(Date.now() - 72 * 3600_000).toISOString();
+  const { data: leads } = await db()
+    .from('leads')
+    .select('*')
+    .is('reminded_at', null)
+    .lt('created_at', vor24h)
+    .gt('created_at', vor72h)
+    .limit(10);
+  const done = new Set<string>();
+  for (const l of leads ?? []) {
+    const email = String(l.email).toLowerCase();
+    await db().from('leads').update({ reminded_at: new Date().toISOString() }).eq('id', l.id);
+    if (done.has(email)) continue;
+    done.add(email);
+    // schon bestellt und bezahlt? dann keine Erinnerung
+    const { data: o } = await db().from('orders').select('id').ilike('email', email).neq('status', 'new').limit(1);
+    if (o?.length) continue;
+    // nur eine Erinnerung pro Adresse, auch bei mehreren Plakaten
+    const { data: alt } = await db().from('leads').select('id').ilike('email', email).not('reminded_at', 'is', null).neq('id', l.id).limit(1);
+    if (alt?.length) continue;
+    const bild = l.poster_url && !String(l.poster_url).startsWith('http') ? await signedUrl(l.poster_url, 60 * 60 * 24 * 14) : l.poster_url;
+    await mailPosterReminder(l.email, bild, l.data?.b ?? '').catch((e) => console.error('Erinnerung', e?.message ?? e));
+  }
 }

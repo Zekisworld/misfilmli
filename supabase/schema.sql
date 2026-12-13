@@ -26,3 +26,15 @@ create index if not exists orders_status_idx on orders(status);
 insert into storage.buckets (id, name, public)
 values ('media', 'media', false)
 on conflict (id) do nothing;
+
+-- Interessenten: haben ein Gratis Filmplakat erstellt (für Plakatmail und eine Erinnerung)
+create table if not exists leads (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  email text not null,
+  data jsonb not null default '{}',
+  poster_url text,
+  reminded_at timestamptz
+);
+create index if not exists leads_email_idx on leads(email);
+alter table leads enable row level security;
