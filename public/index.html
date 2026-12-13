@@ -66,8 +66,8 @@ header .btn{min-height:42px;padding:0 18px;font-size:15px}
 <section class="hero band" id="top">
   <div class="wrap">
     <div>
-      <h1>Eure Geschichte als eigener Film. <span class="hl">Erzählt auf Schweizerdeutsch oder&nbsp;Hochdeutsch.</span></h1>
-      <p class="lead">Aus euren Fotos werden Filmfiguren, aus euren Erinnerungen ein Drehbuch. Für jeden Anlass, der zählt: Liebe, Familie, Lebensstationen, Abschied.</p>
+      <h1><span id="lpH">Eure Geschichte als eigener Film.</span> <span class="hl">Erzählt auf Schweizerdeutsch oder&nbsp;Hochdeutsch.</span></h1>
+      <p class="lead" id="lpL">Aus euren Fotos werden Filmfiguren, aus euren Erinnerungen ein Drehbuch. Für jeden Anlass, der zählt: Liebe, Familie, Lebensstationen, Abschied.</p>
       
       <button class="btn" data-open>Gratis Filmplakat erstellen</button>
       <p class="free">Kostenlos und ohne Zahlungsdaten. In 3 Minuten siehst du euch als Filmfiguren.</p>
@@ -371,7 +371,8 @@ const qsGruppe={
 };
 const qsAnlass={
  Geburt:[['Wie heisst das Baby und wann kam es zur Welt?','z.B. Mila, am 3. März um 4 Uhr morgens, 3200 Gramm.'],['Wie war die Zeit vor der Geburt?','z.B. Papa hat das Kinderbett dreimal falsch zusammengebaut.'],['Was ist schon jetzt typisch für das Baby?','z.B. Schläft nur, wenn man «Alperose» singt.'],['Wer gehört zur Familie?','z.B. Mama Anna, Papa Luca, Hund Balu.'],['Was wünscht ihr dem Kind?','z.B. Neugier, Mut und immer jemanden, der es auffängt.']],
- Pensionierung:qsGruppe.station
+ Pensionierung:qsGruppe.station,
+ Silvester:[['Was war euer schönster Moment in diesem Jahr?','z.B. Die Ferien in Sardinien, als wir jeden Abend am Strand Pizza gegessen haben.'],['Was war der lustigste oder verrückteste Moment?','z.B. Als Papa beim Umzug im Lift stecken blieb, mit dem Sofa.'],['Was habt ihr dieses Jahr geschafft oder neu angefangen?','z.B. Die neue Wohnung in Winterthur und Lunas erster Schultag.'],['Wer gehört in euren Jahresrückblick?','z.B. Sara, Tim, Grosi Rosmarie und Hund Balu.'],['Was wünscht ihr euch für das neue Jahr?','z.B. Mehr Zeit zusammen und endlich die Reise nach Island.']]
 };
 const qsKind=[['Was liebt {n} gerade am meisten?','z.B. Dinosaurier, Feuerwehrautos und Schoggiglace.'],['Was kann {n} besonders gut?','z.B. Ganz schnell rennen und Witze erzählen, die keiner versteht.'],['Wie heissen Kuscheltier oder Haustier?','z.B. Hase Hoppel und Katze Minka.'],['Wovor hat {n} manchmal ein bisschen Angst?','z.B. Vor der Dunkelheit im Keller. Wird im Film mutig gelöst.'],['Wer soll im Abenteuer dabei sein?','z.B. Grosser Bruder Noah und Grosi Rosmarie.']];
 const kurz=t=>{t=(t||'').trim();return t.length>0&&t.length<25};
@@ -488,9 +489,31 @@ function upd(){
  $('#tot').innerHTML=steps[i].k==='plakat'||steps[i].k==='mail'?`Gratis<small>Filmplakat ohne Zahlungsdaten</small>`:`${chf(total())}<small>${i===steps.length-1?'Filmplakat inbegriffen':'Aktueller Preis'}</small>`;
  const nb=$('#next');nb.disabled=!steps[i].ok();nb.textContent=i===steps.length-1?'Jetzt bestellen':steps[i].k==='mail'?'Gratis Plakat erstellen':steps[i].k==='plakat'?(pst.busy?'Plakat wird gezeichnet ...':'Weiter zu eurem Film'):'Weiter';
 }
+// Landingpages: eigene Texte und vorausgewählter Anlass pro Adresse, zum Beispiel misfilmli.ch/valentinstag
+const LP={
+ valentinstag:{pre:{anlass:'Valentinstag'},title:'Valentinstag Geschenk: euer eigener Liebesfilm',h:'Eure Liebesgeschichte als eigener Film.',l:'Wie ihr euch kennengelernt habt, euer erster Funke, eure Insider: Aus euren Fotos werden Filmfiguren, aus euren Erinnerungen ein Liebesfilm zum Valentinstag.'},
+ jahrestag:{pre:{anlass:'Jahrestag'},title:'Geschenk zum Jahrestag: euer eigener Film',h:'Euer Jahrestag als eigener Film.',l:'Vom ersten Date bis heute: Eure gemeinsame Geschichte als Animationsfilm mit euch in der Hauptrolle.'},
+ hochzeit:{pre:{anlass:'Hochzeit'},title:'Hochzeitsgeschenk: der eigene Film des Brautpaars',h:'Die Liebesgeschichte des Brautpaars als Film.',l:'Das Hochzeitsgeschenk, über das alle reden: Das Brautpaar als Filmfiguren, vom Kennenlernen bis zum Ja. Perfekt für das Fest oder den Apéro.'},
+ kinderfilm:{pre:{fuer:'Meinem Kind'},title:'Geschenk für Kinder: dein Kind als Held im eigenen Film',h:'Dein Kind als Held im eigenen Abenteuerfilm.',l:'Mit Drachen, Piraten, im Zauberwald oder im Weltraum, mit seinem Namen und seinem Kuscheltier. Der Erzähler spricht seinen Namen.'},
+ geburtstag:{pre:{anlass:'Geburtstag'},title:'Geburtstagsgeschenk: ein eigener Film über das Geburtstagskind',h:'Ein Geburtstagsgeschenk, das es nur einmal gibt.',l:'Das Geburtstagskind als Filmfigur, mit seinen Eigenheiten, Insidern und den Menschen, die ihm wichtig sind.'},
+ muttertag:{pre:{anlass:'Muttertag',fuer:'Meiner Mama'},title:'Muttertagsgeschenk: Mamas eigener Film',h:'Danke, Mama. Als eigener Film.',l:'Ihre Sprüche, ihr Chaos, ihre Liebe: Mama als Filmfigur, erzählt aus der Sicht ihrer Kinder.'},
+ vatertag:{pre:{anlass:'Vatertag',fuer:'Meinem Papa'},title:'Vatertagsgeschenk: Papas eigener Film',h:'Danke, Papa. Als eigener Film.',l:'Seine Witze, seine Macken, seine Geschichten: Papa als Filmfigur, erzählt aus der Sicht seiner Kinder.'},
+ weihnachten:{pre:{anlass:'Weihnachten'},title:'Weihnachtsgeschenk: euer eigener Weihnachtsfilm',h:'Euer eigener Weihnachtsfilm.',l:'Ihr als Filmfiguren im verschneiten Winterdorf, mit euren Erinnerungen aus diesem Jahr. Das Geschenk, das man gemeinsam unter dem Baum anschaut.'},
+ silvester:{pre:{anlass:'Silvester'},title:'Euer Jahr als Film: der persönliche Jahresrückblick zu Silvester',h:'Euer Jahr als eigener Film.',l:'Die schönsten, lustigsten und verrücktesten Momente eures Jahres als Animationsfilm. Zum gemeinsamen Anschauen an Silvester, für Paare, Familien und Freunde.'},
+ pensionierung:{pre:{anlass:'Pensionierung'},title:'Geschenk zur Pensionierung: ein eigener Film',h:'Die Pensionierung als eigener Film.',l:'Ein Arbeitsleben, die besten Anekdoten und alles, was jetzt kommt: das persönliche Abschiedsgeschenk vom Team oder der Familie.'},
+ abschied:{pre:{anlass:'Abschied'},title:'Abschiedsgeschenk: ein eigener Film zum Abschied',h:'Ein Abschied, der in Erinnerung bleibt.',l:'Für Kolleginnen, Freunde oder Familie: Eure gemeinsame Zeit als Film, herzlich und mit einem Augenzwinkern.'}
+};
+const lpKey=location.pathname.replace(/^\/|\/$/g,'').toLowerCase();
+const lp=LP[lpKey];
+if(lp){
+ document.title=lp.title+' · misfilmli';
+ const md=document.querySelector('meta[name="description"]');if(md)md.setAttribute('content',lp.l);
+ $('#lpH').textContent=lp.h;$('#lpL').textContent=lp.l;
+}
 function open(pre){
- skip=false;if(pre?.anlass){s.anlass=pre.anlass;skip=true}if(pre?.len)s.laenge=pre.len;
- i=0;$('#flow').classList.add('on');document.body.style.overflow='hidden';render();
+ pre=pre?.anlass?{...pre}:{...(lp?.pre||{}),...(pre||{})};
+ skip=false;if(pre.fuer)s.fuer=pre.fuer;if(pre.anlass){s.anlass=pre.anlass;skip=!pre.fuer}if(pre.len)s.laenge=pre.len;
+ i=pre.fuer?(pre.anlass?2:1):0;$('#flow').classList.add('on');document.body.style.overflow='hidden';render();
 }
 function close(){$('#flow').classList.remove('on');document.body.style.overflow='';if(location.hash==='#erstellen')history.replaceState(null,'',location.pathname+location.search)}
 function shrink(file){return new Promise(res=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.85))};img.onerror=()=>{URL.revokeObjectURL(url);res(null)};img.src=url})}

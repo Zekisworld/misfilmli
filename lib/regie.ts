@@ -136,6 +136,19 @@ const ANLASS: Record<string, Partial<Regie>> = {
     pflicht: ['a snowy village or home with glowing windows', 'decorating the tree or baking together', 'everyone around the glowing tree in the finale'],
     musik: 'warm Christmas pop song with sleigh bells, piano and strings, cozy singalong chorus',
   },
+  Silvester: {
+    ton: 'fröhlich, verschmitzt und ein bisschen rührend, wie ein Jahresrückblick unter Freunden, den man zusammen anschaut',
+    akte: [
+      { name: 'Unser Jahr beginnt', anteil: 0.15, ziel: 'Start ins Jahr, die Figuren in ihrem Alltag' },
+      { name: 'Die schönsten Momente', anteil: 0.35, ziel: 'die Höhepunkte aus den Antworten, jede Szene ein Moment, in zeitlicher Reihenfolge' },
+      { name: 'Der verrückteste Moment', anteil: 0.15, ziel: 'die lustige Anekdote als kleine Szene mit Pointe, das ist die Wendung' },
+      { name: 'Was wir geschafft haben', anteil: 0.15, ziel: 'Erfolge und Neuanfänge aus den Antworten' },
+      { name: 'Prosit Neujahr', anteil: 0.2, ziel: 'alle zusammen um Mitternacht, Feuerwerk, die Wünsche fürs neue Jahr, ein Detail vom Anfang kehrt zurück' },
+    ],
+    bildwelt: 'each moment in its own season and place, warm nostalgic light like a photo album coming alive, finale at night with colorful fireworks, gold and midnight blue palette',
+    pflicht: ['the most beautiful moment of the year from the answers', 'the funniest moment of the year as a comic scene', 'everyone together at midnight under fireworks toasting'],
+    musik: 'upbeat nostalgic pop with warm piano and a celebratory build, year in review feeling, joyful and a little emotional',
+  },
   Geburtstag: {
     pflicht: ['the birthday person in a typical moment', 'a surprise party moment', 'blowing out candles on a cake in the finale'],
   },
