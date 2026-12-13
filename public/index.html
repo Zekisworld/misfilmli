@@ -338,14 +338,20 @@ const worlds=[
 ];
 const kid=()=>s.fuer==='Meinem Kind';
 
-const qs={
- liebe:['Wie habt ihr euch kennengelernt?','Was liebst du am meisten an {n}?','Welcher gemeinsame Moment gehört unbedingt in den Film?'],
- familie:['Was macht {n} so besonders?','Was unternehmt ihr am liebsten zusammen?','Welche Geschichte erzählt man sich in der Familie über {n}?'],
- station:['Was hat {n} geschafft oder erlebt?','Worauf freut sich {n} jetzt am meisten?','Welcher Moment aus dieser Zeit gehört in den Film?'],
- dank:['Wofür möchtest du {n} danken?','Was verbindet euch?','Welche Erinnerung soll der Film festhalten?'],
- fest:['Was macht {n} so besonders?','Wie feiert ihr am liebsten?','Welcher Moment aus diesem Jahr gehört in den Film?'],
- firma:['Was feiert ihr oder wofür bedankt ihr euch?','Was macht euer Team oder eure Kunden aus?','Welche Botschaft soll am Ende hängen bleiben?']
+// Fragen pro Anlass: [Frage, Beispiel als Platzhalter]. Konkrete Antworten machen den Film persönlich.
+const qsGruppe={
+ liebe:[['Wie und wo habt ihr euch kennengelernt?','z.B. Kletterhalle Luzern, Anfängerkurs. Er hing mehr im Seil als an der Wand.'],['Wann hat es zwischen euch gefunkt?','z.B. Als er mir einen selbstgebackenen, ziemlich schiefen Zopf vorbeigebracht hat.'],['Welche Eigenheit liebst du an {n} am meisten?','z.B. Sie singt beim Kochen lauthals falsch mit. Nennt mich «Bärli».'],['Welches gemeinsame Erlebnis gehört unbedingt in den Film?','z.B. Sonnenaufgang auf dem Pilatus, um vier Uhr früh, in eine Decke gewickelt.'],['Was ist euer Running Gag oder euer typischer Satz?','z.B. «Nur noch eine Folge», und dann wird es drei Uhr morgens.']],
+ familie:[['Wie würdest du {n} in drei Worten beschreiben?','z.B. Chaotisch, herzlich, immer hungrig.'],['Was ist typisch für {n}? Ein Satz, eine Gewohnheit, ein Spitzname?','z.B. Sagt bei jedem Wetter «Es chunnt guet» und trinkt Kaffee nur aus der blauen Tasse.'],['Was unternehmt ihr am liebsten zusammen?','z.B. Sonntags Brunch, danach Spaziergang am See mit dem Hund Luna.'],['Welche Geschichte erzählt man sich in der Familie über {n}?','z.B. Wie Papa im Urlaub das Auto mit offenem Kofferraum durch die Waschstrasse gefahren hat.'],['Wofür möchtest du {n} danke sagen?','z.B. Dass du immer da bist, auch um zwei Uhr nachts.']],
+ station:[['Was hat {n} geschafft oder erlebt?','z.B. 38 Jahre als Lokführer bei der SBB, nie zu spät.'],['Was war unterwegs lustig oder schwierig?','z.B. Die Prüfung im Winter, als der Drucker streikte und er alles von Hand schrieb.'],['Wofür ist {n} bei allen bekannt?','z.B. Seine Kuchen am Freitag und seine schlechten Wortwitze.'],['Worauf freut sich {n} jetzt am meisten?','z.B. Endlich die Velotour an den Gardasee und mehr Zeit für die Enkel.'],['Wer gehört beim Feiern unbedingt dazu?','z.B. Seine Frau Ruth, die Kinder Sara und Tim, Kater Felix.']],
+ dank:[['Wofür möchtest du {n} danken?','z.B. Dass du mich in der schwierigsten Zeit jeden Tag angerufen hast.'],['Woher kennt ihr euch und was verbindet euch?','z.B. Seit der ersten Klasse befreundet, gemeinsame Liebe zu schlechten Filmen.'],['Welche gemeinsame Erinnerung soll der Film festhalten?','z.B. Die Zugfahrt nach Paris, als wir den falschen Zug genommen haben.'],['Was ist typisch für {n}?','z.B. Lacht so laut, dass sich das ganze Restaurant umdreht.'],['Was wünschst du {n} für die Zukunft?','z.B. Ganz viel Sonne, Ruhe und endlich das eigene Café.']],
+ fest:[['Was ist typisch für {n}?','z.B. Plant alles drei Monate im Voraus und hat trotzdem nie Geschenkpapier.'],['Wie feiert ihr am liebsten?','z.B. Fondue chinoise bei Grosi, danach Spielabend bis Mitternacht.'],['Welcher Moment aus diesem Jahr gehört in den Film?','z.B. Der Umzug in die neue Wohnung und der erste Abend auf Kisten.'],['Gibt es ein Ritual oder einen Running Gag?','z.B. Jedes Jahr derselbe schiefe Weihnachtsbaum, den niemand ersetzen darf.'],['Was möchtest du {n} sagen?','z.B. Schön, dass du da bist. Ohne dich wäre alles langweilig.']]
 };
+const qsAnlass={
+ Geburt:[['Wie heisst das Baby und wann kam es zur Welt?','z.B. Mila, am 3. März um 4 Uhr morgens, 3200 Gramm.'],['Wie war die Zeit vor der Geburt?','z.B. Papa hat das Kinderbett dreimal falsch zusammengebaut.'],['Was ist schon jetzt typisch für das Baby?','z.B. Schläft nur, wenn man «Alperose» singt.'],['Wer gehört zur Familie?','z.B. Mama Anna, Papa Luca, Hund Balu.'],['Was wünscht ihr dem Kind?','z.B. Neugier, Mut und immer jemanden, der es auffängt.']],
+ Pensionierung:qsGruppe.station
+};
+const qsKind=[['Was liebt {n} gerade am meisten?','z.B. Dinosaurier, Feuerwehrautos und Schoggiglace.'],['Was kann {n} besonders gut?','z.B. Ganz schnell rennen und Witze erzählen, die keiner versteht.'],['Wie heissen Kuscheltier oder Haustier?','z.B. Hase Hoppel und Katze Minka.'],['Wovor hat {n} manchmal ein bisschen Angst?','z.B. Vor der Dunkelheit im Keller. Wird im Film mutig gelöst.'],['Wer soll im Abenteuer dabei sein?','z.B. Grosser Bruder Noah und Grosi Rosmarie.']];
+const qsFor=()=>kid()?qsKind:(qsAnlass[s.anlass]||qsGruppe[groupOf(s.anlass).k]);
 
 const lengths=[
  {k:'1:30',p:59},
@@ -386,7 +392,7 @@ $('#faq').innerHTML=faqs.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</
 $('#gifts').innerHTML=['Geschenk für Freundin oder Freund','Geschenk für Kinder','Geschenk für Mama','Geschenk für jemanden, der alles hat','Geschenk für Eltern','Geschenk für Grosseltern'].map(g=>`<li><a href="#anlaesse">${g}</a></li>`).join('');
 
 /* Bestellablauf */
-const s={fuer:'',anlass:'',welt:'',a:'',b:'',q:['','',''],fotos:[],sprache:'Schweizerdeutsch',laenge:'3:00',x:{},personen:1,brief:'',widmung:'',mail:''};
+const s={fuer:'',anlass:'',welt:'',a:'',b:'',q:['','','','',''],fotos:[],sprache:'Schweizerdeutsch',laenge:'3:00',x:{},personen:1,brief:'',widmung:'',mail:''};
 let i=0;
 const nameB=()=>s.b||'die beschenkte Person';
 const steps=[
@@ -394,7 +400,7 @@ const steps=[
  {t:'Wofür ist euer Film?',h:'Der Anlass bestimmt Fragen, Stimmung und Titel.',ok:()=>s.anlass,r:()=>groups.map(g=>`<h3 style="margin-top:20px">${g.t}</h3><div class="opts" style="margin-top:8px">${g.o.map(o=>`<button class="opt${s.anlass===o?' sel':''}" data-k="anlass" data-v="${o}"><span class="sw" style="background:${g.c}"></span>${o}</button>`).join('')}</div>`).join('')},
  {t:'Wer spielt mit?',h:'Diese Namen erscheinen im Film und auf dem Plakat.',ok:()=>s.a.trim()&&s.b.trim(),r:()=>`<label class="fld">Dein Name<input id="f_a" data-f="a" value="${esc(s.a)}" autocomplete="given-name"></label><label class="fld">Name der beschenkten Person<input id="f_b" data-f="b" value="${esc(s.b)}"><em>Bei Paaren, Familien oder Teams einfach alle Namen eintragen.</em></label>`},
  {t:'In welcher Welt spielt das Abenteuer?',h:'Vier Welten für den Kinderfilm.',show:kid,ok:()=>s.welt,r:()=>`<div class="opts">${worlds.map(w=>`<button class="opt${s.welt===w.t?' sel':''}" data-k="welt" data-v="${w.t}"><span class="sw" style="background:linear-gradient(135deg,${w.a},${w.b})"></span>${w.t}</button>`).join('')}</div>`},
- {t:'Erzähl uns eure Geschichte',h:'Stichworte reichen. Je konkreter, desto persönlicher wird der Film.',ok:()=>s.q[0].trim(),r:()=>qs[groupOf(s.anlass).k].map((q,j)=>`<label class="fld">${esc(q.replace('{n}',nameB()))}<textarea id="f_q${j}" data-q="${j}">${esc(s.q[j])}</textarea>${j?'<em>Optional</em>':''}</label>`).join('')},
+ {t:'Erzähl uns eure Geschichte',h:'Stichworte reichen. Je konkreter, desto persönlicher wird der Film.',ok:()=>s.q[0].trim()&&s.q[1].trim(),r:()=>qsFor().map((q,j)=>`<label class="fld">${esc(q[0].replace(/\{n\}/g,nameB()))}<textarea id="f_q${j}" data-q="${j}" placeholder="${esc(q[1])}">${esc(s.q[j])}</textarea>${j>1?'<em>Optional, aber jedes Detail macht den Film besser</em>':''}</label>`).join('')},
  {t:'Lade eure Fotos hoch',h:'Ein bis vier Fotos pro Person, Gesicht gut sichtbar.',ok:()=>s.fotos.length,r:()=>`<label class="drop" for="f_fotos"><b>Fotos auswählen</b><br><span style="color:var(--mute)">JPG oder PNG, bis zu 8 Bilder</span></label><input id="f_fotos" type="file" accept="image/*" multiple hidden><div class="thumbs">${s.fotos.map(f=>`<img src="${f}" alt="Hochgeladenes Foto">`).join('')}</div><p class="note">Lade nur Fotos hoch, für die du die Einwilligung der abgebildeten Personen hast. Fotos von Kindern nur als erziehungsberechtigte Person. Die Fotos nutzen wir nur für deinen Film.</p>`},
  {t:'In welcher Sprache wird euer Film erzählt?',h:'Der Erzähler spricht den ganzen Film in dieser Sprache.',ok:()=>1,r:()=>`<div class="opts">${['Schweizerdeutsch','Hochdeutsch'].map(v=>`<button class="opt${s.sprache===v?' sel':''}" data-k="sprache" data-v="${v}">${v}</button>`).join('')}</div>`},
  {t:'Wie lang soll euer Film sein?',h:'Zwei Personen sind inbegriffen.',ok:()=>1,r:()=>`<div class="opts">${lengths.map(l=>`<button class="opt${s.laenge===l.k?' sel':''}" data-k="laenge" data-v="${l.k}"><span>${l.k} Minuten</span><span class="r">${chf(l.p)}</span></button>`).join('')}</div>`},
@@ -435,7 +441,8 @@ function close(){$('#flow').classList.remove('on');document.body.style.overflow=
 function shrink(file){return new Promise(res=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.85))};img.onerror=()=>{URL.revokeObjectURL(url);res(null)};img.src=url})}
 async function finish(){
  const nb=$('#next');nb.disabled=true;nb.textContent='Einen Moment ...';
- const {fotos,...data}=s;
+ const {fotos,...rest}=s;
+ const data={...rest,qt:qsFor().map(q=>q[0].replace(/\{n\}/g,nameB()))};
  try{
   const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data,photos:fotos})});
   const j=await r.json().catch(()=>({}));

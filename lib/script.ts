@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { env, sceneCount } from './config';
-import { regieFuer, szenenProAkt, KAMERA, FLOSKELN, CHECKLISTE, MUSTER } from './regie';
+import { regieFuer, szenenProAkt, musterFuer, KAMERA, FLOSKELN, CHECKLISTE } from './regie';
 
 export type Scene = { bild: string; bewegung: string; text: string };
 export type Script = { titel: string; figuren: string; szenen: Scene[]; widmung: string; brief?: string };
@@ -12,7 +12,7 @@ export async function writeScript(data: any, changeRequest?: string | null, prev
   const n = sceneCount(data);
   // Erzähltexte immer auf Hochdeutsch. Bei Schweizerdeutsch spricht Suisse Speech sie im Zürcher Dialekt.
   const sprache = 'Hochdeutsch (Schweizer Schreibweise ohne ß)';
-  const { regie } = regieFuer(data);
+  const { gruppe, regie } = regieFuer(data);
   const verteilung = szenenProAkt(regie.akte, n);
   let nr = 1;
   const akte = regie.akte
@@ -37,10 +37,8 @@ Beschenkte Person(en): ${data.b}${data.x?.person ? `\nZusätzliche Figuren im Fi
 Empfänger: ${data.fuer}
 Anlass: ${data.anlass}
 Filmwelt (nur bei Kinderfilmen): ${data.welt || 'keine, realistische Welt passend zum Anlass'}
-Antworten:
-1. ${data.q?.[0] || ''}
-2. ${data.q?.[1] || ''}
-3. ${data.q?.[2] || ''}
+Fragen und Antworten:
+${antworten(data)}
 Widmung: ${data.widmung || ''}${brief}${aenderung}
 
 REGIEBUCH FÜR DIESEN ANLASS
@@ -63,7 +61,8 @@ FORMAT
 "titel": kurzer, origineller Filmtitel auf Hochdeutsch, der ein Detail aus den Antworten aufgreift. "widmung": die Widmung des Kunden, unverändert.
 Keine bekannten Filmfiguren, keine Marken.
 
-${MUSTER}
+Das folgende Beispiel zeigt nur Stil, Detailtiefe und Dichte. Übernimm keine Inhalte daraus.
+${musterFuer(data, gruppe)}
 
 Antworte nur mit JSON in dieser Form:
 {"titel":"","figuren":"","szenen":[{"bild":"","bewegung":"","text":""}],"widmung":""}`;
@@ -91,6 +90,17 @@ Antworte nur mit JSON in derselben Form wie der Entwurf, mit genau ${n} Szenen.`
   script.widmung = data.widmung || script.widmung;
   if (data.x?.brief && data.brief) script.brief = data.brief;
   return script;
+}
+
+// Fragen mit Antworten, leere Antworten werden weggelassen
+export function antworten(data: any): string {
+  const q: string[] = data.q ?? [];
+  const qt: string[] = data.qt ?? [];
+  return q
+    .map((a, i) => (String(a || '').trim() ? `${qt[i] ? qt[i] + '\n' : ''}${String(a).trim()}` : ''))
+    .filter(Boolean)
+    .map((x, i) => `${i + 1}. ${x}`)
+    .join('\n');
 }
 
 function sprachText(data: any) {
@@ -126,7 +136,8 @@ export async function writeStory(data: any, script: Script): Promise<string[]> {
   const j = await askJson(`Schreibe eine Gutenachtgeschichte für ein Hörspiel von rund 10 Minuten, rund 1300 Wörter.
 Sprache: Hochdeutsch (Schweizer Schreibweise ohne ß), kurze, gut vorlesbare Sätze. Hauptfigur: ${data.b}. Erzählt für: ${data.fuer}. Welt: ${data.welt || 'frei'}.
 Sie baut auf diesem Film auf: ${script.titel}. ${script.szenen.map((s) => s.text).join(' ')}
-Was das Kind mag und kann: ${(data.q ?? []).join(' ')}
+Was das Kind mag und kann:
+${antworten(data)}
 Warm, spannend, aber nicht gruselig, ruhiges Ende zum Einschlafen. Keine Gedankenstriche. Keine bekannten Figuren oder Marken.
 Teile die Geschichte in Absätze von höchstens 60 Wörtern.
 Antworte nur mit JSON: {"absaetze":["",""]}`, 8000);

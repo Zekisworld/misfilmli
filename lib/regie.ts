@@ -205,8 +205,9 @@ export const CHECKLISTE = [
   'Jedes Bild beschreibt genau eine klare Handlung, die man in 5 Sekunden versteht.',
 ];
 
-// Musterbeispiel, an dem sich Stil und Dichte orientieren (fiktive Personen)
-export const MUSTER = `Beispiel (Valentinstag, fiktiv: Lena und Marco, kennengelernt im Kletterkurs, er hat sie mit selbstgebackenem Zopf erobert, Lieblingsmoment: gemeinsamer Sonnenaufgang auf dem Pilatus):
+// Musterbeispiele, an denen sich Stil und Dichte orientieren (fiktive Personen).
+// Pro Art ein Beispiel, damit ein Kinderfilm nicht wie ein Liebesfilm klingt.
+const MUSTER_LIEBE = `Beispiel (Valentinstag, fiktiv: Lena und Marco, kennengelernt im Kletterkurs, er hat sie mit selbstgebackenem Zopf erobert, Lieblingsmoment: gemeinsamer Sonnenaufgang auf dem Pilatus):
 {"titel":"Am selben Seil","szenen":[
 {"text":"Kletterhalle Luzern, Anfängerkurs. Marco hing mehr im Seil als an der Wand.","bild":"wide establishing shot, indoor climbing gym with colorful holds, a young man dangling awkwardly in the rope while a young woman belays him and laughs, warm indoor light"},
 {"text":"Lena hielt ihn fest. Und irgendwie hat sie nie wieder losgelassen.","bild":"medium close two shot, the young woman holding the rope looking up, the man smiling down at her, both faces fully visible"},
@@ -215,3 +216,40 @@ export const MUSTER = `Beispiel (Valentinstag, fiktiv: Lena und Marco, kennengel
 {"text":"Vier Uhr früh auf dem Pilatus. Müde Augen, warme Hände, ein Himmel nur für sie.","bild":"wide shot, the couple wrapped in one blanket on a mountain top at sunrise, pink and orange sky"},
 {"text":"Und wenn es mal wackelt, weiss Marco: Lena hält das Seil.","bild":"medium close two shot, the couple embracing at sunset on the mountain, a small heart shaped cloud in the sky"}
 ]}`;
+
+const MUSTER_KIND = `Beispiel (Geburtstag, Kinderfilm, fiktiv: Noah wird 6, liebt Dinosaurier und Schoggiglace, rennt schneller als alle, Kuscheltier Hase Hoppel, hat ein bisschen Angst im Dunkeln, Welt: Zauberwald mit Tieren):
+{"titel":"Noah und der Dino im Zauberwald","szenen":[
+{"text":"Am Morgen seines sechsten Geburtstags fand Noah eine leuchtende Feder unter dem Kissen.","bild":"medium shot, a small boy in dinosaur pajamas sitting up in bed holding a glowing feather, his plush bunny next to him, soft morning light"},
+{"text":"Hoppel flüsterte: Komm mit! Im Zauberwald wartet jemand auf dich.","bild":"wide establishing shot, the boy and his plush bunny, now alive, stepping into a magical forest with glowing mushrooms and friendly animals"},
+{"text":"Ein kleiner Dino hatte sein Ei verloren. Und nur einer war schnell genug.","bild":"medium wide shot, the boy sprinting through the forest after a rolling dinosaur egg, a baby dinosaur cheering, full bodies visible"},
+{"text":"Dann wurde es dunkel. Noah atmete tief durch und hielt Hoppel ganz fest.","bild":"medium shot, the boy at the entrance of a dark cave holding his bunny, small fireflies appearing around him, his face brave and fully visible"},
+{"text":"Die Glühwürmchen leuchteten ihm den Weg. Mut ist, wenn man trotzdem geht.","bild":"wide shot, the boy walking through the cave lit by hundreds of fireflies, finding the egg in a nest of moss"},
+{"text":"Zur Belohnung: das grösste Schoggiglace des Zauberwalds. Happy Birthday, Noah!","bild":"medium wide shot, forest animals and the baby dinosaur celebrating the boy with a giant chocolate ice cream cake with six candles, confetti of leaves"}
+]}`;
+
+const MUSTER_FAMILIE = `Beispiel (Muttertag, fiktiv: Mama Sandra, sagt bei jedem Wetter «Es chunnt guet», trinkt Kaffee nur aus der blauen Tasse, Familienanekdote: hat den Weihnachtsbraten vergessen und Rösti für zwölf gezaubert):
+{"titel":"Es chunnt guet, Mama","szenen":[
+{"text":"Sechs Uhr früh. Die Welt schläft noch, Mama hat schon drei Dinge erledigt.","bild":"medium shot, a mother in a cozy kitchen at dawn packing lunch boxes, holding a blue coffee mug, soft morning light"},
+{"text":"Ihr Treibstoff: Kaffee. Aber nur aus der blauen Tasse. Andere Tassen funktionieren nicht.","bild":"medium close shot, the mother protectively holding her blue mug while a child offers a different mug, she shakes her head smiling"},
+{"text":"Hausaufgaben, Fussballschuhe, verlorene Schlüssel. Und immer derselbe Satz: Es chunnt guet.","bild":"medium wide shot, playful family chaos in the hallway, the mother calmly handing out shoes and keys, full bodies visible"},
+{"text":"Weihnachten 2019: Braten vergessen. Mama zauberte Rösti für zwölf. Legendär.","bild":"wide shot, a festive table with twelve happy guests and a huge pan of rösti, the mother proudly serving, warm candle light"},
+{"text":"Heute ist es andersrum. Heute sagen wir es dir.","bild":"medium shot, the children bringing the mother breakfast in bed, the blue mug on the tray"},
+{"text":"Danke, Mama. Mit dir chunnt wirklich alles guet.","bild":"medium close shot, the whole family hugging the mother in the garden, flowers around, everyone's faces fully visible"}
+]}`;
+
+const MUSTER_DANK = `Beispiel (Abschied, fiktiv: Kollegin Petra verlässt nach 12 Jahren das Team, war die gute Seele, brachte jeden Freitag Gipfeli, gemeinsame Erinnerung: die Teamreise nach Hamburg, als alle den Zug verpassten):
+{"titel":"Freitag ohne Gipfeli","szenen":[
+{"text":"Zwölf Jahre lang roch jeder Freitag nach frischen Gipfeli.","bild":"medium shot, a cheerful woman entering an office with a big paper bag of croissants, colleagues looking up happily, warm morning light"},
+{"text":"Petra wusste, wer Kaffee brauchte, bevor man es selbst wusste.","bild":"medium close shot, the woman placing a coffee cup on a tired colleague's desk with a wink"},
+{"text":"Hamburg, Teamreise. Alle verpassten den Zug. Nur Petra hatte einen Plan B.","bild":"wide shot, a group of colleagues on a train platform watching a train leave, the woman holding up a map with a confident smile"},
+{"text":"Sie hat uns zusammengehalten. Leise, zuverlässig, jeden Tag.","bild":"medium wide shot, the team laughing together around a table, the woman in the middle, soft evening light"},
+{"text":"Jetzt beginnt dein nächstes Kapitel. Wir sind ein bisschen neidisch.","bild":"wide shot, the woman walking towards a bright open horizon on a country road, looking back and smiling"},
+{"text":"Danke, Petra. Die Gipfeli holen wir jetzt selbst. Versprochen.","bild":"medium shot, the team waving goodbye, holding a paper bag of croissants and a big thank you card, everyone's faces fully visible"}
+]}`;
+
+export function musterFuer(data: any, gruppe: string): string {
+  if (data.fuer === 'Meinem Kind') return MUSTER_KIND;
+  if (gruppe === 'liebe') return MUSTER_LIEBE;
+  if (gruppe === 'dank' || gruppe === 'station') return MUSTER_DANK;
+  return MUSTER_FAMILIE;
+}
