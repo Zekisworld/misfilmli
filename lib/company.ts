@@ -2,8 +2,8 @@
 // Leere Felder werden auf den Seiten einfach weggelassen. Vor dem Start Adresse und UID ergänzen.
 export const COMPANY = {
   name: 'Movie Nation GmbH',
-  street: '',
-  city: '',
+  street: 'Haldenstrasse 98',
+  city: '8195 Wasterkingen',
   country: 'Schweiz',
   uid: '',
   email: 'hallo@misfilmli.ch',
