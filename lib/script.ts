@@ -12,6 +12,18 @@ export async function writeScript(data: any, changeRequest?: string | null, prev
   const n = sceneCount(data);
   // Erzähltexte immer auf Hochdeutsch. Bei Schweizerdeutsch spricht Suisse Speech sie im Zürcher Dialekt.
   const sprache = 'Hochdeutsch (Schweizer Schreibweise ohne ß)';
+  // Bei Schweizerdeutsch übersetzt Suisse Speech den Text in den Zürcher Dialekt.
+  // Das klappt nur sauber, wenn der Text schon so gebaut ist, wie man in Mundart erzählt.
+  const mundartRegeln = data.sprache !== 'Hochdeutsch'
+    ? `
+MUNDART TAUGLICH SCHREIBEN (sehr wichtig, der Text wird automatisch in Zürichdeutsch übersetzt und gesprochen)
+- Nur Gegenwart oder Perfekt, nie Präteritum: "er ist gegangen" statt "er ging", "sie hat gelacht" statt "sie lachte", "es ist gewesen" statt "es war". Einzige Ausnahme: keine.
+- Kein Genitiv: "das Auto von Papa" statt "Papas Auto", "wegen dem Regen" statt "wegen des Regens".
+- Schweizer Wörter: Velo, Glace, Znacht, Zmorge, Grosi, Grosspapi, parkieren, Natel, Rüebli, Guetzli, Schoggi, Trottoir, grillieren.
+- Einfache, gesprochene Sätze wie beim Erzählen am Familientisch. Keine Schriftsprache, keine poetischen oder altmodischen Wörter (also nicht: jedoch, sogleich, alsbald, erblicken, verweilen, Gefilde, Geheimwaffe).
+- Keine Wortspiele und Reime, die nur auf Hochdeutsch funktionieren.
+- Zahlen und Uhrzeiten als Wörter: "um vier am Morgen" statt "4 Uhr früh".`
+    : '';
   const { gruppe, regie } = regieFuer(data);
   const verteilung = szenenProAkt(regie.akte, n);
   let nr = 1;
@@ -52,6 +64,7 @@ Kameraeinstellungen im Wechsel, jede Szene beginnt in "bild" mit einer davon: ${
 QUALITÄTSREGELN
 ${CHECKLISTE.map((c) => '- ' + c).join('\n')}
 Verbotene Floskeln: ${verboten}
+${mundartRegeln}
 
 FORMAT
 "text": Erzähltext der Szene auf ${sprache}, höchstens 11 Wörter, wie ein Märchenerzähler gesprochen.

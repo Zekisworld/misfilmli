@@ -30,6 +30,8 @@ export default async function Admin() {
         </div>
       ))}
 
+      <p><a href="/admin/stimme">Stimmtest Schweizerdeutsch öffnen</a></p>
+
       <h2>Bewertungen</h2>
       <p className="mute">Gib alle echten Bewertungen frei, auch kritische. Ablehnen nur bei Beleidigungen oder Daten Dritter. Wer der Veröffentlichung nicht zugestimmt hat, erscheint nie auf der Website, zählt aber im Durchschnitt.</p>
       {(reviews ?? []).length === 0 && <p className="mute">Noch keine Bewertungen.</p>}

@@ -66,7 +66,7 @@ export async function submitRender(opts: {
 
   const music = opts.music || process.env.MUSIC_URL;
   // Musik nur unter dem Film und der Widmung, nicht unter dem eigenen Lied im Abspann
-  const bgm = music ? [{ asset: { type: 'audio', src: music, volume: 0.25, effect: 'fadeInFadeOut' }, start: 0, length: end + 5 }] : [];
+  const bgm = music ? [{ asset: { type: 'audio', src: music, volume: Number(process.env.MUSIC_VOLUME || '0.1'), effect: 'fadeInFadeOut' }, start: 0, length: end + 5 }] : [];
   const body = {
     timeline: {
       background: '#000000',

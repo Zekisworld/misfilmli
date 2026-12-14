@@ -21,7 +21,8 @@ export async function speak(text: string, sprache: string): Promise<Buffer> {
 // Felder: text, model (studio = beste Qualität), voice, language, dialect, speed, format
 // Stimmen: anna, vera, lea, nora, mia, elin (Frauen), stefan, reto, lukas, jonas, andrin, felix (Männer)
 // Dialekte: zurich, bern, weitere laut Dokumentation
-async function suisseSpeak(text: string): Promise<Buffer> {
+export type SuisseOpts = { voice?: string; dialect?: string; speed?: number; style?: string; model?: string };
+export async function suisseSpeak(text: string, o: SuisseOpts = {}): Promise<Buffer> {
   const base = (process.env.SUISSE_API_URL || 'https://api.suisse-speech.ch/v1').replace(/\/$/, '');
   const bufs: Buffer[] = [];
   for (const part of chunk(text, 1000)) {
@@ -30,12 +31,12 @@ async function suisseSpeak(text: string): Promise<Buffer> {
       headers: { 'X-API-Key': env('SUISSE_API_KEY'), 'Content-Type': 'application/json' },
       body: JSON.stringify({
         text: part,
-        model: process.env.SUISSE_MODEL || 'studio',
-        voice: process.env.SUISSE_VOICE || 'anna',
+        model: o.model || process.env.SUISSE_MODEL || 'studio',
+        voice: o.voice || process.env.SUISSE_VOICE || 'anna',
         language: 'de-CH',
-        dialect: process.env.SUISSE_DIALECT || 'zurich',
-        speed: Number(process.env.SUISSE_SPEED || '0.92'),
-        style: process.env.SUISSE_STYLE || 'warm und erzählerisch wie eine Märchenerzählerin, ruhiges Tempo, kleine Pausen zwischen den Sätzen, lächelnd',
+        dialect: o.dialect || process.env.SUISSE_DIALECT || 'zurich',
+        speed: o.speed || Number(process.env.SUISSE_SPEED || '0.92'),
+        style: o.style || process.env.SUISSE_STYLE || 'warm und erzählerisch wie eine Märchenerzählerin, ruhiges Tempo, kleine Pausen zwischen den Sätzen, lächelnd',
         format: 'mp3',
       }),
     });
