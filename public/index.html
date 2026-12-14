@@ -37,6 +37,7 @@ header nav{display:flex;gap:18px;margin-left:auto;font-weight:700}
 header nav a{text-decoration:none;opacity:.85}header nav a:hover{opacity:1}
 header .btn{min-height:42px;padding:0 18px;font-size:15px}
 @media(max-width:860px){header nav{display:none}header .btn{margin-left:auto}}
+@media(max-width:480px){.logo{font-size:21px;white-space:nowrap}.logo svg{width:28px}header .btn{white-space:nowrap;padding:0 14px;font-size:14px}}
 </style>
 <header>
   <div class="wrap">
@@ -319,7 +320,7 @@ footer .copy{grid-column:1/-1;border-top:1px solid #4a3468;padding-top:16px;font
 .opt .xth{width:64px;height:48px;border-radius:10px;object-fit:cover;flex:none}
 .opt small{display:block;color:var(--mute);font-weight:600}
 .opt .r{margin-left:auto;color:var(--rose);font-weight:800;white-space:nowrap;flex:none;text-align:right}
-.opt>span:first-child{flex:1;min-width:0}
+.opt>span:first-child:not(.sw){flex:1;min-width:0}
 .help{margin:-6px 0 14px}
 .help .hb{border:0;background:none;color:var(--rose);font:800 14px Nunito,sans-serif;cursor:pointer;padding:4px 0}
 .help .hb:disabled{opacity:.6;cursor:default}

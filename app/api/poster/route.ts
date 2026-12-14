@@ -13,6 +13,7 @@ import { mailPoster } from '@/lib/mail';
 import { limited, ipOf, UPLOAD_PATH } from '@/lib/limit';
 import { randomBytes } from 'crypto';
 import { siteUrl } from '@/lib/config';
+import { siteOfReq } from '@/lib/site';
 
 
 export async function POST(req: Request) {
@@ -26,7 +27,9 @@ export async function POST(req: Request) {
       ? await Promise.all(paths.slice(0, 4).map((x) => signedUrl(x, 3600)))
       : (b.photos ?? []).filter((p: any) => typeof p === 'string' && p.startsWith('data:image/') && p.length < 4_000_000).slice(0, 4);
     if (!photos.length) return NextResponse.json({ error: 'Keine Fotos' }, { status: 400 });
+    const site = siteOfReq(req);
     const data = {
+      site,
       anlass: String(b.anlass ?? '').slice(0, 60),
       fuer: String(b.fuer ?? '').slice(0, 60),
       welt: String(b.welt ?? '').slice(0, 60),
@@ -58,8 +61,8 @@ export async function POST(req: Request) {
           await db().from('leads').update({ poster_url: path }).eq('id', lead.id);
           link = await signedUrl(path, 60 * 60 * 24 * 30);
         }
-        const weiter = lead?.id ? `${siteUrl()}/?w=${lead.id}&t=${token}` : `${siteUrl()}/#erstellen`;
-        await mailPoster(email, link, String(b.b ?? ''), weiter);
+        const weiter = lead?.id ? `${siteUrl(site)}/?w=${lead.id}&t=${token}` : `${siteUrl(site)}/#erstellen`;
+        await mailPoster(email, link, String(b.b ?? ''), weiter, site);
       } catch (e: any) {
         console.error('Plakat Mail', e?.message ?? e);
       }

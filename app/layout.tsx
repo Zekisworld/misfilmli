@@ -1,10 +1,15 @@
 import './style.css';
+import { currentSite } from '@/lib/site-server';
+import { SITES } from '@/lib/site';
 
-export const metadata = { title: 'misfilmli' };
+export function generateMetadata() {
+  return { title: SITES[currentSite()].name };
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const site = currentSite();
   return (
-    <html lang="de">
+    <html lang={site === 'en' ? 'en' : 'de'}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -14,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <header className="top">
-          <a href="/" className="logo">misfilmli</a>
+          <a href="/" className="logo">{SITES[site].name}</a>
         </header>
         <main className="page">{children}</main>
       </body>

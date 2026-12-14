@@ -80,15 +80,16 @@ export async function submitSong(style: string, lyrics: string) {
 }
 
 // Hochdeutsche Erzählstimme über fal.ai. Gibt die MP3 Datei zurück.
-export async function speakGerman(text: string): Promise<Buffer> {
+export async function speakGerman(text: string, lang: 'de' | 'en' = 'de'): Promise<Buffer> {
   init();
   const model = env('FAL_TTS_MODEL', 'fal-ai/elevenlabs/tts/multilingual-v2');
   const res: any = await fal.subscribe(model, {
     input: {
       text,
       // Warme Erzählstimme, etwas langsamer und mit mehr Ausdruck als die Standardeinstellung
-      voice: process.env.FAL_TTS_VOICE || 'George',
-      language_code: 'de',
+      // Englisch: amerikanische Erzählstimme
+      voice: lang === 'en' ? process.env.FAL_TTS_VOICE_EN || 'Brian' : process.env.FAL_TTS_VOICE || 'George',
+      language_code: lang,
       stability: 0.4,
       similarity_boost: 0.8,
       style: 0.35,

@@ -32,7 +32,7 @@ export async function POST(req: Request) {
       if (o.status === 'new') {
         await updateOrder(id, { status: 'paid' });
         await mailOrderReceived(o).catch(console.error);
-        await mailAdmin('Neue Bestellung', `${o.data?.anlass}, CHF ${o.total_chf}`).catch(() => {});
+        await mailAdmin('Neue Bestellung', `${o.data?.site === 'en' ? 'ourmoviegift.com, ' : ''}${o.data?.anlass}, ${o.data?.preis?.currency === 'usd' ? 'USD' : 'CHF'} ${o.total_chf}`).catch(() => {});
       }
     }
   }

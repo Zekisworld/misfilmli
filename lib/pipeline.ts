@@ -204,7 +204,7 @@ async function step(o: any) {
         const song = p.song ? await signedUrl(p.song) : null;
         const stills = song ? await Promise.all((p.images ?? []).map((i: string) => signedUrl(i))) : [];
         const music = p.music ? await signedUrl(p.music) : null;
-        const opts = { clips, voices, widmung: o.script.widmung || o.data.widmung, briefVoice, song, stills, music };
+        const opts = { clips, voices, widmung: o.script.widmung || o.data.widmung, briefVoice, song, stills, music, en: o.data?.sprache === 'English' };
         const renderId = await submitRender(opts);
         // Hochformat ist ein Zusatz: scheitert es, wird der Film trotzdem geliefert
         const renderIdHoch = await submitRender({ ...opts, hoch: true }).catch(() => null);
@@ -269,6 +269,7 @@ async function makeExtras(o: any, p: any): Promise<{ next: any; done: boolean }>
       cover: await getFile(p.characters),
       pages,
       widmung: o.script.widmung || o.data.widmung,
+      en: o.data?.sprache === 'English',
     });
     next.book = await putFile(`${o.id}/bilderbuch.pdf`, pdf, 'application/pdf');
   }
@@ -315,9 +316,9 @@ export async function deliver(id: string, nachkauf = false) {
     geschenk: '',
   };
   const gift = p.gift ?? randomBytes(12).toString('hex');
-  links.geschenk = `${siteUrl()}/film/${o.id}?g=${gift}`;
+  links.geschenk = `${siteUrl(o)}/film/${o.id}?g=${gift}`;
   const angebot = nachkaufOptionen({ ...o, status: 'delivered' });
-  const extraLinks = { ...links, nachkauf: angebot.length ? `${siteUrl()}/nachkauf/${o.id}?t=${o.token}` : null };
+  const extraLinks = { ...links, nachkauf: angebot.length ? `${siteUrl(o)}/nachkauf/${o.id}?t=${o.token}` : null };
   await mailFilmReady(o, extraLinks, nachkauf);
   const addon = p.addon && nachkauf ? { ...p.addon, doneAt: p.addon.doneAt ?? new Date().toISOString() } : p.addon;
   await updateOrder(id, { status: 'delivered', pipeline: { ...p, gift, addon, deliveredAt: p.deliveredAt ?? new Date().toISOString() } });
@@ -347,8 +348,9 @@ export async function remindLeads() {
     const { data: alt } = await db().from('leads').select('id').ilike('email', email).not('reminded_at', 'is', null).neq('id', l.id).limit(1);
     if (alt?.length) continue;
     const bild = l.poster_url && !String(l.poster_url).startsWith('http') ? await signedUrl(l.poster_url, 60 * 60 * 24 * 14) : l.poster_url;
-    const weiter = l.token ? `${siteUrl()}/?w=${l.id}&t=${l.token}` : `${siteUrl()}/#erstellen`;
-    await mailPosterReminder(l.email, bild, l.data?.b ?? '', weiter).catch((e) => console.error('Erinnerung', e?.message ?? e));
+    const lsite = l.data?.site === 'en' ? 'en' : 'de';
+    const weiter = l.token ? `${siteUrl(lsite)}/?w=${l.id}&t=${l.token}` : `${siteUrl(lsite)}/#erstellen`;
+    await mailPosterReminder(l.email, bild, l.data?.b ?? '', weiter, lsite).catch((e) => console.error('Erinnerung', e?.message ?? e));
   }
 }
 

@@ -1,13 +1,15 @@
 'use client';
 import { useState } from 'react';
 
-type Option = { k: string; titel: string; chf: number; text: string };
+type Option = { k: string; titel: string; cents: number; preis: string; text: string };
 
-export default function Auswahl({ id, t, optionen }: { id: string; t: string; optionen: Option[] }) {
+export default function Auswahl({ id, t, optionen, en = false }: { id: string; t: string; optionen: Option[]; en?: boolean }) {
+  const T = (de: string, eng: string) => (en ? eng : de);
   const [wahl, setWahl] = useState<string[]>(optionen.map((o) => o.k));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const summe = optionen.filter((o) => wahl.includes(o.k)).reduce((a, o) => a + o.chf, 0);
+  const cents = optionen.filter((o) => wahl.includes(o.k)).reduce((a, o) => a + o.cents, 0);
+  const summe = en ? `$${(cents / 100).toFixed(2)}` : `CHF ${cents % 100 ? (cents / 100).toFixed(2) : cents / 100}`;
   const toggle = (k: string) => setWahl((w) => (w.includes(k) ? w.filter((x) => x !== k) : [...w, k]));
 
   async function kaufen() {
@@ -16,7 +18,7 @@ export default function Auswahl({ id, t, optionen }: { id: string; t: string; op
     try {
       const r = await fetch('/api/nachkauf', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, t, items: wahl }) });
       const j = await r.json();
-      if (!r.ok || !j.url) throw new Error(j.error || 'Das hat nicht geklappt.');
+      if (!r.ok || !j.url) throw new Error(j.error || T('Das hat nicht geklappt.', 'That did not work.'));
       location.href = j.url;
     } catch (e: any) {
       setErr(e.message);
@@ -35,7 +37,7 @@ export default function Auswahl({ id, t, optionen }: { id: string; t: string; op
               <span className="nk-txt">
                 <b>{o.titel}</b>
                 <span className="mute">{o.text}</span>
-                <span className="nk-pr">+ CHF {o.chf}</span>
+                <span className="nk-pr">+ {o.preis}</span>
               </span>
               <span className="nk-box" aria-hidden="true">{an ? '✓' : ''}</span>
             </button>
@@ -44,9 +46,9 @@ export default function Auswahl({ id, t, optionen }: { id: string; t: string; op
       </div>
       <div className="row" style={{ alignItems: 'center' }}>
         <button className="btn" disabled={!wahl.length || busy} onClick={kaufen}>
-          {busy ? 'Einen Moment …' : wahl.length ? `Für CHF ${summe} dazunehmen` : 'Extra wählen'}
+          {busy ? T('Einen Moment …', 'One moment …') : wahl.length ? T(`Für ${summe} dazunehmen`, `Add for ${summe}`) : T('Extra wählen', 'Choose an extra')}
         </button>
-        <span className="mute">Bezahlen mit TWINT oder Karte</span>
+        <span className="mute">{T('Bezahlen mit TWINT oder Karte', 'Pay by card, Apple Pay or Google Pay')}</span>
       </div>
       {err && <p className="err">{err}</p>}
     </>

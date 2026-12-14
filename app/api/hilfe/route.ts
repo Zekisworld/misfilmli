@@ -5,6 +5,7 @@ export const runtime = 'nodejs';
 import { NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 import { env } from '@/lib/config';
+import { siteOfReq } from '@/lib/site';
 
 // Schreibhilfe im Bestellablauf: stellt Nachfragen, schreibt aber nie selbst Antworten.
 const hits = new Map<string, number[]>();
@@ -45,7 +46,7 @@ Bisherige Antwort des Kunden: ${antwort.trim() || '(noch leer)'}
 Regeln:
 - Ist die Antwort leer: gib 3 Denkanstösse, die beim Erinnern helfen (Ort, Situation, Sinneseindruck, Gesagtes).
 - Ist die Antwort schon da: gib 2 oder 3 Nachfragen, die genau an das Geschriebene anknüpfen und nach einem sichtbaren, filmbaren Detail fragen (wo genau, was passierte, was wurde gesagt, was war lustig).
-- Jede Nachfrage höchstens 10 Wörter, duzen, warm, Hochdeutsch mit Schweizer Schreibweise ohne ß, keine Gedankenstriche.
+${siteOfReq(req) === 'en' ? '- Each follow up question at most 10 words, warm, casual, in American English, no dashes.' : '- Jede Nachfrage höchstens 10 Wörter, duzen, warm, Hochdeutsch mit Schweizer Schreibweise ohne ß, keine Gedankenstriche.'}
 - Bei traurigen Anlässen besonders behutsam.
 
 Antworte nur mit JSON: {"fragen":["",""]}`,

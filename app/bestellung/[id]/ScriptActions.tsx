@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
 
-export default function ScriptActions({ id, t, changes }: { id: string; t: string; changes: number }) {
+export default function ScriptActions({ id, t, changes, en = false }: { id: string; t: string; changes: number; en?: boolean }) {
+  const T = (de: string, eng: string) => (en ? eng : de);
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
@@ -16,23 +17,23 @@ export default function ScriptActions({ id, t, changes }: { id: string; t: strin
     });
     const j = await res.json().catch(() => ({}));
     setBusy(false);
-    if (!res.ok) return setMsg(j.error ?? 'Das hat nicht geklappt');
+    if (!res.ok) return setMsg(j.error ?? T('Das hat nicht geklappt', 'That did not work'));
     location.reload();
   }
 
   return (
     <div className="card">
-      <h2>Passt alles?</h2>
-      <p>Wenn du freigibst, produzieren wir euren Film. Spätestens 48 Stunden später ist er da.</p>
+      <h2>{T('Passt alles?', 'All good?')}</h2>
+      <p>{T('Wenn du freigibst, produzieren wir euren Film. Spätestens 48 Stunden später ist er da.', 'Once you approve, we produce your movie. It arrives within 48 hours.')}</p>
       <div className="row">
-        <button className="btn" disabled={busy} onClick={() => call('approve', {})}>Drehbuch freigeben</button>
+        <button className="btn" disabled={busy} onClick={() => call('approve', {})}>{T('Drehbuch freigeben', 'Approve the script')}</button>
       </div>
       {changes < 2 && (
         <>
-          <h3 style={{ marginTop: 28 }}>Oder eine Änderung wünschen</h3>
-          <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Was sollen wir anders machen?" maxLength={1000} />
+          <h3 style={{ marginTop: 28 }}>{T('Oder eine Änderung wünschen', 'Or ask for a change')}</h3>
+          <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={T('Was sollen wir anders machen?', 'What should we change?')} maxLength={1000} />
           <div className="row">
-            <button className="btn ghost" disabled={busy || !text.trim()} onClick={() => call('change', { text })}>Änderung schicken</button>
+            <button className="btn ghost" disabled={busy || !text.trim()} onClick={() => call('change', { text })}>{T('Änderung schicken', 'Send change request')}</button>
           </div>
         </>
       )}

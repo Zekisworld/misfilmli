@@ -14,6 +14,7 @@ export async function submitRender(opts: {
   stills?: string[];
   music?: string | null;
   hoch?: boolean; // Hochformat 9:16 zum Teilen auf Instagram und TikTok
+  en?: boolean;
 }) {
   const fit = opts.hoch ? 'crop' : 'contain';
   const L = SCENE_SECONDS;
@@ -40,7 +41,7 @@ export async function submitRender(opts: {
 
   const titles = [
     {
-      asset: { type: 'title', text: opts.widmung || 'Für dich', style: 'minimal', size: 'medium' },
+      asset: { type: 'title', text: opts.widmung || (opts.en ? 'For you' : 'Für dich'), style: 'minimal', size: 'medium' },
       start: end,
       length: 5,
       transition: { in: 'fade', out: 'fade' },

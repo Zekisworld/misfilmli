@@ -11,10 +11,17 @@ export type Script = { titel: string; figuren: string; szenen: Scene[]; widmung:
 export async function writeScript(data: any, changeRequest?: string | null, previous?: Script | null): Promise<Script> {
   const n = sceneCount(data);
   // Erzähltexte immer auf Hochdeutsch. Bei Schweizerdeutsch spricht Suisse Speech sie im Zürcher Dialekt.
-  const sprache = 'Hochdeutsch (Schweizer Schreibweise ohne ß)';
+  const en = data.sprache === 'English';
+  const sprache = en ? 'American English (US spelling, simple warm spoken sentences)' : 'Hochdeutsch (Schweizer Schreibweise ohne ß)';
   // Bei Schweizerdeutsch übersetzt Suisse Speech den Text in den Zürcher Dialekt.
   // Das klappt nur sauber, wenn der Text schon so gebaut ist, wie man in Mundart erzählt.
-  const mundartRegeln = data.sprache !== 'Hochdeutsch'
+  const mundartRegeln = en
+    ? `
+ENGLISCHE FASSUNG (sehr wichtig)
+- Der Film ist für Kunden in den USA. "text" und "titel" komplett in amerikanischem Englisch, natürlich und warm gesprochen, keine wörtliche Übersetzung aus dem Deutschen.
+- Die Regeln, Beispiele und verbotenen Floskeln oben sind auf Deutsch formuliert: wende sie sinngemäss auf Englisch an und vermeide die englischen Gegenstücke (zum Beispiel "and they lived happily ever after", "a love like no other").
+- Amerikanische Alltagsdetails, wenn die Antworten welche nennen. Erfinde nichts, was nicht in den Antworten steht.`
+    : data.sprache !== 'Hochdeutsch'
     ? `
 MUNDART TAUGLICH SCHREIBEN (sehr wichtig, der Text wird automatisch in Zürichdeutsch übersetzt und gesprochen)
 - Nur Gegenwart oder Perfekt, nie Präteritum: "er ist gegangen" statt "er ging", "sie hat gelacht" statt "sie lachte", "es ist gewesen" statt "es war". Einzige Ausnahme: keine.
@@ -71,7 +78,7 @@ FORMAT
 "bild": auf Englisch, Kameraeinstellung, Ort, Licht, was die Figuren tun, passend zur Bildwelt. Die Figuren heissen dort "the main characters". Köpfe immer vollständig im Bild.
 "bewegung": auf Englisch, ein Satz für die Video KI, eine klare, ruhige Bewegung.
 "figuren": auf Englisch, Kleidungsstil und Stimmung der Figuren, passend zum Anlass.
-"titel": kurzer, origineller Filmtitel auf Hochdeutsch, der ein Detail aus den Antworten aufgreift. "widmung": die Widmung des Kunden, unverändert.
+"titel": kurzer, origineller Filmtitel auf ${en ? 'amerikanischem Englisch' : 'Hochdeutsch'}, der ein Detail aus den Antworten aufgreift. "widmung": die Widmung des Kunden, unverändert.
 Keine bekannten Filmfiguren, keine Marken.
 
 Das folgende Beispiel zeigt nur Stil, Detailtiefe und Dichte. Übernimm keine Inhalte daraus.
@@ -117,6 +124,7 @@ export function antworten(data: any): string {
 }
 
 function sprachText(data: any) {
+  if (data.sprache === 'English') return 'American English';
   return data.sprache !== 'Hochdeutsch'
     ? 'Zürichdeutsch (Mundart, so geschrieben wie man es spricht, ohne ß)'
     : 'Hochdeutsch (Schweizer Schreibweise ohne ß)';
@@ -160,7 +168,7 @@ Antworte nur mit JSON: {"style":"","lyrics":""} und markiere die Teile im Text m
 // Geschichte für das Hörspiel (Kinderfilme), rund 10 Minuten
 export async function writeStory(data: any, script: Script): Promise<string[]> {
   const j = await askJson(`Schreibe eine Gutenachtgeschichte für ein Hörspiel von rund 10 Minuten, rund 1300 Wörter.
-Sprache: Hochdeutsch (Schweizer Schreibweise ohne ß), kurze, gut vorlesbare Sätze. Hauptfigur: ${data.b}. Erzählt für: ${data.fuer}. Welt: ${data.welt || 'frei'}.
+Sprache: ${data.sprache === 'English' ? 'American English' : 'Hochdeutsch (Schweizer Schreibweise ohne ß)'}, kurze, gut vorlesbare Sätze. Hauptfigur: ${data.b}. Erzählt für: ${data.fuer}. Welt: ${data.welt || 'frei'}.
 Sie baut auf diesem Film auf: ${script.titel}. ${script.szenen.map((s) => s.text).join(' ')}
 Was das Kind mag und kann:
 ${antworten(data)}

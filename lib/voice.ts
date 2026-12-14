@@ -7,6 +7,7 @@ import { speakGerman } from './fal';
 // Hochdeutsch: fal.ai spricht den Text direkt.
 
 export async function speak(text: string, sprache: string): Promise<Buffer> {
+  if (sprache === 'English') return speakGerman(text, 'en');
   if (sprache === 'Hochdeutsch') return speakGerman(text);
   if ((process.env.VOICE_PROVIDER || 'suisse') === 'plapperi') {
     const ch = await plapperiTranslate(text);

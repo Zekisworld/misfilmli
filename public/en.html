@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Movie Gift · Your story as your own animated movie</title>
+<meta name="claude:search" content="English website of Our Movie Gift, personalized animated gift movies from your photos. Visitors pick an occasion, upload photos, get a free movie poster and order a narrated movie with extras like a letter, song, picture book and audio story. Warm look in plum, pink and yellow, like a gift product page.">
+<meta name="description" content="Your story as a personalized animated movie gift, made from your photos and narrated like a fairy tale. For every occasion, ready within 48 hours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#130e1d);--ink:light-dark(#1d1630,#f4effb);--mute:light-dark(#5d5470,#b9aecb);--rose:light-dark(#d6215b,#ff4f86);--roseInk:#fff;--plum:#2a1840;--plum2:#3b2358;--sun:#ffcc33;--soft:light-dark(#fdeef3,#221830);--card:light-dark(#ffffff,#1c1528);--line:light-dark(#eadfe6,#3a2d4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0 0 .4em}
+h2{font-size:clamp(32px,4.4vw,48px)}h3{font-size:22px}
+p{margin:0 0 1em}a{color:inherit}img{max-width:100%}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--rose);color:var(--roseInk);font:800 17px Nunito,sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 4px 0 color-mix(in srgb,var(--rose) 60%,#000)}
+.btn:hover{filter:brightness(1.07)}.btn.ghost{background:transparent;color:inherit;border:2px solid currentColor;box-shadow:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--plum) 96%,transparent);color:#fff;backdrop-filter:blur(8px)}
+header .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:8px;font:800 26px "Baloo 2",sans-serif;text-decoration:none;color:#fff}
+header nav{display:flex;gap:18px;margin-left:auto;font-weight:700}
+header nav a{text-decoration:none;opacity:.85}header nav a:hover{opacity:1}
+header .btn{min-height:42px;padding:0 18px;font-size:15px}
+@media(max-width:860px){header nav{display:none}header .btn{margin-left:auto}}
+@media(max-width:480px){.logo{font-size:21px;white-space:nowrap}.logo svg{width:28px}header .btn{white-space:nowrap;padding:0 14px;font-size:14px}}
+</style>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Our Movie Gift home">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="6" width="30" height="22" rx="5" fill="#d6215b"/><path d="M17 23c-6-4-8-6.5-8-9a3.6 3.6 0 0 1 8-1.4A3.6 3.6 0 0 1 25 14c0 2.5-2 5-8 9z" fill="#fff"/><circle cx="7" cy="10" r="1.4" fill="#2a1840"/><circle cx="27" cy="10" r="1.4" fill="#2a1840"/><circle cx="7" cy="24" r="1.4" fill="#2a1840"/><circle cx="27" cy="24" r="1.4" fill="#2a1840"/></svg>
+      Our Movie Gift
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#occasions">Occasions</a><a href="#how">How it works</a><a href="#extras">Extras</a><a href="#pricing">Pricing</a><a href="#faq-section">FAQ</a>
+    </nav>
+    <button class="btn" data-open>Make my movie</button>
+  </div>
+</header>
+
+<style>
+.hero{background:var(--plum);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(30px,3.5vw,48px);color:#fff}
+.hero .lead{color:#e3d7f2}
+.hero .hl{color:var(--sun);display:block}
+.hero .lead{margin-bottom:24px}
+.trust{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:8px;font-weight:700}
+.trust li{display:flex;gap:10px;align-items:center}
+.trust svg{flex:none}
+.screen{width:100%;height:auto;display:block;border-radius:24px;box-shadow:0 24px 50px rgba(0,0,0,.4);background:#120b1d}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .art{order:-1}}
+</style>
+<section class="hero band" id="top">
+  <div class="wrap">
+    <div>
+      <p class="lpbadge" id="lpB" hidden></p>
+      <h1><span id="lpH">Your story as your own animated movie.</span> <span class="hl">With you in the leading&nbsp;roles.</span></h1>
+      <p class="lead" id="lpL">Your photos become movie characters, your memories become a script, told by a warm storyteller voice. For every moment that matters: love, family, milestones, goodbyes.</p>
+      
+      <button class="btn cta" data-open>Make my movie <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <p class="free">You start with a free movie poster, no payment details. In 3 minutes you see yourselves as movie characters.</p>
+      <ul class="trust">
+        <li><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#ffcc33"/><path d="M6 11.5l3.2 3L16 8" stroke="#2a1840" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>For every occasion, from love to goodbye</li>
+        <li><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#ffcc33"/><path d="M6 11.5l3.2 3L16 8" stroke="#2a1840" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>Your movie within 48 hours</li>
+        <li><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#ffcc33"/><path d="M6 11.5l3.2 3L16 8" stroke="#2a1840" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>Free movie poster, no payment details</li>
+      </ul>
+    </div>
+    <div class="art">
+      <video class="screen" src="hero.mp4" poster="hero.jpg" autoplay muted loop playsinline width="1280" height="720" aria-label="A couple on the couch in the evening watching their own animated movie: on the TV they hug as movie characters in a mountain meadow"></video>
+    </div>
+  </div>
+</section>
+
+<style>
+.ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.pair{position:relative;padding:0 0 clamp(70px,12vw,140px) clamp(40px,8vw,90px)}
+.pair .big{display:block;width:100%;border-radius:28px;box-shadow:0 20px 40px rgba(42,24,64,.25)}
+.pair img{height:auto}
+.pair .sw{position:absolute;left:0;bottom:0;width:58%;transform:rotate(-5deg)}
+.pair .small{display:block;width:100%;border:8px solid #fff;border-radius:18px;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.pair span{position:absolute;background:var(--sun);color:#2a1840;font-weight:800;font-size:14px;border-radius:999px;padding:4px 12px}
+.pair .l1{left:12px;top:-14px}.pair .l2{right:16px;top:16px;background:var(--rose);color:#fff}
+.ex small{display:block;margin-top:10px;color:var(--mute);font-size:14px}
+.ex2{margin-top:clamp(36px,6vw,72px);grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.ex2 h3{font-size:clamp(26px,3vw,34px)}
+.pair.r{padding:0 clamp(40px,8vw,90px) clamp(80px,14vw,160px) 0}
+.pair.r .sw{left:auto;right:0;width:46%;transform:rotate(5deg)}
+.pair.r small{margin-top:6px}
+.pair.r .l2{right:auto;left:16px}
+.pair video{display:block;width:100%;height:auto;border-radius:28px;box-shadow:0 20px 40px rgba(42,24,64,.25);background:#2a1840}
+@media(max-width:760px){.ex,.ex2{grid-template-columns:minmax(0,1fr)}.ex2 .txt{order:-1}}
+</style>
+<section class="band lpx" id="lpx" hidden>
+  <div class="wrap">
+    <h2 id="lpWhyT"></h2>
+    <div class="lpwhy" id="lpWhy"></div>
+    <div class="lpfilm">
+      <h3>What your movie could sound like</h3>
+      <p class="lpnote">Example with made up names. Your movie tells your own story, with your characters.</p>
+      <ol id="lpFilm"></ol>
+    </div>
+    <div class="lpcta"><button class="btn cta" data-open>Make my movie <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="free">You start with a free movie poster, no payment details.</p></div>
+  </div>
+</section>
+<section class="band" id="figuren">
+  <div class="wrap ex">
+    <div>
+      <h2>Your photo becomes movie characters</h2>
+      <p class="lead">One photo is enough. Face, hair, clothes, even the watch on your wrist: your characters look like you and stay the same through the whole movie.</p>
+      <a class="btn" href="#pricing">Make my movie</a>
+    </div>
+    <figure class="pair" style="margin:0">
+      <img class="big" src="figuren.jpg" alt="The same couple as movie characters on the couch, she leans on him with her eyes closed" width="1200" height="805">
+      <span class="l2">In the movie</span>
+      <div class="sw"><img class="small" src="foto.jpg" alt="Original photo: couple on the couch, she rests her head on his shoulder" width="640" height="427"><span class="l1">Your photo</span></div>
+      <small style="text-align:right">Example</small>
+    </figure>
+  </div>
+  <div class="wrap ex ex2">
+    <figure class="pair r" style="margin:0">
+      <video src="beispiel2.mp4" poster="beispiel2.jpg" autoplay muted loop playsinline width="960" height="540" aria-label="Animated movie scene: the couple as movie characters, he winks behind his glasses, she laughs and taps his shoulder"></video>
+      <span class="l2">In the movie</span>
+      <div class="sw"><img class="small" src="foto2.jpg" alt="Original photo: couple in front of a house under construction, she rests her head on his shoulder" width="640" height="427"><span class="l1">Your photo</span></div>
+      <small>Example</small>
+    </figure>
+    <div class="txt">
+      <h3>And then they come to life</h3>
+      <p class="lead">In the movie your characters move, laugh, wink and play together. Here is a short clip.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.occ{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;margin-top:28px}
+.group{background:var(--soft);border-radius:22px;padding:20px}
+.group h3{display:flex;align-items:center;gap:10px}
+.group h3 i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;color:#fff;flex:none}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags button{min-height:40px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;font:700 15px Nunito,sans-serif;cursor:pointer}
+.tags button:hover{border-color:var(--rose);color:var(--rose)}
+</style>
+<section class="band" id="occasions">
+  <div class="wrap">
+    <h2>A movie for every moment that matters</h2>
+    <p class="lead">Pick an occasion and the questions, the movie world and the narrator's tone adapt to it.</p>
+    <div class="occ" id="occ"></div>
+  </div>
+</section>
+
+<style>
+.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;counter-reset:s}
+.steps li{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;position:relative}
+.steps b{display:block;font:800 22px "Baloo 2",sans-serif;margin-bottom:6px}
+.steps .n{width:44px;height:44px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;font:800 22px "Baloo 2",sans-serif;margin-bottom:12px}
+.steps p{margin:0;color:var(--mute)}
+</style>
+<section class="band" id="how" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>How your movie comes to life</h2>
+    <ol class="steps">
+      <li><span class="n">1</span><b>Upload photos</b><p>Pick an occasion and upload photos. They become movie characters that really look like you.</p></li>
+      <li><span class="n">2</span><b>Free movie poster</b><p>In seconds you see your movie poster with your characters. Free, no payment details.</p></li>
+      <li><span class="n">3</span><b>Tell your story</b><p>Love the poster? Answer a few questions about your story and order.</p></li>
+      <li><span class="n">4</span><b>Approve the script</b><p>About an hour after your order the script arrives with first images for you to approve.</p></li>
+      <li><span class="n">5</span><b>Give your movie</b><p>Within 48 hours your movie arrives by email, with a gift page to share and a download.</p></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.voice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.dialects{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.dialects span{background:var(--rose);color:#fff;border-radius:999px;padding:8px 16px;font-weight:800}
+.dialects span.de{background:var(--plum);}
+.bubble{background:var(--plum);color:#fff;border-radius:28px;padding:28px;position:relative}
+.bubble p{font:600 clamp(20px,2.4vw,26px)/1.3 "Baloo 2",sans-serif;margin:0 0 14px}
+.bubble small{color:#cbbbe2;font-size:14px}
+.bubble+.bubble{margin-top:16px;background:var(--rose)}
+.bubble+.bubble small{color:#ffe1ea}
+@media(max-width:760px){.voice{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="stimme">
+  <div class="wrap voice">
+    <div>
+      <h2>A storyteller narrates your story</h2>
+      <p class="lead">A warm, cinematic storyteller voice tells your story from beginning to end, with your names, your places and your little details.</p>
+      <div class="dialects"><span>Your names</span><span class="de">Your places</span><span>Your inside jokes</span></div>
+      <button class="btn" data-open>Start my movie</button>
+    </div>
+    <div>
+      <div class="bubble"><p>“It was a summer night by the lake when Lena saw Marco for the very first time.”</p><small>Example narration</small></div>
+      <div class="bubble"><p>“He brought her a lopsided banana bread. She kept the recipe forever.”</p><small>Example narration</small></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#extras{background:var(--plum);color:#fff}
+#extras .lead{color:#e3d7f2}
+.xgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}
+.xgrid>.x:last-child:nth-child(odd){grid-column:1/-1}
+.x{background:var(--plum2);border-radius:22px;padding:14px;display:grid;grid-template-columns:minmax(120px,42%) 1fr;gap:6px 20px;align-items:center;overflow:hidden}
+.x .ph{grid-row:1/4;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;display:block;background:rgba(255,255,255,.08)}
+.xgrid>.x:last-child:nth-child(odd) .ph{aspect-ratio:16/7}
+.xgrid>.x:last-child:nth-child(odd){grid-template-columns:minmax(120px,calc(21% - 9px)) 1fr}
+.x h3,.x p,.x .pr{grid-column:2;align-self:end}.x p{align-self:start}
+@media(max-width:700px){.xgrid{grid-template-columns:1fr;gap:12px}.x,.xgrid>.x:last-child:nth-child(odd){grid-template-columns:36% 1fr;padding:10px;gap:4px 14px}.x .ph,.xgrid>.x:last-child:nth-child(odd) .ph{aspect-ratio:1/1;border-radius:12px}.x h3{font-size:17px}.x p{font-size:14px;line-height:1.35}.x .pr{font-size:19px}}
+.x.star{background:var(--rose)}
+.x h3{margin:0;font-size:21px}
+.x .ico{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.12);display:grid;place-items:center;margin-bottom:6px}
+.x .ico svg{width:32px;height:32px;fill:none;stroke:var(--sun);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.x.star .ico{background:rgba(255,255,255,.2)}.x.star .ico svg{stroke:#fff}
+.x p{margin:0;color:#e3d7f2;flex:1}.x.star p{color:#ffe1ea}
+.x .pr{font:800 22px "Baloo 2",sans-serif;color:var(--sun)}.x.star .pr{color:#fff}
+</style>
+<section class="band" id="extras">
+  <div class="wrap">
+    <h2>Even more to unwrap</h2>
+    <p class="lead">Add extras to any movie. They all arrive digitally together with your movie.</p>
+    <div class="xgrid" id="xgrid"></div>
+  </div>
+</section>
+
+<style>
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin-top:28px}
+.tiers{align-items:center}
+.tier{--metal:linear-gradient(135deg,#f6d2ad,#c27a3e 42%,#ecb07a 58%,#8e4e20);--deep:#8e4e20;position:relative;border:3px solid transparent;border-radius:26px;background:linear-gradient(var(--card),var(--card)) padding-box,var(--metal) border-box;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 14px 34px rgba(42,24,64,.10)}
+.tier.silber{--metal:linear-gradient(135deg,#ffffff,#c3c8d1 40%,#f1f3f7 56%,#8f96a3);--deep:#5f6672}
+.tier.gold{--metal:linear-gradient(135deg,#fff3b8,#e0ab2e 40%,#ffe384 56%,#b07d08);--deep:#8a6200;box-shadow:0 20px 50px rgba(176,125,8,.28);transform:scale(1.04);z-index:1}
+.tier .head{background:var(--metal);padding:14px 22px;display:flex;align-items:center;gap:10px;font:800 21px "Baloo 2",sans-serif;color:#2a1840}
+.tier .head svg{flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+.tier .tag{margin-left:auto;background:#2a1840;color:#ffe384;border-radius:999px;padding:3px 12px;font:800 13px Nunito,sans-serif;white-space:nowrap}
+.tier .body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tier .len{font:800 24px "Baloo 2",sans-serif}
+.tier .p{font:800 48px/1 "Baloo 2",sans-serif;color:var(--deep)}
+.tier.gold .p{color:var(--rose)}
+.tier ul{padding-left:18px;margin:8px 0 18px;color:var(--mute);flex:1}
+.tier .btn.ghost{border-color:var(--deep);color:var(--ink)}
+@media(max-width:700px){.tier.gold{transform:none}.tiers{gap:22px}}
+.pnote{margin-top:18px;color:var(--mute);font-size:15px}
+</style>
+<section class="band" id="pricing">
+  <div class="wrap">
+    <h2>Pay once, no subscription</h2>
+    <p class="lead">Two people in the movie are included, each extra character is $5. Pay by card, Apple Pay or Google Pay.</p>
+    <div class="tiers" id="tiers"></div>
+  </div>
+</section>
+
+<style>
+.faq{max-width:820px;margin-top:24px}
+.faq details{border-bottom:2px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;font:800 19px/1.3 Nunito,sans-serif;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";color:var(--rose);font-size:26px;line-height:.8}
+.faq details[open] summary::after{content:"−"}
+.faq p{color:var(--mute);margin:0 0 16px}
+</style>
+<section class="band" id="bewertungen" hidden>
+  <div class="wrap">
+    <h2>What our customers say</h2>
+    <p class="lead" id="rvSum"></p>
+    <div class="rvgrid" id="rvGrid"></div>
+  </div>
+</section>
+<section class="band" id="faq-section" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div class="faq" id="faq"></div>
+  </div>
+</section>
+
+<style>
+footer{background:var(--plum);color:#d9cdea}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px}
+footer h3{color:#fff;font-size:18px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+footer a{text-decoration:none}footer a:hover{color:#fff}
+footer .copy{grid-column:1/-1;border-top:1px solid #4a3468;padding-top:16px;font-size:14px}
+</style>
+<footer class="band">
+  <div class="wrap">
+    <div><a class="logo" href="#top">Our Movie Gift</a><p style="margin-top:10px">Personalized animated gift movies made from your photos and your story.</p></div>
+    <div><h3>Gift ideas</h3><ul id="gifts"></ul></div>
+    <div><h3>Help</h3><ul><li><a href="#faq-section">Questions</a></li><li><a href="#how">How it works</a></li><li><a href="#pricing">Pricing</a></li><li><a href="mailto:hello@ourmoviegift.com">hello@ourmoviegift.com</a></li></ul></div>
+    <div><h3>Legal</h3><ul><li><a href="/imprint">Imprint</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li></ul></div>
+    <p class="copy">© 2026 Our Movie Gift</p>
+  </div>
+</footer>
+
+<style>
+.flow{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
+.flow.on{display:flex}
+.ftop{display:flex;align-items:center;gap:12px;padding:12px max(5vw,16px);border-bottom:2px solid var(--line)}
+.ftop .ic{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 20px Nunito,sans-serif;cursor:pointer}
+.prog{flex:1}.prog small{display:flex;justify-content:space-between;font-weight:700;color:var(--mute)}
+.bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--rose);transition:width .3s}
+.fbody{flex:1;overflow:auto;padding:28px max(5vw,16px) 120px}
+.fin{max-width:720px;margin:0 auto}
+.fin h2{font-size:clamp(28px,4vw,40px)}
+.fin .hint{color:var(--mute);margin-top:-4px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin-top:18px}
+.opt{min-height:56px;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 16px;font:700 16px Nunito,sans-serif;cursor:pointer;display:flex;align-items:center;gap:12px}
+.opt.sel{border-color:var(--rose);box-shadow:0 0 0 3px color-mix(in srgb,var(--rose) 25%,transparent)}
+.opt .sw{width:32px;height:32px;border-radius:10px;flex:none}
+.opt .xth{width:64px;height:48px;border-radius:10px;object-fit:cover;flex:none}
+.opt small{display:block;color:var(--mute);font-weight:600}
+.opt .r{margin-left:auto;color:var(--rose);font-weight:800;white-space:nowrap;flex:none;text-align:right}
+.opt>span:first-child:not(.sw){flex:1;min-width:0}
+.help{margin:-6px 0 14px}
+.help .hb{border:0;background:none;color:var(--rose);font:800 14px Nunito,sans-serif;cursor:pointer;padding:4px 0}
+.help .hb:disabled{opacity:.6;cursor:default}
+.help .kurz{margin:0 0 4px;font:600 13px Nunito,sans-serif;color:#9a5b00}
+.help .hl2{margin:6px 0 0;padding:10px 14px 10px 30px;background:#fff6dc;border-radius:12px;font:600 14px/1.45 Nunito,sans-serif;color:var(--ink)}
+.help .hl2:empty{display:none}
+.opt .r small{color:var(--rose);opacity:.8}
+.fld{display:grid;gap:6px;margin-top:18px;font-weight:800}
+.fld input,.fld textarea,.fld select{font:16px Nunito,sans-serif;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.fld textarea{min-height:110px;resize:vertical}
+.fld em{font-style:normal;font-weight:600;color:var(--mute);font-size:14px}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.thumbs img{width:88px;height:88px;object-fit:cover;border-radius:14px}
+.drop{margin-top:18px;border:3px dashed var(--line);border-radius:20px;padding:28px;text-align:center;cursor:pointer;display:block}
+.drop:hover{border-color:var(--rose)}
+.note{background:var(--soft);border-radius:14px;padding:12px 16px;margin-top:16px;font-size:15px;color:var(--mute)}
+.fbot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding:12px max(5vw,16px);display:flex;align-items:center;gap:16px;z-index:51}
+.fbot .tot{font-weight:800}.fbot .tot small{display:block;color:var(--mute);font-weight:600;font-size:13px}
+.fbot .btn{margin-left:auto}
+.fbot .btn[disabled]{opacity:.45;cursor:not-allowed}
+.final{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.final svg{width:100%;height:auto;border-radius:12px;box-shadow:0 18px 36px rgba(0,0,0,.25)}
+.pwrap{display:grid;justify-items:center;gap:14px;margin-top:18px}.pwrap #poster{width:min(100%,320px)}
+[hidden]{display:none!important}
+.lpbadge{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:999px;background:var(--sun);color:#2a1840;font:800 14px Nunito,sans-serif}
+.lpx{background:linear-gradient(180deg,var(--soft),var(--bg))}
+.lpwhy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:24px 0 40px}
+.lpw{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px}
+.lpw h3{font-size:21px;margin:8px 0 6px}.lpw p{margin:0;color:var(--mute)}
+.lpn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--rose);color:#fff;font:800 17px 'Baloo 2',sans-serif}
+.lpfilm{background:#2a1840;color:#fff;border-radius:26px;padding:clamp(20px,3vw,34px)}
+.lpfilm h3{font-size:clamp(24px,2.6vw,32px);margin:0}
+.lpnote{color:#cdbfe0;font-size:14px;margin:6px 0 18px}
+.lpfilm ol{list-style:none;margin:0;padding:4px 0 8px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory}
+.lpfilm li{scroll-snap-align:start;background:linear-gradient(160deg,#3d2560,#1f1030);border-radius:16px;padding:16px 16px 18px;border:1px solid rgba(255,255,255,.12);position:relative}
+.lpfilm li::before{content:'';position:absolute;left:0;right:0;top:0;height:8px;border-radius:16px 16px 0 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 10px,transparent 10px 20px)}
+.lpfilm li span{display:block;margin-top:6px;font:800 12px Nunito,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--sun)}
+.lpfilm q{display:block;margin-top:8px;font:700 17px/1.4 Nunito,sans-serif}
+.lpcta{text-align:center;margin-top:34px}
+.rvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;margin-top:20px}
+.rv{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.rv .st{color:#f5b800;font-size:20px;letter-spacing:2px}.rv p{margin:8px 0}.rv small{color:var(--mute);font-weight:700}
+.rvtrust{margin:12px 0 0;font:800 15px Nunito,sans-serif}.rvtrust b{color:var(--sun)}
+.free{margin:12px 0 0;font:700 14px Nunito,sans-serif;opacity:.85}
+.btn.cta{min-height:68px;padding:0 38px;font-size:22px;gap:12px;box-shadow:0 6px 0 color-mix(in srgb,var(--rose) 55%,#000),0 14px 36px color-mix(in srgb,var(--rose) 45%,transparent);transition:transform .15s}
+.btn.cta:hover{transform:translateY(-2px)}.btn.cta:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--rose) 55%,#000)}
+@media(max-width:600px){.btn.cta{width:100%;min-height:62px;font-size:20px}}
+.pst{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;box-shadow:0 18px 36px rgba(0,0,0,.25);background:#2a1840;color:#fff;text-align:center}
+.pst img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pst .pt{position:absolute;top:5%;left:0;right:0;font:800 12px Nunito,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.pst .pb{position:absolute;left:0;right:0;bottom:0;padding:40% 8% 6%;background:linear-gradient(transparent,rgba(20,8,30,.85));display:flex;flex-direction:column;gap:4px}
+.pst .pb b{font:800 clamp(26px,3.4vw,38px)/1 'Baloo 2',sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.pst .pb b.sm{font-size:clamp(20px,2.6vw,28px)}
+.pst .pb em{font:700 14px Nunito,sans-serif;font-style:normal;opacity:.95}
+.pst .pb small{font:600 11px Nunito,sans-serif;opacity:.8;margin-top:4px}
+.pst.load{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:linear-gradient(160deg,#ffcc33,#d6215b 60%,#2a1840)}
+.pst.load small{font:600 13px Nunito,sans-serif;opacity:.9}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.sum{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.sum li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:6px 0}
+.sum li.t{font-weight:800;font-size:19px;border:0}
+@media(max-width:640px){.final{grid-template-columns:minmax(0,1fr)}.final svg,.final .pst{max-width:280px}}
+.done{text-align:center;padding-top:20px}
+</style>
+<div class="flow" id="flow" role="dialog" aria-modal="true" aria-label="Make your movie">
+  <div class="ftop">
+    <button class="ic" id="back" aria-label="Back">‹</button>
+    <div class="prog"><small><span id="stepTxt"></span><span id="pctTxt"></span></small><div class="bar"><i id="barI"></i></div></div>
+    <button class="ic" id="close" aria-label="Close">×</button>
+  </div>
+  <div class="fbody"><div class="fin" id="fin"></div></div>
+  <div class="fbot"><div class="tot" id="tot"></div><button class="btn" id="next">Next</button></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=c=>'$'+(c/100).toFixed(2);
+
+// Internal values stay German (the production pipeline uses them), labels are English
+const L={Valentinstag:"Valentine's Day",Jahrestag:'Anniversary','Liebeserklärung':'Declaration of love',Heiratsantrag:'Proposal',Hochzeit:'Wedding',Hochzeitstag:'Wedding anniversary',Geburtstag:'Birthday',Geburt:'New baby',Taufe:'Baptism',Muttertag:"Mother's Day",Vatertag:"Father's Day",Grosseltern:'Grandparents',Pensionierung:'Retirement',Matura:'Graduation','Neues Zuhause':'New home','Neuer Job':'New job','Dankeschön':'Thank you',Abschied:'Farewell','In Erinnerung':'In loving memory','Gute Besserung':'Get well soon',Weihnachten:'Christmas',Ostern:'Easter',Silvester:"New Year's Eve",'Einfach so':'Just because','Meiner Partnerin':'My girlfriend or wife','Meinem Partner':'My boyfriend or husband','Meinem Kind':'My child','Meiner Mama':'My mom','Meinem Papa':'My dad','Meinen Eltern':'My parents','Meinen Grosseltern':'My grandparents','Meiner besten Freundin':'My best friend (her)','Meinem besten Freund':'My best friend (him)','Einem befreundeten Paar':'A couple we love','Jemand anderem':'Someone else','Schloss mit Drachen':'Castle with dragons',Piraten:'Pirates','Zauberwald mit Tieren':'Enchanted forest with animals',Weltraum:'Outer space'};
+const lb=v=>L[v]||v;
+
+const groups=[
+ {k:'liebe',t:'Love',c:'#d6215b',o:['Valentinstag','Jahrestag','Liebeserklärung','Heiratsantrag','Hochzeit','Hochzeitstag']},
+ {k:'familie',t:'Family',c:'#e46a1f',o:['Geburtstag','Geburt','Taufe','Muttertag','Vatertag','Grosseltern']},
+ {k:'station',t:'Milestones',c:'#2f6fa3',o:['Pensionierung','Matura','Neues Zuhause','Neuer Job']},
+ {k:'dank',t:'Thanks and goodbyes',c:'#3f8a4f',o:['Dankeschön','Abschied','In Erinnerung','Gute Besserung']},
+ {k:'fest',t:'Holidays',c:'#8a3fb8',o:['Weihnachten','Ostern','Silvester','Einfach so']}
+];
+const groupOf=a=>groups.find(g=>g.o.includes(a))||groups[4];
+
+const recips=['Meiner Partnerin','Meinem Partner','Meinem Kind','Meiner Mama','Meinem Papa','Meinen Eltern','Meinen Grosseltern','Meiner besten Freundin','Meinem besten Freund','Einem befreundeten Paar','Jemand anderem'];
+
+const worlds=[
+ {t:'Schloss mit Drachen',a:'#ffd5a8',b:'#d6215b'},
+ {t:'Piraten',a:'#7fd3e6',b:'#2f6fa3'},
+ {t:'Zauberwald mit Tieren',a:'#a7d89a',b:'#2f6b3a'},
+ {t:'Weltraum',a:'#2a1840',b:'#ff4f86'}
+];
+const kid=()=>s.fuer==='Meinem Kind';
+
+// Questions per occasion: [question, example as placeholder]. Concrete answers make the movie personal.
+const qsGruppe={
+ liebe:[['How and where did you meet?','e.g. A beginner climbing class in Denver. He spent more time hanging in the rope than on the wall.'],['When did you know there was a spark?','e.g. When he showed up with a homemade, very lopsided banana bread.'],['What quirk do you love most about {n}?','e.g. She sings along while cooking, loudly and off key. Calls me "Bear".'],['Which moment together has to be in the movie?','e.g. Sunrise at the Grand Canyon, 5 a.m., wrapped in one blanket.'],['What is your running joke or typical line?','e.g. "Just one more episode", and then it is 3 a.m.']],
+ familie:[['How would you describe {n} in three words?','e.g. Chaotic, warm hearted, always hungry.'],['What is typical for {n}? A saying, a habit, a nickname?','e.g. Says "It will all work out" in any weather and only drinks coffee from the blue mug.'],['What do you love doing together?','e.g. Sunday pancakes, then a walk at the lake with our dog Luna.'],['Which family story always gets told about {n}?','e.g. How Dad drove through the car wash with the trunk open on vacation.'],['What would you like to thank {n} for?','e.g. For always being there, even at 2 a.m.']],
+ station:[['What did {n} achieve or go through?','e.g. 38 years as a school bus driver, never once late.'],['What was funny or hard along the way?','e.g. The final exam in winter, when the printer died and he wrote everything by hand.'],['What is {n} known for?','e.g. Her Friday cookies and his terrible puns.'],['What is {n} looking forward to most now?','e.g. Finally the road trip down Route 66 and more time with the grandkids.'],['Who has to be part of the celebration?','e.g. His wife Ruth, the kids Sarah and Tim, and Felix the cat.']],
+ dank:[['What would you like to thank {n} for?','e.g. For calling me every day during the hardest time of my life.'],['How do you know each other and what connects you?','e.g. Friends since first grade, a shared love of bad movies.'],['Which memory should the movie keep forever?','e.g. The train ride to Chicago when we took the wrong train.'],['What is typical for {n}?','e.g. Laughs so loud the whole restaurant turns around.'],['What do you wish {n} for the future?','e.g. Lots of sunshine, calm days and finally that own little café.']],
+ fest:[['What is typical for {n}?','e.g. Plans everything three months ahead and still never has wrapping paper.'],['How do you love to celebrate?','e.g. Grandma\'s lasagna, then game night until midnight.'],['Which moment from this year belongs in the movie?','e.g. Moving into the new apartment and our first dinner on moving boxes.'],['Is there a ritual or running joke?','e.g. The same crooked Christmas tree every year that nobody is allowed to replace.'],['What would you like to tell {n}?','e.g. So glad you are here. Without you everything would be boring.']]
+};
+const qsAnlass={
+ Geburt:[['What is the baby\'s name and when were they born?','e.g. Mila, March 3 at 4 a.m., 7 pounds.'],['What was the time before the birth like?','e.g. Dad assembled the crib wrong three times.'],['What is already typical for the baby?','e.g. Only falls asleep when someone sings "You Are My Sunshine".'],['Who is in the family?','e.g. Mom Anna, Dad Luke, Baloo the dog.'],['What do you wish for the child?','e.g. Curiosity, courage and always someone to catch them.']],
+ Pensionierung:qsGruppe.station,
+ Silvester:[['What was your most beautiful moment this year?','e.g. The beach vacation when we had pizza on the sand every night.'],['What was the funniest or craziest moment?','e.g. When Dad got stuck in the elevator during the move, with the couch.'],['What did you achieve or start this year?','e.g. The new house and Luna\'s first day of school.'],['Who belongs in your year in review?','e.g. Sarah, Tim, Grandma Rose and Baloo the dog.'],['What do you wish for the new year?','e.g. More time together and finally the trip to Iceland.']]
+};
+const qsKind=[['What does {n} love most right now?','e.g. Dinosaurs, fire trucks and chocolate ice cream.'],['What is {n} really good at?','e.g. Running super fast and telling jokes nobody understands.'],['What are the names of their stuffed animal or pet?','e.g. Hoppy the bunny and Minka the cat.'],['What is {n} sometimes a little scared of?','e.g. The dark basement. In the movie they become brave.'],['Who should join the adventure?','e.g. Big brother Noah and Grandma Rose.']];
+const kurz=t=>{t=(t||'').trim();return t.length>0&&t.length<25};
+async function hilf(j){
+ const ul=$('#h'+j),b=document.querySelector(`[data-help="${j}"]`);if(!ul||!b)return;
+ b.disabled=true;b.textContent='✨ One moment ...';
+ try{
+  const r=await fetch('/api/hilfe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({frage:qsFor()[j][0].replace(/\{n\}/g,nameB()),antwort:s.q[j],anlass:lb(s.anlass),fuer:lb(s.fuer),name:s.b})});
+  const d=await r.json();if(!r.ok||!d.fragen)throw 0;
+  s.hilfe[j]=d.fragen;ul.innerHTML=d.fragen.map(f=>`<li>${esc(f)}</li>`).join('');b.remove();return;
+ }catch(e){ul.innerHTML='<li>No help available right now. Think of the place, what happened and what was said.</li>'}
+ b.disabled=false;b.textContent='✨ Help me';
+}
+const qsFor=()=>kid()?qsKind:(qsAnlass[s.anlass]||qsGruppe[groupOf(s.anlass).k]);
+
+const lengths=[
+ {k:'1:30',p:4990,m:'bronze',n:'Bronze'},
+ {k:'2:00',p:5990,m:'silber',n:'Silver'},
+ {k:'3:00',p:6990,m:'gold',n:'Gold',top:1}
+];
+const extras=[
+ {k:'brief',t:'Your letter, read in the movie',p:990,d:'At the end, the narrator reads your personal letter, up to 400 characters.',star:1},
+ {k:'lied',t:'Your own song in the end credits',p:2490,d:'A song about your story, plus the MP3 to keep.'},
+ {k:'buch',t:'Picture book as a PDF',p:1490,d:'Your story as an illustrated book with about 12 pages.'},
+ {k:'hoer',t:'Bedtime audio story',p:1290,d:'The story as an audio story for falling asleep, about 10 minutes.'},
+ {k:'person',t:'Extra characters in the movie',p:500,d:'Two people are included. Each extra character, for example kids, grandparents or a pet, is $5.'}
+];
+
+const faqs=[
+ ['Which occasions can I make a movie for?','Almost any: Valentine\'s Day, anniversaries, birthdays, a new baby, Mother\'s Day, retirement, farewells, Christmas and more. "Just because" covers everything else.'],
+ ['How fast is the movie ready?','About an hour after your order you get the script with first images by email. Once you approve it, your movie arrives within 48 hours.'],
+ ['Who narrates the movie?','A warm American storyteller voice narrates the whole movie in English, like a fairy tale about the two of you.'],
+ ['What if I don\'t like the characters?','Before production you can ask for free changes or send a different photo, as long as the characters have not been sent yet.'],
+ ['How do I give the movie as a gift?','You get a gift page link by email that opens the movie with the poster and your dedication. You can also download the movie and play it on your TV.'],
+ ['Which photos do I need?','One to four photos per person with the face clearly visible. Only upload photos you have permission for from the people shown. For children, only as a parent or guardian.'],
+ ['What happens to my photos?','We use them only for your movie, never for advertising without your explicit consent. They are deleted after delivery.']
+];
+
+/* Occasions */
+$('#occ').innerHTML=groups.map(g=>`<div class="group"><h3><i style="background:${g.c}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15c-5-3.4-7-5.6-7-8a3.2 3.2 0 0 1 7-1.3A3.2 3.2 0 0 1 16 7c0 2.4-2 4.6-7 8z" fill="#fff"/></svg></i>${g.t}</h3><div class="tags">${g.o.map(o=>`<button data-occ="${o}">${lb(o)}</button>`).join('')}</div></div>`).join('');
+$('#xgrid').innerHTML=extras.map(x=>`<div class="x${x.star?' star':''}"><img class="ph" src="x/${x.k}.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><h3>${x.t}</h3><p>${x.d}</p><span class="pr">+ ${usd(x.p)}${x.k==='person'?' per person':''}</span></div>`).join('');
+$('#tiers').innerHTML=lengths.map(l=>`<div class="tier ${l.m}"><div class="head"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#fff" fill-opacity=".55"/><circle cx="15" cy="15" r="9.5" fill="none" stroke="#2a1840" stroke-opacity=".35" stroke-width="1.5"/><path d="M15 9.5l1.7 3.5 3.8.5-2.8 2.6.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.6 3.8-.5z" fill="#2a1840" fill-opacity=".7"/></svg>${l.n}${l.top?'<span class="tag">Most popular</span>':''}</div><div class="body"><span class="len">${l.k} minutes</span><span class="p">${usd(l.p)}</span><ul><li>Narrated by a warm storyteller voice</li><li>Movie poster included</li></ul><button class="btn${l.top?'':' ghost'}" data-open data-len="${l.k}">Make this movie</button></div></div>`).join('');
+$('#faq').innerHTML=faqs.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+$('#gifts').innerHTML=[["Valentine's Day gift",'/valentines-day'],['Anniversary gift','/anniversary'],['Gift for kids','/kids-movie'],['Birthday gift','/birthday'],["Mother's Day gift",'/mothers-day'],['Gift for someone who has everything','/#occasions']].map(g=>`<li><a href="${g[1]}">${g[0]}</a></li>`).join('');
+
+/* Order flow */
+const s={fuer:'',anlass:'',welt:'',a:'',b:'',q:['','','','',''],hilfe:{},fotos:[],paths:[],folder:'',up:0,sprache:'English',laenge:'3:00',x:{},personen:1,brief:'',widmung:'',mail:''};
+let i=0;
+const nameB=()=>s.b||'them';
+const steps=[
+ {t:'Who is the movie for?',h:'Your free movie poster is 3 minutes away.',ok:()=>s.fuer,r:()=>`<div class="opts">${recips.map(r=>`<button class="opt${s.fuer===r?' sel':''}" data-k="fuer" data-v="${r}">${lb(r)}</button>`).join('')}</div>`},
+ {t:'What is the occasion?',h:'The occasion shapes the questions, the mood and the title.',ok:()=>s.anlass,r:()=>groups.map(g=>`<h3 style="margin-top:20px">${g.t}</h3><div class="opts" style="margin-top:8px">${g.o.map(o=>`<button class="opt${s.anlass===o?' sel':''}" data-k="anlass" data-v="${o}"><span class="sw" style="background:${g.c}"></span>${lb(o)}</button>`).join('')}</div>`).join('')},
+ {t:'Who is in the movie?',h:'These names appear in the movie and on the poster.',ok:()=>s.a.trim()&&s.b.trim(),r:()=>`<label class="fld">Your name<input id="f_a" data-f="a" value="${esc(s.a)}" autocomplete="given-name"></label><label class="fld">Name of the person you are surprising<input id="f_b" data-f="b" value="${esc(s.b)}"><em>For couples, families or teams, just enter all the names.</em></label>`},
+ {t:'Where does the adventure happen?',h:'Four worlds for the kids movie.',show:kid,ok:()=>s.welt,r:()=>`<div class="opts">${worlds.map(w=>`<button class="opt${s.welt===w.t?' sel':''}" data-k="welt" data-v="${w.t}"><span class="sw" style="background:linear-gradient(135deg,${w.a},${w.b})"></span>${lb(w.t)}</button>`).join('')}</div>`},
+ {t:'Upload your photos',h:'One to four photos per person, face clearly visible.',ok:()=>s.fotos.length&&!s.up,r:()=>`${s.up?`<p class="note">Uploading photos ...</p>`:''}<label class="drop" for="f_fotos"><b>Choose photos</b><br><span style="color:var(--mute)">JPG or PNG, up to 8 pictures</span></label><input id="f_fotos" type="file" accept="image/*" multiple hidden><div class="thumbs">${s.fotos.map(f=>`<img src="${f}" alt="Uploaded photo">`).join('')}</div><p class="note">Only upload photos you have permission for from the people shown. Photos of children only as a parent or guardian. We use the photos only for your movie.</p>`},
+ {k:'mail',t:'Where should we send your free movie poster?',h:'We also email you the poster. Free, no payment details.',ok:()=>/\S+@\S+\.\S+/.test(s.mail),r:()=>`<label class="fld">Your email<input id="f_mail" type="email" data-f="mail" value="${esc(s.mail)}" autocomplete="email"><em>Poster, script and movie arrive here. No ads, no newsletter.</em></label>`},
+ {k:'plakat',t:'Your free movie poster',h:'This is you as movie characters. Love it? Then let\'s turn it into your movie.',ok:()=>!pst.busy,r:()=>`<div class="pwrap"><div id="poster">${poster()}</div><p class="note">The poster is yours to keep, even if you don\'t order. For the movie we just need a few questions about your story, about 5 minutes.</p></div>`},
+ {t:'Tell us your story',h:'Keywords are enough. The more specific, the more personal your movie. Tip: tap the microphone on your keyboard and just talk.',ok:()=>s.q[0].trim()&&s.q[1].trim(),r:()=>qsFor().map((q,j)=>`<label class="fld">${esc(q[0].replace(/\{n\}/g,nameB()))}<textarea id="f_q${j}" data-q="${j}" placeholder="${esc(q[1])}">${esc(s.q[j])}</textarea>${j>1?'<em>Optional, but every detail makes the movie better</em>':''}</label><div class="help"><p class="kurz" id="k${j}"${kurz(s.q[j])?'':' hidden'}>Want to add an example? The more specific, the more personal the movie.</p>${s.hilfe[j]?'':`<button type="button" class="hb" data-help="${j}">✨ Help me</button>`}<ul class="hl2" id="h${j}">${(s.hilfe[j]||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`).join('')},
+ {t:'How long should your movie be?',h:'Two people are included.',ok:()=>1,r:()=>`<div class="opts">${lengths.map(l=>`<button class="opt${s.laenge===l.k?' sel':''}" data-k="laenge" data-v="${l.k}"><span>${l.k} minutes</span><span class="r">${usd(l.p)}</span></button>`).join('')}</div>`},
+ {t:'Make it even more personal',h:'All extras are optional.',ok:()=>1,r:()=>`<div class="opts" style="grid-template-columns:minmax(0,1fr)">${extras.filter(x=>x.k==='hoer'?kid():x.k==='brief'?!kid():1).map(x=>`<button class="opt${s.x[x.k]?' sel':''}" data-x="${x.k}"><img class="xth" src="x/${x.k}.jpg" alt="" loading="lazy" onerror="this.remove()"><span>${x.t}<small>${x.d}</small></span><span class="r">+ ${usd(x.p)}${x.k==='person'?'<small>per person</small>':''}</span></button>`).join('')}</div>${s.x.person?`<label class="fld">How many extra characters?<select id="f_personen" data-n="personen">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${s.personen===n?' selected':''}>${n} ${n===1?'character':'characters'}, + ${usd(n*500)}</option>`).join('')}</select><em>Upload a photo of them too and add their names to the people in the movie.</em></label>`:''}${s.x.brief?`<label class="fld">Your letter<textarea id="f_brief" data-f="brief" maxlength="400">${esc(s.brief)}</textarea><em><span id="bc">${s.brief.length}</span> of 400 characters. The narrator reads it at the end.</em></label>`:''}`},
+ {t:'Your dedication',h:'It appears at the end of the movie.',ok:()=>1,r:()=>`<label class="fld">Dedication<input id="f_w" data-f="widmung" value="${esc(s.widmung)}" placeholder="For ${esc(nameB())}, with love"></label>`},
+ {k:'kasse',t:'Your movie is ready to order',h:'Everything at a glance. The poster is included.',ok:()=>1,r:()=>`<div class="final"><div id="poster">${poster()}</div><div><ul class="sum">${lines().map(l=>`<li><span>${esc(l[0])}</span><span>${usd(l[1])}</span></li>`).join('')}<li class="t"><span>Total</span><span>${usd(total())}</span></li></ul><p class="note">Pay by card, Apple Pay or Google Pay. Sales tax is added at checkout where required. After your order you get the script to approve. By ordering you accept the <a href="/terms" target="_blank">Terms</a> and the <a href="/privacy" target="_blank">Privacy Policy</a>.</p></div></div>`}
+];
+
+function lines(){const l=lengths.find(x=>x.k===s.laenge);return [[`Your movie, ${s.laenge} minutes`,l.p],...extras.filter(x=>s.x[x.k]&&(x.k==='hoer'?kid():x.k==='brief'?!kid():1)).map(x=>x.k==='person'?[`Extra characters (${s.personen})`,x.p*s.personen]:[x.t,x.p])]}
+function total(){return lines().reduce((a,b)=>a+b[1],0)}
+let pst={key:'',url:'',busy:false,failed:''};
+const pKey=()=>JSON.stringify([s.a,s.b,s.anlass,s.fuer,s.welt,s.fotos.length,s.fotos.map(f=>f.length)]);
+function posterAI(){
+ const title=s.b||'Your movie';const sub=[lb(s.anlass),kid()?lb(s.welt):''].filter(Boolean).join(' · ');
+ if(pst.busy)return `<div class="pst load"><div class="spin"></div><b>Drawing your poster</b><small>Your photos are turning into movie characters right now. This takes about 20 seconds.</small></div>`;
+ return `<div class="pst"><img src="${esc(pst.url)}" alt="Movie poster for ${esc(title)}"><span class="pt">${esc(s.a?s.a+' presents':'Our Movie Gift presents')}</span><span class="pb"><b class="${title.length>14?'sm':''}">${esc(title)}</b>${sub?`<em>${esc(sub)}</em>`:''}<small>An animated movie · ${esc(s.laenge)} min</small></span></div>`;
+}
+async function makePoster(){
+ const k=pKey();if(pst.busy||pst.key===k&&pst.url||pst.failed===k||!s.fotos.length)return;
+ pst={key:k,url:'',busy:true,failed:''};const el=$('#poster');if(el)el.innerHTML=posterAI();upd();
+ try{
+  const r=await fetch('/api/poster',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paths:allUp()?s.paths:[],photos:allUp()?[]:s.fotos.slice(0,4).filter(f=>f.startsWith('data:')),state:stateOf(),anlass:s.anlass,fuer:s.fuer,welt:s.welt,mail:s.mail,a:s.a,b:s.b,sprache:s.sprache,laenge:s.laenge})});
+  const j=await r.json();if(!r.ok||!j.url)throw 0;
+  await new Promise(res=>{const im=new Image();im.onload=im.onerror=res;im.src=j.url});
+  pst={key:k,url:j.url,busy:false,failed:''};
+ }catch(e){pst={key:'',url:'',busy:false,failed:k}}
+ const e2=$('#poster');if(e2)e2.innerHTML=poster();upd();
+}
+function poster(){
+ if(pst.busy||pst.url&&pst.key===pKey())return posterAI();
+ const w=worlds.find(x=>x.t===s.welt)||worlds[0];
+ const title=s.b||'Your movie';const sub=lb(s.anlass)||'A movie';
+ return `<svg viewBox="0 0 300 440" role="img" aria-label="Movie poster for ${esc(title)}"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${w.a}"/><stop offset="1" stop-color="${w.b}"/></linearGradient></defs><rect width="300" height="440" fill="url(#pg)"/><circle cx="220" cy="90" r="38" fill="#fff" opacity=".55"/><path d="M0 300 L70 220 L120 260 L180 190 L240 250 L300 210 L300 440 L0 440z" fill="#000" opacity=".22"/><path d="M0 340 Q150 300 300 340 L300 440 L0 440z" fill="#000" opacity=".3"/>${s.fotos[0]?`<clipPath id="pc"><circle cx="150" cy="215" r="62"/></clipPath><circle cx="150" cy="215" r="68" fill="#fff"/><image href="${s.fotos[0]}" x="88" y="153" width="124" height="124" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc)"/>`:`<path d="M128 250 q-4-46 24-50 q28 4 24 50z" fill="#fff" opacity=".9"/><circle cx="152" cy="182" r="20" fill="#fff"/>`}<path d="M150 132 c-10-8-14-12-14-16a6 6 0 0 1 14-2.6a6 6 0 0 1 14 2.6c0 4-4 8-14 16z" fill="#ff4f86"/><rect x="0" y="0" width="300" height="440" fill="none" stroke="#fff" stroke-width="10" opacity=".25"/><text x="150" y="44" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#fff" letter-spacing="1">${esc(s.a?s.a+' presents':'Our Movie Gift presents')}</text><text x="150" y="350" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="${title.length>14?24:34}" fill="#fff">${esc(title)}</text><text x="150" y="378" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="700" font-size="15" fill="#fff">${esc([sub,kid()?lb(s.welt):''].filter(Boolean).join(' · '))}</text><text x="150" y="414" text-anchor="middle" font-family="Nunito,sans-serif" font-size="11" fill="#fff" opacity=".85">An animated movie · ${esc(s.laenge)} min</text></svg>`;
+}
+
+function render(){
+ const st=steps[i];
+ $('#fin').innerHTML=`<h2>${st.t}</h2><p class="hint">${st.h}</p>${st.r()}`;
+ $('#stepTxt').textContent=`Step ${i+1} of ${steps.length}`;
+ $('#pctTxt').textContent=Math.round((i+1)/steps.length*100)+'% done';
+ $('#barI').style.width=((i+1)/steps.length*100)+'%';
+ $('#back').style.visibility=i?'visible':'hidden';
+ upd();
+ if(steps[i].k==='plakat'||i===steps.length-1)makePoster();
+ const fi=$('#f_fotos');
+ if(fi)fi.onchange=async e=>{const fs=[...e.target.files].slice(0,8-s.fotos.length);if(!fs.length)return;const ds=(await Promise.all(fs.map(shrink))).filter(Boolean);const start=s.fotos.length;s.fotos.push(...ds);s.up++;render();await upload(ds,start);s.up--;render()};
+}
+function upd(){
+ $('#tot').innerHTML=steps[i].k==='plakat'||steps[i].k==='mail'?`Free<small>Movie poster, no payment details</small>`:`${usd(total())}<small>${i===steps.length-1?'Movie poster included':'Current price'}</small>`;
+ const nb=$('#next');nb.disabled=!steps[i].ok();nb.textContent=i===steps.length-1?'Order now':steps[i].k==='mail'?'Create free poster':steps[i].k==='plakat'?(pst.busy?'Drawing your poster ...':'Continue to your movie'):'Next';
+}
+// Landing pages: own texts and a preselected occasion per address, for example ourmoviegift.com/valentines-day
+const LP={
+ 'valentines-day':{pre:{anlass:'Valentinstag'},title:"Valentine's Day gift: your love story as an animated movie",h:'Your love story as your own animated movie.',l:'How you met, your first spark, your inside jokes: your photos become movie characters, your memories become a love story for Valentine\'s Day.'},
+ anniversary:{pre:{anlass:'Jahrestag'},title:'Anniversary gift: your own animated movie',h:'Your anniversary as your own movie.',l:'From the first date until today: your story together as an animated movie, starring the two of you.'},
+ wedding:{pre:{anlass:'Hochzeit'},title:'Wedding gift: the couple\'s own animated movie',h:'The couple\'s love story as a movie.',l:'The wedding gift everyone talks about: the couple as movie characters, from the day they met to "I do".'},
+ 'kids-movie':{pre:{fuer:'Meinem Kind'},title:'Gift for kids: your child as the hero of their own movie',h:'Your child as the hero of their own adventure.',l:'With dragons, pirates, in an enchanted forest or in outer space, with their name and their favorite stuffed animal. The narrator says their name.'},
+ birthday:{pre:{anlass:'Geburtstag'},title:'Birthday gift: a movie about the birthday star',h:'A birthday gift like no one else\'s.',l:'The birthday star as a movie character, with their quirks, inside jokes and the people who matter to them.'},
+ 'mothers-day':{pre:{anlass:'Muttertag',fuer:'Meiner Mama'},title:"Mother's Day gift: Mom's own movie",h:'Thank you, Mom. As your own movie.',l:'Her sayings, her chaos, her love: Mom as a movie character, told through the eyes of her kids.'},
+ 'fathers-day':{pre:{anlass:'Vatertag',fuer:'Meinem Papa'},title:"Father's Day gift: Dad's own movie",h:'Thank you, Dad. As your own movie.',l:'His jokes, his quirks, his stories: Dad as a movie character, told through the eyes of his kids.'},
+ christmas:{pre:{anlass:'Weihnachten'},title:'Christmas gift: your own Christmas movie',h:'Your own Christmas movie.',l:'You as movie characters in a snowy winter village, with your memories from this year. The gift you watch together under the tree.'},
+ retirement:{pre:{anlass:'Pensionierung'},title:'Retirement gift: their own movie',h:'Retirement as their own movie.',l:'A whole career, the best stories and everything that comes next: the personal farewell gift from the team or the family.'},
+ farewell:{pre:{anlass:'Abschied'},title:'Farewell gift: a movie to say goodbye',h:'A goodbye to remember.',l:'For coworkers, friends or family: your time together as a movie, heartfelt and with a wink.'}
+};
+const lpKey=location.pathname.replace(/^\/|\/$/g,'').toLowerCase();
+const lp=LP[lpKey];
+if(lp){
+ document.title=lp.title+' · Our Movie Gift';
+ const md=document.querySelector('meta[name="description"]');if(md)md.setAttribute('content',lp.l);
+ $('#lpH').textContent=lp.h;$('#lpL').textContent=lp.l;
+}
+// Upload photos straight to private storage. If that fails, they go along with the order as before.
+async function upload(ds,start){
+ try{
+  const r=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ds.length,start,folder:s.folder})});
+  const j=await r.json();if(!r.ok)throw 0;s.folder=j.folder;
+  await Promise.all(j.uploads.map(async(u,k)=>{
+   const blob=await (await fetch(ds[k])).blob();
+   const put=await fetch(u.url,{method:'PUT',headers:{'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});
+   if(put.ok)s.paths[start+k]=u.path;
+  }));
+ }catch(e){}
+}
+const allUp=()=>s.fotos.length>0&&s.fotos.every((_,k)=>s.paths[k]);
+const stateOf=()=>{const {fotos,hilfe,paths,folder,up,...rest}=s;return rest};
+function open(pre){
+ pre=pre?.anlass?{...pre}:{...(lp?.pre||{}),...(pre||{})};
+ skip=false;if(pre.fuer)s.fuer=pre.fuer;if(pre.anlass){s.anlass=pre.anlass;skip=!pre.fuer}if(pre.len)s.laenge=pre.len;
+ i=pre.fuer?(pre.anlass?2:1):0;$('#flow').classList.add('on');document.body.style.overflow='hidden';render();
+}
+function close(){$('#flow').classList.remove('on');document.body.style.overflow='';if(location.hash==='#start')history.replaceState(null,'',location.pathname+location.search)}
+function shrink(file){return new Promise(res=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.85))};img.onerror=()=>{URL.revokeObjectURL(url);res(null)};img.src=url})}
+async function finish(){
+ const nb=$('#next');nb.disabled=true;nb.textContent='One moment ...';
+ const {fotos,hilfe,paths,folder,up,...rest}=s;
+ const data={...rest,poster:pst.url&&pst.key===pKey()?pst.url:'',qt:qsFor().map(q=>q[0].replace(/\{n\}/g,nameB()))};
+ try{
+  const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data,paths:allUp()?paths:[],photos:allUp()?[]:fotos.filter(f=>f.startsWith('data:'))})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.url)throw new Error(j.error||'Order failed');
+  location.href=j.url;
+ }catch(e){
+  nb.disabled=false;nb.textContent='Order now';
+  let er=$('#ferr');if(!er){er=document.createElement('p');er.id='ferr';er.className='note';er.style.color='#b00020';$('#fin').appendChild(er)}
+  er.textContent=e.message+'. Please try again.';
+ }
+}
+let skip=false;
+const vis=j=>!steps[j].show||steps[j].show();
+const nextH=()=>{if(!steps[i].ok())return;if(i<steps.length-1){i++;if(i===1&&skip){skip=false;i++}while(!vis(i))i++;render();$('.fbody').scrollTop=0}else finish()};
+$('#next').onclick=nextH;
+$('#back').onclick=()=>{if(i>0){i--;while(i>0&&!vis(i))i--;render()}};
+$('#close').onclick=close;
+
+document.addEventListener('click',e=>{
+ const o=e.target.closest('[data-open]');if(o){open({len:o.dataset.len});return}
+ const oc=e.target.closest('[data-occ]');if(oc){open({anlass:oc.dataset.occ});return}
+ const k=e.target.closest('[data-k]');if(k){s[k.dataset.k]=k.dataset.v;render();if(['fuer','anlass','welt'].includes(k.dataset.k))setTimeout(nextH,180);return}
+ const x=e.target.closest('[data-x]');if(x){s.x[x.dataset.x]=!s.x[x.dataset.x];render()}
+ const h=e.target.closest('[data-help]');if(h){hilf(+h.dataset.help)}
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.n){s[t.dataset.n]=+t.value;upd();return}
+ if(t.dataset.f){s[t.dataset.f]=t.value;if(t.id==='f_brief')$('#bc').textContent=t.value.length;upd()}
+ if(t.dataset.q){s.q[+t.dataset.q]=t.value;upd();const k=$('#k'+t.dataset.q);if(k)k.hidden=true}
+});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.q){const k=$('#k'+t.dataset.q);if(k)k.hidden=!kurz(t.value)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#flow').classList.contains('on'))close()});
+// Continue from the poster email: ?w=<id>&t=<token>
+(async()=>{
+ const q=new URLSearchParams(location.search);const w=q.get('w'),t=q.get('t');if(!w||!t)return;
+ history.replaceState(null,'',location.pathname);
+ try{
+  const r=await fetch(`/api/lead?id=${encodeURIComponent(w)}&t=${encodeURIComponent(t)}`);const d=await r.json();if(!r.ok)return;
+  Object.assign(s,d.state||{});s.hilfe={};s.mail=d.mail||s.mail;s.sprache='English';
+  s.paths=d.paths||[];s.fotos=(d.fotos||[]).filter(Boolean);
+  if(s.fotos.length!==s.paths.length){s.fotos=[];s.paths=[]}
+  if(d.poster)pst={key:pKey(),url:d.poster,busy:false,failed:''};
+  open();i=steps.findIndex(x=>x.k==='plakat');if(i<0)i=0;render();
+ }catch(e){}
+})();
+const hashGo=()=>{if(location.hash==='#start'||location.hash==='#erstellen')open()};
+window.addEventListener('hashchange',hashGo);hashGo();
+}
+</script>
+</body>
+</html>

@@ -12,7 +12,7 @@ const clean = (s: string) =>
     .replace(/[–—]/g, ',')
     .replace(/[^\x20-\x7E -ÿ\n]/g, '');
 
-export async function buildBook(opts: { titel: string; cover: Buffer; pages: Page[]; widmung: string }) {
+export async function buildBook(opts: { titel: string; cover: Buffer; pages: Page[]; widmung: string; en?: boolean }) {
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -64,7 +64,7 @@ export async function buildBook(opts: { titel: string; cover: Buffer; pages: Pag
   // Widmung
   {
     const page = pdf.addPage([W, H]);
-    drawCentered(page, wrap(opts.widmung || 'Für dich', bold, 26, W - 3 * M), bold, 26, H / 2 + 20);
+    drawCentered(page, wrap(opts.widmung || (opts.en ? 'For you' : 'Für dich'), bold, 26, W - 3 * M), bold, 26, H / 2 + 20);
   }
   return Buffer.from(await pdf.save());
 }
