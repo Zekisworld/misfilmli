@@ -25,3 +25,32 @@ for (const [file, url] of Object.entries(ASSETS)) {
     console.warn('[assets] konnte', url, 'nicht laden:', e.message);
   }
 }
+
+// Hero Video: wird beim Build geladen und für die Website verkleinert (stumm, 1280 breit).
+const VIDEOS = {
+  'heroliebe.mp4': { video: B + 'hf_20261214_202145_87cdcaf6-af3b-47f1-b38d-284de9ed13c7.mp4', dur: 8, poster: B + 'hf_20261214_202015_d070bcbc-9eb9-4f5e-ae5d-1d6c5162d854.png' },
+};
+const { execFileSync } = await import('node:child_process');
+let ffmpeg = null;
+try { ffmpeg = (await import('ffmpeg-static')).default; } catch {}
+for (const [file, src] of Object.entries(VIDEOS)) {
+  const out = 'public/' + file;
+  const poster = out.replace(/\.mp4$/, '.jpg');
+  if (!existsSync(poster)) {
+    const r = await fetch(src.poster);
+    if (!r.ok) throw new Error('[assets] Poster fehlt: HTTP ' + r.status);
+    let buf = Buffer.from(await r.arrayBuffer());
+    if (sharp) buf = await sharp(buf).resize({ width: 1280 }).jpeg({ quality: 78, mozjpeg: true }).toBuffer();
+    writeFileSync(poster, buf);
+    console.log('[assets]', poster, Math.round(buf.length / 1024) + ' KB');
+  }
+  if (existsSync(out)) continue;
+  const r = await fetch(src.video);
+  if (!r.ok) throw new Error('[assets] Video fehlt: HTTP ' + r.status);
+  const raw = out + '.roh.mp4';
+  writeFileSync(raw, Buffer.from(await r.arrayBuffer()));
+  if (!ffmpeg) throw new Error('[assets] ffmpeg fehlt');
+  execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-i', raw, '-an', '-filter_complex', `[0:v]fps=24,scale=1280:-2,split[x][y];[x]trim=1,setpts=PTS-STARTPTS,fps=24[b];[y]trim=0:1,setpts=PTS-STARTPTS,fps=24[a];[b][a]xfade=transition=fade:duration=1:offset=${src.dur - 2},format=yuv420p[v]`, '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out]);
+  (await import('node:fs')).unlinkSync(raw);
+  console.log('[assets]', out, Math.round((await import('node:fs')).statSync(out).size / 1024) + ' KB');
+}
