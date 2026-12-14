@@ -32,11 +32,11 @@ export async function suisseSpeak(text: string, o: SuisseOpts = {}): Promise<Buf
       body: JSON.stringify({
         text: part,
         model: o.model || process.env.SUISSE_MODEL || 'studio',
-        voice: o.voice || process.env.SUISSE_VOICE || 'anna',
+        voice: o.voice || process.env.SUISSE_VOICE || 'felix',
         language: 'de-CH',
         dialect: o.dialect || process.env.SUISSE_DIALECT || 'zurich',
         speed: o.speed || Number(process.env.SUISSE_SPEED || '0.92'),
-        style: o.style || process.env.SUISSE_STYLE || 'warm und erzählerisch wie eine Märchenerzählerin, ruhiges Tempo, kleine Pausen zwischen den Sätzen, lächelnd',
+        style: o.style || process.env.SUISSE_STYLE || 'warm und erzählerisch wie ein Märchenerzähler, ruhiges Tempo, kleine Pausen zwischen den Sätzen, lächelnd',
         format: 'mp3',
       }),
     });

@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 
-const STIMMEN = ['anna', 'vera', 'lea', 'nora', 'mia', 'elin', 'stefan', 'reto', 'lukas', 'jonas', 'andrin', 'felix'];
+const STIMMEN = ['felix', 'stefan', 'reto', 'lukas', 'jonas', 'andrin', 'anna', 'vera', 'lea', 'nora', 'mia', 'elin'];
 const BEISPIELE = [
   'Vor fünf Jahren hat alles angefangen. Im Tram vier, an einem verregneten Dienstag. Sie hat über seinen rosa Schirm gelacht.',
   'Am Morgen von seinem Geburtstag hat Noah eine leuchtende Feder gefunden. Und der Hase Hoppel hat geflüstert: Komm mit!',
@@ -9,10 +9,10 @@ const BEISPIELE = [
 
 export default function VoiceTest() {
   const [text, setText] = useState(BEISPIELE[0]);
-  const [voice, setVoice] = useState('anna');
+  const [voice, setVoice] = useState('felix');
   const [dialect, setDialect] = useState('zurich');
   const [speed, setSpeed] = useState('0.92');
-  const [style, setStyle] = useState('warm und erzählerisch wie eine Märchenerzählerin, ruhiges Tempo, kleine Pausen zwischen den Sätzen, lächelnd');
+  const [style, setStyle] = useState('warm und erzählerisch wie ein Märchenerzähler, ruhiges Tempo, kleine Pausen zwischen den Sätzen, lächelnd');
   const [audio, setAudio] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
