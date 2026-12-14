@@ -7,7 +7,7 @@ import { regieFuer } from './regie';
 import { speak } from './voice';
 import { submitRender, checkRender } from './render';
 import { mailScriptReady, mailFilmReady, mailAdmin, mailPosterReminder, mailReviewRequest } from './mail';
-import { requireReview, SCENE_SECONDS, siteUrl } from './config';
+import { requireReview, SCENE_SECONDS, siteUrl, nachkaufOptionen } from './config';
 
 // Ablauf einer Bestellung:
 // new            wartet auf Zahlung
@@ -19,12 +19,13 @@ import { requireReview, SCENE_SECONDS, siteUrl } from './config';
 // scene_videos   ein Clip pro Szene
 // audio          Erzählstimme pro Szene und Brief
 // extras         Lied, Bilderbuch und Hörspiel, falls bestellt
+// addon          Extras nach der Lieferung dazugekauft
 // rendering      Schnitt
 // review         wartet auf deine Freigabe in /admin (wenn REQUIRE_REVIEW=true)
 // delivered      Film verschickt
 // failed         Fehler, in /admin neu starten
 
-export const ACTIVE = ['paid', 'script_change', 'characters', 'scene_images', 'scene_videos', 'audio', 'extras', 'rendering'];
+export const ACTIVE = ['paid', 'script_change', 'characters', 'scene_images', 'scene_videos', 'audio', 'extras', 'addon', 'rendering'];
 
 const MAX_ATTEMPTS = 3;
 
@@ -165,62 +166,20 @@ async function step(o: any) {
     }
 
     case 'extras': {
-      const x = o.data?.x ?? {};
-      const kid = o.data?.fuer === 'Meinem Kind';
-      const next: any = {};
-
-      // Lied: Text schreiben, Musik KI beauftragen, auf Ergebnis warten
-      if (x.lied && !p.song) {
-        if (!p.songJob) {
-          const { style, lyrics } = await writeSong(o.data, o.script);
-          next.songJob = await submitSong(style, lyrics);
-          next.lyrics = lyrics;
-        } else {
-          const url = await check(p.songJob);
-          if (url) next.song = await mirror(url, `${o.id}/lied.mp3`);
-        }
-      }
-
-      // Bilderbuch: bis zu 10 Szenen gleichmässig verteilt
-      if (x.buch && !p.book) {
-        const scenes = o.script.szenen;
-        const k = Math.min(10, scenes.length);
-        const idx = Array.from({ length: k }, (_, j) => Math.round((j * (scenes.length - 1)) / Math.max(1, k - 1)));
-        const pages = [];
-        for (const i of idx) pages.push({ image: await getFile(p.images[i]), text: scenes[i].text });
-        const pdf = await buildBook({
-          titel: o.script.titel,
-          cover: await getFile(p.characters),
-          pages,
-          widmung: o.script.widmung || o.data.widmung,
-        });
-        next.book = await putFile(`${o.id}/bilderbuch.pdf`, pdf, 'application/pdf');
-      }
-
-      // Hörspiel: Geschichte schreiben, Absatz für Absatz sprechen lassen, zusammenfügen
-      if (x.hoer && kid && !p.hoer) {
-        const story: string[] = p.story ?? (await writeStory(o.data, o.script));
-        next.story = story;
-        const parts: (string | null)[] = p.storyParts?.length ? [...p.storyParts] : story.map(() => null);
-        let made = 0;
-        for (let i = 0; i < story.length && made < 12; i++) {
-          if (parts[i]) continue;
-          const mp3 = await speak(story[i], o.data.sprache);
-          parts[i] = await putFile(`${o.id}/hoer/teil${String(i + 1).padStart(2, '0')}.mp3`, mp3, 'audio/mpeg');
-          made++;
-        }
-        next.storyParts = parts;
-        if (parts.every(Boolean)) {
-          // MP3 Teile derselben Stimme lassen sich direkt aneinanderhängen
-          const bufs = [];
-          for (const part of parts) bufs.push(await getFile(part as string));
-          next.hoer = await putFile(`${o.id}/hoerspiel.mp3`, Buffer.concat(bufs), 'audio/mpeg');
-        }
-      }
-
-      const merged = { ...p, ...next };
-      const done = (!x.lied || merged.song) && (!x.buch || merged.book) && (!(x.hoer && kid) || merged.hoer);
+      const { next, done } = await makeExtras(o, p);
       return save(next, done ? 'rendering' : undefined);
+    }
+
+    // Nachkauf nach der Lieferung: Extras herstellen, beim Lied den Film neu schneiden
+    case 'addon': {
+      const { next, done } = await makeExtras(o, p);
+      if (!done) return save(next);
+      if ((p.addon?.items ?? []).includes('lied')) {
+        return save({ ...next, renderId: null, renderIdHoch: null, filmHoch: null, hochWait: 0, hochFailed: false, addon: { ...p.addon, rerender: true } }, 'rendering');
+      }
+      await save({ ...next, addon: { ...p.addon, doneAt: new Date().toISOString() } });
+      await deliver(o.id, true);
+      return;
     }
 
     case 'rendering': {
@@ -279,11 +238,73 @@ async function step(o: any) {
   }
 }
 
-export async function deliver(id: string) {
+
+// Lied, Bilderbuch und Hörspiel herstellen, soweit bestellt und noch nicht vorhanden
+async function makeExtras(o: any, p: any): Promise<{ next: any; done: boolean }> {
+  const x = o.data?.x ?? {};
+  const kid = o.data?.fuer === 'Meinem Kind';
+  const next: any = {};
+
+  // Lied: Text schreiben, Musik KI beauftragen, auf Ergebnis warten
+  if (x.lied && !p.song) {
+    if (!p.songJob) {
+      const { style, lyrics } = await writeSong(o.data, o.script);
+      next.songJob = await submitSong(style, lyrics);
+      next.lyrics = lyrics;
+    } else {
+      const url = await check(p.songJob);
+      if (url) next.song = await mirror(url, `${o.id}/lied.mp3`);
+    }
+  }
+
+  // Bilderbuch: bis zu 10 Szenen gleichmässig verteilt
+  if (x.buch && !p.book) {
+    const scenes = o.script.szenen;
+    const k = Math.min(10, scenes.length);
+    const idx = Array.from({ length: k }, (_, j) => Math.round((j * (scenes.length - 1)) / Math.max(1, k - 1)));
+    const pages = [];
+    for (const i of idx) pages.push({ image: await getFile(p.images[i]), text: scenes[i].text });
+    const pdf = await buildBook({
+      titel: o.script.titel,
+      cover: await getFile(p.characters),
+      pages,
+      widmung: o.script.widmung || o.data.widmung,
+    });
+    next.book = await putFile(`${o.id}/bilderbuch.pdf`, pdf, 'application/pdf');
+  }
+
+  // Hörspiel: Geschichte schreiben, Absatz für Absatz sprechen lassen, zusammenfügen
+  if (x.hoer && kid && !p.hoer) {
+    const story: string[] = p.story ?? (await writeStory(o.data, o.script));
+    next.story = story;
+    const parts: (string | null)[] = p.storyParts?.length ? [...p.storyParts] : story.map(() => null);
+    let made = 0;
+    for (let i = 0; i < story.length && made < 12; i++) {
+      if (parts[i]) continue;
+      const mp3 = await speak(story[i], o.data.sprache);
+      parts[i] = await putFile(`${o.id}/hoer/teil${String(i + 1).padStart(2, '0')}.mp3`, mp3, 'audio/mpeg');
+      made++;
+    }
+    next.storyParts = parts;
+    if (parts.every(Boolean)) {
+      // MP3 Teile derselben Stimme lassen sich direkt aneinanderhängen
+      const bufs = [];
+      for (const part of parts) bufs.push(await getFile(part as string));
+      next.hoer = await putFile(`${o.id}/hoerspiel.mp3`, Buffer.concat(bufs), 'audio/mpeg');
+    }
+  }
+
+  const merged = { ...p, ...next };
+  const done = Boolean((!x.lied || merged.song) && (!x.buch || merged.book) && (!(x.hoer && kid) || merged.hoer));
+  return { next, done };
+}
+
+export async function deliver(id: string, nachkauf = false) {
   const o = await getOrder(id);
   if (!o.film_url) throw new Error('Kein Film vorhanden');
   const days = 60 * 60 * 24 * 30;
   const p = o.pipeline ?? {};
+  nachkauf = nachkauf || Boolean(p.addon && !p.addon.doneAt);
   const links = {
     film: await signedUrl(o.film_url, days),
     lied: p.song ? await signedUrl(p.song, days) : null,
@@ -295,8 +316,11 @@ export async function deliver(id: string) {
   };
   const gift = p.gift ?? randomBytes(12).toString('hex');
   links.geschenk = `${siteUrl()}/film/${o.id}?g=${gift}`;
-  await mailFilmReady(o, links);
-  await updateOrder(id, { status: 'delivered', pipeline: { ...p, gift, deliveredAt: new Date().toISOString() } });
+  const angebot = nachkaufOptionen({ ...o, status: 'delivered' });
+  const extraLinks = { ...links, nachkauf: angebot.length ? `${siteUrl()}/nachkauf/${o.id}?t=${o.token}` : null };
+  await mailFilmReady(o, extraLinks, nachkauf);
+  const addon = p.addon && nachkauf ? { ...p.addon, doneAt: p.addon.doneAt ?? new Date().toISOString() } : p.addon;
+  await updateOrder(id, { status: 'delivered', pipeline: { ...p, gift, addon, deliveredAt: p.deliveredAt ?? new Date().toISOString() } });
 }
 
 // Erinnerung an Interessenten mit Gratis Plakat, die nach 24 Stunden nicht bestellt haben

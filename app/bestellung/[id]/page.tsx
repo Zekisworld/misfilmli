@@ -1,4 +1,5 @@
 import { getOrder, signedUrl } from '@/lib/db';
+import { nachkaufOptionen } from '@/lib/config';
 import ScriptActions from './ScriptActions';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +15,7 @@ const STEPS: Record<string, string> = {
   scene_videos: 'Die Szenen werden animiert',
   audio: 'Der Erzähler spricht euren Text',
   extras: 'Lied, Bilderbuch und Hörspiel entstehen',
+  addon: 'Deine Extras entstehen',
   rendering: 'Der Film wird geschnitten',
   review: 'Letzte Kontrolle',
   delivered: 'Euer Film ist fertig',
@@ -70,6 +72,14 @@ export default async function OrderPage({ params, searchParams }: { params: { id
           ))}
           {s.brief && <p><b>Brief am Schluss:</b> {s.brief}</p>}
           <p><b>Widmung:</b> {s.widmung}</p>
+        </div>
+      )}
+
+      {done && nachkaufOptionen(o).length > 0 && (
+        <div className="card">
+          <h3 style={{ marginTop: 0 }}>Noch mehr zum Auspacken</h3>
+          <p className="mute">Lied im Abspann, Bilderbuch oder Hörspiel kannst du jetzt noch dazunehmen, ohne nochmals etwas auszufüllen.</p>
+          <a className="btn" href={`/nachkauf/${o.id}?t=${o.token}`}>Extras ansehen</a>
         </div>
       )}
 

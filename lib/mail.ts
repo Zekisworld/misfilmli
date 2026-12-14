@@ -26,7 +26,7 @@ export async function mailScriptReady(o: any) {
     wrap(`<h2>Euer Drehbuch: ${esc(o.script?.titel)}</h2><p>Lies es durch und gib es frei. Danach produzieren wir euren Film, spätestens 48 Stunden später ist er da.</p>${button(statusLink(o), 'Drehbuch ansehen und freigeben')}`));
 }
 
-export async function mailFilmReady(o: any, links: { film: string; lied?: string | null; buch?: string | null; hoer?: string | null; plakat?: string | null; hoch?: string | null; geschenk?: string }) {
+export async function mailFilmReady(o: any, links: { film: string; lied?: string | null; buch?: string | null; hoer?: string | null; plakat?: string | null; hoch?: string | null; geschenk?: string; nachkauf?: string | null }, nachkauf = false) {
   const extra = [
     links.plakat && `<li><a href="${links.plakat}">Euer Filmplakat</a></li>`,
     links.hoch && `<li><a href="${links.hoch}">Film im Hochformat für Instagram und TikTok</a></li>`,
@@ -34,8 +34,16 @@ export async function mailFilmReady(o: any, links: { film: string; lied?: string
     links.buch && `<li><a href="${links.buch}">Euer Bilderbuch als PDF</a></li>`,
     links.hoer && `<li><a href="${links.hoer}">Euer Hörspiel als MP3</a></li>`,
   ].filter(Boolean).join('');
+  const mehr = links.nachkauf
+    ? `<div style="background:#fdeef3;border-radius:14px;padding:16px 18px;margin:24px 0"><p style="margin:0 0 6px"><b>Noch mehr zum Auspacken</b></p><p style="margin:0">Lied im Abspann, Bilderbuch oder Hörspiel kannst du jetzt noch dazunehmen. Wir machen es aus euren Figuren und eurer Geschichte, ohne dass du nochmals etwas ausfüllen musst.</p>${button(links.nachkauf, 'Extras ansehen')}</div>`
+    : '';
+  if (nachkauf) {
+    await send(o.email, 'Deine Extras sind da',
+      wrap(`<h2>Deine Extras sind da</h2><p>Hier ist alles zum Herunterladen. Die Links sind 30 Tage gültig.</p>${extra ? `<ul>${extra}</ul>` : ''}${button(links.film, 'Film herunterladen')}${links.geschenk ? `<p>Die Geschenkseite zeigt jetzt die neuste Version: <a href="${links.geschenk}">Geschenkseite öffnen</a></p>` : ''}${mehr}`));
+    return;
+  }
   await send(o.email, 'Euer Film ist da',
-    wrap(`<h2>Euer Film ist da</h2>${links.geschenk ? `<p>Am schönsten verschenkst du ihn mit der Geschenkseite: Schick diesen Link an ${esc(o.data?.b ?? 'die beschenkte Person')}. Dort öffnet sich der Film mit Plakat und Widmung.</p>${button(links.geschenk, 'Geschenkseite öffnen')}` : ''}<p>Den Film als Datei zum Herunterladen findest du hier. Die Links sind 30 Tage gültig.</p>${button(links.film, 'Film herunterladen')}${extra ? `<p>Dazu gehört:</p><ul>${extra}</ul>` : ''}<p>Viel Freude beim Verschenken!</p>`));
+    wrap(`<h2>Euer Film ist da</h2>${links.geschenk ? `<p>Am schönsten verschenkst du ihn mit der Geschenkseite: Schick diesen Link an ${esc(o.data?.b ?? 'die beschenkte Person')}. Dort öffnet sich der Film mit Plakat und Widmung.</p>${button(links.geschenk, 'Geschenkseite öffnen')}` : ''}<p>Den Film als Datei zum Herunterladen findest du hier. Die Links sind 30 Tage gültig.</p>${button(links.film, 'Film herunterladen')}${extra ? `<p>Dazu gehört:</p><ul>${extra}</ul>` : ''}<p>Viel Freude beim Verschenken!</p>${mehr}`));
 }
 
 export async function mailAdmin(subject: string, text: string) {

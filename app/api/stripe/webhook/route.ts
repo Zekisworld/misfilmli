@@ -23,6 +23,10 @@ export async function POST(req: Request) {
     const session: any = event.data.object;
     if (session.payment_status !== 'paid') return NextResponse.json({ ok: true });
     const id = session.metadata?.order_id;
+    if (id && session.metadata?.kind === 'nachkauf') {
+      await nachkaufBezahlt(id, session);
+      return NextResponse.json({ ok: true });
+    }
     if (id) {
       const o = await getOrder(id);
       if (o.status === 'new') {
@@ -33,4 +37,24 @@ export async function POST(req: Request) {
     }
   }
   return NextResponse.json({ ok: true });
+}
+
+// Nachkauf: Extras zur Bestellung hinzufügen und die Herstellung anstossen
+async function nachkaufBezahlt(id: string, session: any) {
+  const o = await getOrder(id);
+  const p = o.pipeline ?? {};
+  const erledigt: string[] = p.nachkaufSessions ?? [];
+  if (erledigt.includes(session.id)) return; // Stripe schickt Ereignisse manchmal doppelt
+  const items = String(session.metadata?.items ?? '').split(',').filter((k) => ['lied', 'buch', 'hoer'].includes(k));
+  const x = { ...(o.data?.x ?? {}) };
+  for (const k of items) x[k] = true;
+  const chf = Math.round((session.amount_total ?? 0) / 100);
+  await updateOrder(id, {
+    data: { ...o.data, x },
+    total_chf: (o.total_chf ?? 0) + chf,
+    pipeline: { ...p, nachkaufSessions: [...erledigt, session.id], addon: { items, paidAt: new Date().toISOString(), chf } },
+    // nur ein gelieferter Film geht in den Nachkauf, sonst übernimmt der normale Ablauf die Extras
+    ...(o.status === 'delivered' ? { status: 'addon' } : {}),
+  });
+  await mailAdmin('Extras nachgekauft', `${items.join(', ')}, CHF ${chf}`).catch(() => {});
 }

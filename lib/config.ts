@@ -50,3 +50,18 @@ export function sceneCount(data: any): number {
   const len = LENGTHS[data?.laenge] ?? LENGTHS['3:00'];
   return Math.round(len.seconds / SCENE_SECONDS) - 1; // eine Szene Platz für die Widmung
 }
+
+// Extras, die nach der Lieferung noch dazugekauft werden können.
+// Brief und weitere Personen brauchen einen neuen Film und sind darum nicht dabei.
+export const NACHKAUF = ['lied', 'buch', 'hoer'] as const;
+export const NACHKAUF_TEXT: Record<string, string> = {
+  lied: 'Ein Lied über eure Geschichte. Wir schneiden es in den Abspann eures Films und du bekommst es als MP3 dazu.',
+  buch: 'Eure Geschichte als illustriertes Buch mit den Bildern aus eurem Film, als PDF zum Ausdrucken.',
+  hoer: 'Die Geschichte als Hörspiel zum Einschlafen, rund 10 Minuten, mit dem Erzähler aus dem Film.',
+};
+export function nachkaufOptionen(o: any): string[] {
+  if (o?.status !== 'delivered') return [];
+  const p = o.pipeline ?? {};
+  const kid = o.data?.fuer === 'Meinem Kind';
+  return NACHKAUF.filter((k) => (k === 'lied' ? !p.song : k === 'buch' ? !p.book && p.images?.length : kid && !p.hoer));
+}
