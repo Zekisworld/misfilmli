@@ -4,8 +4,9 @@
 export type Site = 'de' | 'en';
 
 export const SITES = {
-  de: { url: 'https://www.misfilmli.ch', currency: 'chf', cur: 'CHF', name: 'misfilmli', mail: 'hallo@misfilmli.ch', from: 'misfilmli <hallo@misfilmli.ch>', methods: ['card', 'twint'] },
-  en: { url: 'https://www.ourmoviegift.com', currency: 'usd', cur: '$', name: 'Our Movie Gift', mail: 'hello@ourmoviegift.com', from: 'Our Movie Gift <hello@ourmoviegift.com>', methods: ['card'] },
+  // pixel: Meta Pixel ID, auch in public/track.js eintragen
+  de: { pixel: '', url: 'https://www.misfilmli.ch', currency: 'chf', cur: 'CHF', name: 'misfilmli', mail: 'hallo@misfilmli.ch', from: 'misfilmli <hallo@misfilmli.ch>', methods: ['card', 'twint'] },
+  en: { pixel: '', url: 'https://www.ourmoviegift.com', currency: 'usd', cur: '$', name: 'Our Movie Gift', mail: 'hello@ourmoviegift.com', from: 'Our Movie Gift <hello@ourmoviegift.com>', methods: ['card'] },
 } as const;
 
 export const siteOfHost = (host?: string | null): Site => (/ourmoviegift\.com$/i.test(String(host ?? '').split(':')[0]) ? 'en' : 'de');

@@ -1,4 +1,5 @@
 import './style.css';
+import Script from 'next/script';
 import { currentSite } from '@/lib/site-server';
 import { SITES } from '@/lib/site';
 
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <a href="/" className="logo">{SITES[site].name}</a>
         </header>
         <main className="page">{children}</main>
+        <Script src="/track.js" strategy="afterInteractive" />
       </body>
     </html>
   );

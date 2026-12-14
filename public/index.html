@@ -396,6 +396,7 @@ footer .copy{grid-column:1/-1;border-top:1px solid #4a3468;padding-top:16px;font
   <div class="fbot"><div class="tot" id="tot"></div><button class="btn" id="next">Weiter</button></div>
 </div>
 
+<script src="track.js"></script>
 <script src="lp.js"></script>
 <script>
 {
@@ -524,6 +525,7 @@ async function makePoster(){
   const j=await r.json();if(!r.ok||!j.url)throw 0;
   await new Promise(res=>{const im=new Image();im.onload=im.onerror=res;im.src=j.url});
   pst={key:k,url:j.url,busy:false,failed:''};
+  window.mtrack&&mtrack('Lead');
  }catch(e){pst={key:'',url:'',busy:false,failed:k}}
  const e2=$('#poster');if(e2)e2.innerHTML=poster();upd();
 }
@@ -604,6 +606,7 @@ function shrink(file){return new Promise(res=>{const url=URL.createObjectURL(fil
 async function finish(){
  const nb=$('#next');nb.disabled=true;nb.textContent='Einen Moment ...';
  const {fotos,hilfe,paths,folder,up,...rest}=s;
+ window.mtrack&&mtrack('InitiateCheckout',{value:total(),currency:'CHF'});
  const data={...rest,poster:pst.url&&pst.key===pKey()?pst.url:'',qt:qsFor().map(q=>q[0].replace(/\{n\}/g,nameB()))};
  try{
   const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data,paths:allUp()?paths:[],photos:allUp()?[]:fotos.filter(f=>f.startsWith('data:'))})});

@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
+import { metaPurchase } from '@/lib/meta';
 import { NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { env } from '@/lib/config';
@@ -32,6 +33,7 @@ export async function POST(req: Request) {
       if (o.status === 'new') {
         await updateOrder(id, { status: 'paid' });
         await mailOrderReceived(o).catch(console.error);
+        await metaPurchase(o).catch((e) => console.error('Meta', e?.message ?? e));
         await mailAdmin('Neue Bestellung', `${o.data?.site === 'en' ? 'ourmoviegift.com, ' : ''}${o.data?.anlass}, ${o.data?.preis?.currency === 'usd' ? 'USD' : 'CHF'} ${o.total_chf}`).catch(() => {});
       }
     }

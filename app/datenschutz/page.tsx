@@ -63,8 +63,14 @@ export default function Datenschutz() {
         10 Jahre.
       </p>
 
-      <h2>Cookies</h2>
-      <p>Diese Website setzt nur technisch notwendige Cookies. Bei der Zahlung gelten zusätzlich die Bestimmungen von Stripe.</p>
+      <h2>Cookies und Werbemessung</h2>
+      <p>
+        Ohne deine Einwilligung setzt diese Website nur technisch notwendige Cookies. Wenn du im Cookie Hinweis
+        einwilligst, nutzen wir das Meta Pixel von Meta Platforms Ireland Ltd. Damit messen wir, ob unsere Werbung auf
+        Facebook und Instagram zu Bestellungen führt. Bei einer Bestellung übermitteln wir Meta zudem den Bestellwert und
+        deine Mailadresse in verschlüsselter Form (Hash). Du kannst die Einwilligung jederzeit widerrufen, indem du die
+        Website Daten in deinem Browser löschst. Bei der Zahlung gelten zusätzlich die Bestimmungen von Stripe.
+      </p>
 
       <h2>Deine Rechte</h2>
       <p>

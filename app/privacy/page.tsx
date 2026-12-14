@@ -49,8 +49,13 @@ export default function Privacy() {
       <h2>How long we keep data</h2>
       <p>We delete photos, work files and the finished movie 90 days after delivery. Unpaid orders are deleted after 30 days. Accounting records are kept as long as the law requires.</p>
 
-      <h2>Cookies</h2>
-      <p>This website only uses technically necessary cookies. Stripe's terms also apply during payment.</p>
+      <h2>Cookies and ad measurement</h2>
+      <p>
+        Without your consent this website only uses technically necessary cookies. If you accept in the cookie notice,
+        we use the Meta Pixel by Meta Platforms Inc. to measure whether our ads on Facebook and Instagram lead to orders.
+        When you order, we also send Meta the order value and your email address in hashed form. You can withdraw consent
+        any time by clearing this site's data in your browser. Stripe's terms also apply during payment.
+      </p>
 
       <h2>Your rights</h2>
       <p>

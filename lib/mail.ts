@@ -11,14 +11,14 @@ const absender = () => {
 };
 
 // Auf true setzen, sobald ourmoviegift.com bei Resend bestätigt ist
-const EN_MAIL_VERIFIED = false;
+const EN_MAIL_VERIFIED = true;
 
 async function send(to: string, subject: string, html: string, site: Site = 'de') {
   const resend = new Resend(env('RESEND_API_KEY'));
   // Englische Mails gehen von ourmoviegift.com raus, sobald die Domain bei Resend bestätigt ist
   const from = site === 'en' ? (EN_MAIL_VERIFIED ? SITES.en.from : 'Our Movie Gift <hallo@misfilmli.ch>') : absender();
-  // Antworten auf englische Mails landen vorerst bei hallo@misfilmli.ch, bis hello@ourmoviegift.com Mails empfangen kann
-  const { error } = await resend.emails.send({ from, to, subject, html, replyTo: SITES.de.mail });
+  // Antworten gehen an die Adresse des Auftritts, beide werden an Zekis Postfach weitergeleitet
+  const { error } = await resend.emails.send({ from, to, subject, html, replyTo: SITES[site].mail });
   if (error) throw new Error(`Mail Fehler: ${error.message}`);
 }
 
