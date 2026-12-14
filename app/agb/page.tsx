@@ -9,7 +9,7 @@ export default function AGB() {
       <p className="mute">Stand: {C.updated}</p>
 
       <h2>1. Geltung</h2>
-      <p>Diese AGB gelten für alle Bestellungen auf misfilmli.ch bei {C.name}, {C.city}.</p>
+      <p>Diese AGB gelten für alle Bestellungen auf misfilmli.ch bei {C.city ? `${C.name}, ${C.city}` : C.name}.</p>
 
       <h2>2. Leistung</h2>
       <p>

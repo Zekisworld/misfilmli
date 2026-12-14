@@ -1,4 +1,4 @@
-import { COMPANY as C } from '@/lib/company';
+import { COMPANY as C, adresseZeile } from '@/lib/company';
 
 export const metadata = { title: 'Datenschutz · misfilmli' };
 
@@ -21,7 +21,7 @@ export default function Datenschutz() {
       <p className="mute">Stand: {C.updated}</p>
 
       <h2>Verantwortlich</h2>
-      <p>{C.name}, {C.street}, {C.city}, {C.country}. Mail: {C.email}</p>
+      <p>{adresseZeile()}. Mail: {C.email}</p>
 
       <h2>Welche Daten wir bearbeiten</h2>
       <p>

@@ -1,11 +1,16 @@
 // Angaben für Impressum, Datenschutz und AGB. Hier einmal eintragen, dann stimmen alle Rechtsseiten.
+// Leere Felder werden auf den Seiten einfach weggelassen. Vor dem Start Adresse und UID ergänzen.
 export const COMPANY = {
-  name: 'FIRMENNAME EINTRAGEN',
-  street: 'STRASSE UND NUMMER EINTRAGEN',
-  city: 'PLZ UND ORT EINTRAGEN',
+  name: 'Movie Nation GmbH',
+  street: '',
+  city: '',
   country: 'Schweiz',
-  uid: 'CHE-XXX.XXX.XXX',
+  uid: '',
   email: 'hallo@misfilmli.ch',
   responsible: 'Zeki Bulgurcu',
-  updated: '13. Dezember 2026',
+  updated: '14. Dezember 2026',
 };
+
+// Name und Adresse als eine Zeile, ohne leere Teile
+export const adresseZeile = () =>
+  [COMPANY.name, COMPANY.street, COMPANY.city, COMPANY.country].filter(Boolean).join(', ');

@@ -7,9 +7,9 @@ export default function Impressum() {
     <>
       <h1>Impressum</h1>
       <p>
-        {C.name}<br />{C.street}<br />{C.city}<br />{C.country}
+        {[C.name, C.street, C.city, C.country].filter(Boolean).map((z, i) => (<span key={i}>{z}<br /></span>))}
       </p>
-      <p>Mail: {C.email}<br />UID: {C.uid}</p>
+      <p>Mail: {C.email}{C.uid ? <><br />UID: {C.uid}</> : null}</p>
       <p>Verantwortlich für den Inhalt: {C.responsible}</p>
       <h2>Haftungsausschluss</h2>
       <p>
