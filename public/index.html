@@ -215,8 +215,7 @@ header .btn{min-height:42px;padding:0 18px;font-size:15px}
 .xgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}
 .xgrid>.x:last-child:nth-child(odd){grid-column:1/-1}
 .x{background:var(--plum2);border-radius:22px;padding:14px;display:grid;grid-template-columns:minmax(120px,42%) 1fr;gap:6px 20px;align-items:center;overflow:hidden}
-.x .ph{grid-row:1/4;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;display:block;background:rgba(255,255,255,.08)}
-.xgrid>.x:last-child:nth-child(odd) .ph{aspect-ratio:16/7}
+.x .ph{grid-row:1/4;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 30%;border-radius:16px;display:block;background:rgba(255,255,255,.08)}
 .xgrid>.x:last-child:nth-child(odd){grid-template-columns:minmax(120px,calc(21% - 9px)) 1fr}
 .x h3,.x p,.x .pr{grid-column:2;align-self:end}.x p{align-self:start}
 @media(max-width:700px){.xgrid{grid-template-columns:1fr;gap:12px}.x,.xgrid>.x:last-child:nth-child(odd){grid-template-columns:36% 1fr;padding:10px;gap:4px 14px}.x .ph,.xgrid>.x:last-child:nth-child(odd) .ph{aspect-ratio:1/1;border-radius:12px}.x h3{font-size:17px}.x p{font-size:14px;line-height:1.35}.x .pr{font-size:19px}}
