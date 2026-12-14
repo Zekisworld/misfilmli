@@ -17,7 +17,8 @@ async function send(to: string, subject: string, html: string, site: Site = 'de'
   const resend = new Resend(env('RESEND_API_KEY'));
   // Englische Mails gehen von ourmoviegift.com raus, sobald die Domain bei Resend bestätigt ist
   const from = site === 'en' ? (EN_MAIL_VERIFIED ? SITES.en.from : 'Our Movie Gift <hallo@misfilmli.ch>') : absender();
-  const { error } = await resend.emails.send({ from, to, subject, html, replyTo: SITES[site].mail });
+  // Antworten auf englische Mails landen vorerst bei hallo@misfilmli.ch, bis hello@ourmoviegift.com Mails empfangen kann
+  const { error } = await resend.emails.send({ from, to, subject, html, replyTo: SITES.de.mail });
   if (error) throw new Error(`Mail Fehler: ${error.message}`);
 }
 
