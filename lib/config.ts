@@ -23,7 +23,12 @@ export function env(name: string, fallback?: string): string {
   return v;
 }
 
-export const siteUrl = () => env('SITE_URL', 'http://localhost:3000').replace(/\/$/, '');
+// Hauptadresse der Website. Die alte Vercel Adresse wird auf die eigene Domain umgebogen,
+// damit Links in Mails und bei Stripe immer auf misfilmli.ch zeigen.
+export const siteUrl = () => {
+  const u = env('SITE_URL', 'http://localhost:3000').replace(/\/$/, '');
+  return /\.vercel\.app$/.test(u) ? 'https://www.misfilmli.ch' : u;
+};
 export const testMode = () => process.env.TEST_MODE === 'true';
 export const requireReview = () => process.env.REQUIRE_REVIEW !== 'false';
 

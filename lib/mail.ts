@@ -3,9 +3,15 @@ import { env, siteUrl } from './config';
 
 const esc = (s: string) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
+// Absender: die eigene Domain ist bei Resend bestätigt, die Testadresse von Resend wird ersetzt
+const absender = () => {
+  const f = process.env.MAIL_FROM ?? '';
+  return !f || f.includes('resend.dev') ? 'misfilmli <hallo@misfilmli.ch>' : f;
+};
+
 async function send(to: string, subject: string, html: string) {
   const resend = new Resend(env('RESEND_API_KEY'));
-  const { error } = await resend.emails.send({ from: env('MAIL_FROM'), to, subject, html });
+  const { error } = await resend.emails.send({ from: absender(), to, subject, html, replyTo: 'hallo@misfilmli.ch' });
   if (error) throw new Error(`Mail Fehler: ${error.message}`);
 }
 
