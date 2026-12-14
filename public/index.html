@@ -47,7 +47,7 @@ header .btn{min-height:42px;padding:0 18px;font-size:15px}
     <nav aria-label="Hauptnavigation">
       <a href="#anlaesse">Anlässe</a><a href="#ablauf">So geht's</a><a href="#stimme">Sprache</a><a href="#extras">Extras</a><a href="#preise">Preise</a><a href="#fragen">Fragen</a>
     </nav>
-    <button class="btn" data-open>Gratis Filmplakat</button>
+    <button class="btn" data-open>Film erstellen</button>
   </div>
 </header>
 
@@ -71,8 +71,8 @@ header .btn{min-height:42px;padding:0 18px;font-size:15px}
       <h1><span id="lpH">Eure Geschichte als eigener Film.</span> <span class="hl">Erzählt auf Schweizerdeutsch oder&nbsp;Hochdeutsch.</span></h1>
       <p class="lead" id="lpL">Aus euren Fotos werden Filmfiguren, aus euren Erinnerungen ein Drehbuch. Für jeden Anlass, der zählt: Liebe, Familie, Lebensstationen, Abschied.</p>
       
-      <button class="btn" data-open>Gratis Filmplakat erstellen</button>
-      <p class="free">Kostenlos und ohne Zahlungsdaten. In 3 Minuten siehst du euch als Filmfiguren.</p>
+      <button class="btn cta" data-open>Erstell meinen Film <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <p class="free">Du startest mit einem Gratis Filmplakat, ohne Zahlungsdaten. In 3 Minuten siehst du euch als Filmfiguren.</p>
       <ul class="trust">
         <li><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#ffcc33"/><path d="M6 11.5l3.2 3L16 8" stroke="#2a1840" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>Für jeden Anlass, von Liebe bis Abschied</li>
         <li><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#ffcc33"/><path d="M6 11.5l3.2 3L16 8" stroke="#2a1840" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>Fertiger Film innert 48 Stunden</li>
@@ -113,7 +113,7 @@ header .btn{min-height:42px;padding:0 18px;font-size:15px}
       <p class="lpnote">Beispiel mit erfundenen Namen. Euer Film erzählt eure eigene Geschichte, mit euren Figuren.</p>
       <ol id="lpFilm"></ol>
     </div>
-    <div class="lpcta"><button class="btn" data-open>Gratis Filmplakat erstellen</button><p class="free">Kostenlos und ohne Zahlungsdaten. In 3 Minuten seht ihr euch als Filmfiguren.</p></div>
+    <div class="lpcta"><button class="btn cta" data-open>Erstell meinen Film <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="free">Du startest mit einem Gratis Filmplakat, ohne Zahlungsdaten. In 3 Minuten seht ihr euch als Filmfiguren.</p></div>
   </div>
 </section>
 <section class="band" id="figuren">
@@ -355,7 +355,10 @@ footer .copy{grid-column:1/-1;border-top:1px solid #4a3468;padding-top:16px;font
 .rv{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
 .rv .st{color:#f5b800;font-size:20px;letter-spacing:2px}.rv p{margin:8px 0}.rv small{color:var(--mute);font-weight:700}
 .rvtrust{margin:12px 0 0;font:800 15px Nunito,sans-serif}.rvtrust b{color:var(--sun)}
-.free{margin:10px 0 0;font:700 14px Nunito,sans-serif;opacity:.85}
+.free{margin:12px 0 0;font:700 14px Nunito,sans-serif;opacity:.85}
+.btn.cta{min-height:68px;padding:0 38px;font-size:22px;gap:12px;box-shadow:0 6px 0 color-mix(in srgb,var(--rose) 55%,#000),0 14px 36px color-mix(in srgb,var(--rose) 45%,transparent);transition:transform .15s}
+.btn.cta:hover{transform:translateY(-2px)}.btn.cta:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--rose) 55%,#000)}
+@media(max-width:600px){.btn.cta{width:100%;min-height:62px;font-size:20px}}
 .pst{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;box-shadow:0 18px 36px rgba(0,0,0,.25);background:#2a1840;color:#fff;text-align:center}
 .pst img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pst .pt{position:absolute;top:5%;left:0;right:0;font:800 12px Nunito,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 1px 6px rgba(0,0,0,.6)}
