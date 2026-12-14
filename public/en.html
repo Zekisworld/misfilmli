@@ -253,6 +253,22 @@ header .btn{min-height:42px;padding:0 18px;font-size:15px}
 @media(max-width:700px){.tier.gold{transform:none}.tiers{gap:22px}}
 .pnote{margin-top:18px;color:var(--mute);font-size:15px}
 </style>
+<style>
+.bspgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:28px}
+.bsp figure{margin:0}
+.bsp img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;display:block;box-shadow:0 14px 30px rgba(42,24,64,.18)}
+.bsp .tag{display:inline-block;margin:16px 0 6px;font:800 13px Nunito,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--rose)}
+.bsp h3{margin:0 0 6px;font-size:22px}
+.bsp p{margin:0;color:var(--mute)}
+@media(max-width:860px){.bspgrid{grid-template-columns:1fr;gap:30px}}
+</style>
+<section class="band bsp" id="examples">
+  <div class="wrap">
+    <h2>What your movie can look like</h2>
+    <p class="lead">Three example scenes. Your movie is made from your photos and your memories.</p>
+    <div class="bspgrid"><figure><img src="bsp/tanz.jpg" alt="Example scene: Your first dance" loading="lazy" width="900" height="507"><figcaption><span class="tag">Love</span><h3>Your first dance</h3><p>Barefoot on the beach at sunset. Even if there is not a single photo of that moment, your movie brings it back.</p></figcaption></figure><figure><img src="bsp/schlitten.jpg" alt="Example scene: The wildest sled ride" loading="lazy" width="900" height="507"><figcaption><span class="tag">Friendship</span><h3>The wildest sled ride</h3><p>Best friends, a dog and that one sock he never gives back. Your inside jokes make the movie one of a kind.</p></figcaption></figure><figure><img src="bsp/drache.jpg" alt="Example scene: Oskar and the little dragon" loading="lazy" width="900" height="507"><figcaption><span class="tag">Kids and pets</span><h3>Oskar and the little dragon</h3><p>The family dog as the hero of an enchanted forest. Kids recognize him right away, down to his floppy ear.</p></figcaption></figure></div>
+  </div>
+</section>
 <section class="band" id="pricing">
   <div class="wrap">
     <h2>Pay once, no subscription</h2>
