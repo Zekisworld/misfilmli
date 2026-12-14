@@ -24,7 +24,7 @@ export default function ScriptActions({ id, t, changes, en = false }: { id: stri
   return (
     <div className="card">
       <h2>{T('Passt alles?', 'All good?')}</h2>
-      <p>{T('Wenn du freigibst, produzieren wir euren Film. Spätestens 48 Stunden später ist er da.', 'Once you approve, we produce your movie. It arrives within 48 hours.')}</p>
+      <p>{T('Wenn du freigibst, produzieren wir euren Film. Spätestens 24 Stunden später ist er da.', 'Once you approve, we produce your movie. It arrives within 24 hours.')}</p>
       <div className="row">
         <button className="btn" disabled={busy} onClick={() => call('approve', {})}>{T('Drehbuch freigeben', 'Approve the script')}</button>
       </div>

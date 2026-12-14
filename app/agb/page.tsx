@@ -29,7 +29,7 @@ export default function AGB() {
       <h2>4. Ablauf und Lieferung</h2>
       <p>
         Nach der Zahlung erhältst du das Drehbuch per Mail zur Freigabe. Vor der Freigabe kannst du bis zu zwei Änderungen
-        wünschen. Nach der Freigabe liefern wir den Film in der Regel innert 48 Stunden als Link per Mail. Die Links sind
+        wünschen. Nach der Freigabe liefern wir den Film in der Regel innert 24 Stunden als Link per Mail. Die Links sind
         30 Tage gültig, lade deine Dateien in dieser Zeit herunter. Verzögerungen durch technische Störungen bei
         Dienstleistern sind möglich.
       </p>

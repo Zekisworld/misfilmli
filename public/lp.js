@@ -37,7 +37,7 @@
       ],
     },
     jahrestag: {
-      badge: 'Fertig innert 48 Stunden',
+      badge: 'Fertig innert 24 Stunden',
       whyT: 'Ein Geschenk, das eure Jahre erzählt',
       why: [
         ['Vom ersten Date bis heute', 'Euer Weg zusammen als Film, mit den Momenten, die nur ihr kennt.'],
@@ -73,7 +73,7 @@
       ],
     },
     geburtstag: {
-      badge: 'Fertig innert 48 Stunden',
+      badge: 'Fertig innert 24 Stunden',
       whyT: 'Ein Geburtstagsgeschenk, das es nur einmal gibt',
       why: [
         ['Das Geburtstagskind als Star', 'Mit seinen Eigenheiten, Lieblingssprüchen und den Menschen, die ihm wichtig sind.'],
@@ -111,10 +111,10 @@
       why: [
         ['Ihr im Winterwunderland', 'Eure Figuren im verschneiten Dorf, beim Guetzle, Schmücken und Feiern.'],
         ['Euer Jahr in einem Film', 'Mit den Momenten, die dieses Jahr besonders gemacht haben.'],
-        ['Last Minute und trotzdem persönlich', 'Fertig innert 48 Stunden, digital per Mail.'],
+        ['Last Minute und trotzdem persönlich', 'Fertig innert 24 Stunden, digital per Mail.'],
       ],
       film: ['Der erste Schnee fiel, und Familie Meier war bereit. Fast.', 'Der Baum: wie jedes Jahr ein bisschen schief.', 'Grosi buk Guetzli für ein ganzes Dorf.', 'Und Luna wollte unbedingt den Stern aufsetzen.', 'Frohe Weihnachten. Schön, dass wir uns haben.'],
-      faq: [['Wird es rechtzeitig fertig?', 'Der Film ist innert 48 Stunden fertig. Bestellst du rechtzeitig, liegt er vor Heiligabend in deinem Postfach.']],
+      faq: [['Wird es rechtzeitig fertig?', 'Der Film ist innert 24 Stunden fertig. Bestellst du rechtzeitig, liegt er vor Heiligabend in deinem Postfach.']],
     },
     silvester: {
       badge: bis(next(12, 31), 'zu Silvester'),

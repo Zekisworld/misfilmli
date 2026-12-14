@@ -42,11 +42,11 @@ export async function mailOrderReceived(o: any) {
 export async function mailScriptReady(o: any) {
   if (siteOf(o) === 'en') {
     await send(o.email, 'Your script is ready',
-      wrap(`<h2>Your script: ${esc(o.script?.titel)}</h2><p>Read it and approve it. Then we produce your movie, it arrives within 48 hours.</p>${button(statusLink(o), 'Read and approve the script')}`, 'en'), 'en');
+      wrap(`<h2>Your script: ${esc(o.script?.titel)}</h2><p>Read it and approve it. Then we produce your movie, it arrives within 24 hours.</p>${button(statusLink(o), 'Read and approve the script')}`, 'en'), 'en');
     return;
   }
   await send(o.email, 'Euer Drehbuch ist fertig',
-    wrap(`<h2>Euer Drehbuch: ${esc(o.script?.titel)}</h2><p>Lies es durch und gib es frei. Danach produzieren wir euren Film, spätestens 48 Stunden später ist er da.</p>${button(statusLink(o), 'Drehbuch ansehen und freigeben')}`));
+    wrap(`<h2>Euer Drehbuch: ${esc(o.script?.titel)}</h2><p>Lies es durch und gib es frei. Danach produzieren wir euren Film, spätestens 24 Stunden später ist er da.</p>${button(statusLink(o), 'Drehbuch ansehen und freigeben')}`));
 }
 
 export async function mailFilmReady(o: any, links: { film: string; lied?: string | null; buch?: string | null; hoer?: string | null; plakat?: string | null; hoch?: string | null; geschenk?: string; nachkauf?: string | null }, nachkauf = false) {
@@ -111,11 +111,11 @@ export async function mailPoster(to: string, posterUrl: string, b: string, weite
 export async function mailPosterReminder(to: string, posterUrl: string | null, b: string, weiter: string, site: Site = 'de') {
   if (site === 'en') {
     await send(to, 'Your movie is still waiting for you',
-      wrap(`<h2>Your movie is still waiting for you</h2><p>Yesterday you made your movie poster${b ? ` for ${esc(b)}` : ''}. In 48 hours your characters become a whole animated movie with a narrator.</p>${posterUrl ? `<p><img src="${posterUrl}" alt="Your movie poster" style="width:100%;max-width:300px;border-radius:12px"></p>` : ''}${button(weiter, 'Continue with your poster')}<p style="color:#888;font-size:13px">This is our only reminder. We won't write again.</p>`, 'en'), 'en');
+      wrap(`<h2>Your movie is still waiting for you</h2><p>Yesterday you made your movie poster${b ? ` for ${esc(b)}` : ''}. In 24 hours your characters become a whole animated movie with a narrator.</p>${posterUrl ? `<p><img src="${posterUrl}" alt="Your movie poster" style="width:100%;max-width:300px;border-radius:12px"></p>` : ''}${button(weiter, 'Continue with your poster')}<p style="color:#888;font-size:13px">This is our only reminder. We won't write again.</p>`, 'en'), 'en');
     return;
   }
   await send(to, 'Euer Film wartet noch auf euch',
-    wrap(`<h2>Euer Film wartet noch auf euch</h2><p>Gestern hast du euer Filmplakat${b ? ` für ${esc(b)}` : ''} erstellt. Aus euren Figuren wird in 48 Stunden ein ganzer Film, erzählt auf Schweizerdeutsch oder Hochdeutsch.</p>${posterUrl ? `<p><img src="${posterUrl}" alt="Euer Filmplakat" style="width:100%;max-width:300px;border-radius:12px"></p>` : ''}${button(weiter, 'Beim Plakat weitermachen')}<p style="color:#888;font-size:13px">Das ist die einzige Erinnerung. Danach schreiben wir dir nicht mehr.</p>`));
+    wrap(`<h2>Euer Film wartet noch auf euch</h2><p>Gestern hast du euer Filmplakat${b ? ` für ${esc(b)}` : ''} erstellt. Aus euren Figuren wird in 24 Stunden ein ganzer Film, erzählt auf Schweizerdeutsch oder Hochdeutsch.</p>${posterUrl ? `<p><img src="${posterUrl}" alt="Euer Filmplakat" style="width:100%;max-width:300px;border-radius:12px"></p>` : ''}${button(weiter, 'Beim Plakat weitermachen')}<p style="color:#888;font-size:13px">Das ist die einzige Erinnerung. Danach schreiben wir dir nicht mehr.</p>`));
 }
 
 // Bewertungsanfrage zwei Tage nach dem fertigen Film

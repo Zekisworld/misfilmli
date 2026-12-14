@@ -27,7 +27,7 @@ export default function Terms() {
       <h2>4. Process and delivery</h2>
       <p>
         After payment you get the script by email to approve. Before approving you can ask for up to two changes. After you
-        approve, we usually deliver the movie within 48 hours as a download link by email. Links work for 30 days, please
+        approve, we usually deliver the movie within 24 hours as a download link by email. Links work for 30 days, please
         download your files within that time. Delays caused by technical problems at our service providers are possible.
       </p>
 
