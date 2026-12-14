@@ -67,7 +67,7 @@ ${musterFuer(data, gruppe)}
 Antworte nur mit JSON in dieser Form:
 {"titel":"","figuren":"","szenen":[{"bild":"","bewegung":"","text":""}],"widmung":""}`;
 
-  const entwurf = (await askJson(prompt, 6000)) as Script;
+  const entwurf = (await askJson(prompt)) as Script;
   if (!Array.isArray(entwurf.szenen) || entwurf.szenen.length === 0) throw new Error('Drehbuch ohne Szenen');
 
   // Lektorat: Claude prüft den Entwurf gegen die Checkliste und verbessert ihn
@@ -80,7 +80,7 @@ ${prompt.slice(0, prompt.indexOf('FORMAT'))}
 ENTWURF
 ${JSON.stringify(entwurf)}
 
-Antworte nur mit JSON in derselben Form wie der Entwurf, mit genau ${n} Szenen.`, 6000)) as Script;
+Antworte nur mit JSON in derselben Form wie der Entwurf, mit genau ${n} Szenen.`)) as Script;
     if (Array.isArray(geprueft?.szenen) && geprueft.szenen.length >= Math.min(n, entwurf.szenen.length)) script = geprueft;
   } catch {
     // Lektorat ist eine Verbesserung, kein Muss: bei Fehler bleibt der Entwurf
@@ -109,15 +109,28 @@ function sprachText(data: any) {
     : 'Hochdeutsch (Schweizer Schreibweise ohne ß)';
 }
 
-async function askJson(prompt: string, maxTokens = 4000): Promise<any> {
+async function askJson(prompt: string, maxTokens = 16000): Promise<any> {
   const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') });
-  const res = await client.messages.create({
-    model: env('ANTHROPIC_MODEL', 'claude-sonnet-5-5'),
-    max_tokens: maxTokens,
-    messages: [{ role: 'user', content: prompt }],
-  });
-  const raw = res.content.map((c: any) => (c.type === 'text' ? c.text : '')).join('');
-  return JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+  let letzte = '';
+  // bis zu drei Versuche: lange Drehbücher brauchen Platz, und ab und zu kommt keine saubere Antwort
+  for (let versuch = 1; versuch <= 3; versuch++) {
+    const res = await client.messages
+      .stream({ model: env('ANTHROPIC_MODEL', 'claude-sonnet-5-5'), max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] })
+      .finalMessage();
+    const raw = res.content.map((c: any) => (c.type === 'text' ? c.text : '')).join('');
+    const a = raw.indexOf('{');
+    const b = raw.lastIndexOf('}');
+    if (a >= 0 && b > a) {
+      try {
+        return JSON.parse(raw.slice(a, b + 1));
+      } catch {
+        // unvollständiges JSON, nochmals versuchen
+      }
+    }
+    letzte = `Antwort ohne gültiges JSON (Versuch ${versuch}, Abbruchgrund ${res.stop_reason}, ${raw.length} Zeichen)`;
+    console.error(letzte);
+  }
+  throw new Error(letzte);
 }
 
 // Liedtext für den Abspann
