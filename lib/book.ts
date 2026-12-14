@@ -19,8 +19,15 @@ export async function buildBook(opts: { titel: string; cover: Buffer; pages: Pag
   const W = 595, H = 595, M = 36;
   const plum = rgb(0.165, 0.094, 0.251);
 
-  const embed = async (buf: Buffer) =>
-    buf[0] === 0x89 ? pdf.embedPng(buf) : pdf.embedJpg(buf);
+  // Bilder verkleinert als JPEG einbetten, sonst wird das PDF über 20 MB gross
+  const embed = async (buf: Buffer) => {
+    try {
+      const sharp = (await import('sharp')).default;
+      return pdf.embedJpg(await sharp(buf).resize({ width: 1200, withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toBuffer());
+    } catch {
+      return buf[0] === 0x89 ? pdf.embedPng(buf) : pdf.embedJpg(buf);
+    }
+  };
 
   const wrap = (text: string, f: any, size: number, width: number) => {
     const lines: string[] = [];

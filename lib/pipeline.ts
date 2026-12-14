@@ -198,33 +198,12 @@ async function step(o: any) {
         }
       }
       if (!p.renderId) {
-        const clips = await Promise.all(p.clips.map((c: string) => signedUrl(c)));
-        const voices = await Promise.all((p.voices ?? []).map((v: string | null) => (v ? signedUrl(v) : null)));
-        const briefVoice = p.briefVoice ? await signedUrl(p.briefVoice) : null;
-        const song = p.song ? await signedUrl(p.song) : null;
-        const stills = song ? await Promise.all((p.images ?? []).map((i: string) => signedUrl(i))) : [];
-        const music = p.music ? await signedUrl(p.music) : null;
-        const opts = { clips, voices, widmung: o.script.widmung || o.data.widmung, briefVoice, song, stills, music, en: o.data?.sprache === 'English' };
-        const renderId = await submitRender(opts);
-        // Hochformat ist ein Zusatz: scheitert es, wird der Film trotzdem geliefert
-        const renderIdHoch = await submitRender({ ...opts, hoch: true }).catch(() => null);
-        return save({ renderId, renderIdHoch });
-      }
-      if (p.renderIdHoch && !p.filmHoch && !p.hochFailed) {
-        try {
-          const h = await checkRender(p.renderIdHoch);
-          if (h) return save({ filmHoch: await mirror(h, `${o.id}/film_hochformat.mp4`) });
-        } catch {
-          return save({ hochFailed: true });
-        }
+        // Nur der normale Film. Das Hochformat entsteht erst, wenn der Kunde es auf der Geschenkseite anfordert.
+        const renderId = await submitRender(await renderOpts(o, p));
+        return save({ renderId });
       }
       const url = await checkRender(p.renderId);
       if (!url) return;
-      // auf das Hochformat höchstens rund 10 Minuten länger warten
-      if (p.renderIdHoch && !p.filmHoch && !p.hochFailed) {
-        const w = (p.hochWait ?? 0) + 1;
-        if (w < 10) return save({ hochWait: w });
-      }
       const path = await mirror(url, `${o.id}/film.mp4`);
       await updateOrder(o.id, { film_url: path, pipeline: { ...p, film: path } });
       if (requireReview()) {
@@ -367,5 +346,69 @@ export async function askReviews() {
   for (const o of orders ?? []) {
     await updateOrder(o.id, { pipeline: { ...(o.pipeline ?? {}), reviewAsked: new Date().toISOString() } });
     await mailReviewRequest(o).catch((e) => console.error('Bewertungsanfrage', e?.message ?? e));
+  }
+}
+
+// Bausteine für den Schnitt bei Shotstack
+async function renderOpts(o: any, p: any) {
+  const clips = await Promise.all(p.clips.map((c: string) => signedUrl(c)));
+  const voices = await Promise.all((p.voices ?? []).map((v: string | null) => (v ? signedUrl(v) : null)));
+  const briefVoice = p.briefVoice ? await signedUrl(p.briefVoice) : null;
+  const song = p.song ? await signedUrl(p.song) : null;
+  const stills = song ? await Promise.all((p.images ?? []).map((i: string) => signedUrl(i))) : [];
+  const music = p.music ? await signedUrl(p.music) : null;
+  return { clips, voices, widmung: o.script.widmung || o.data.widmung, briefVoice, song, stills, music, en: o.data?.sprache === 'English' };
+}
+
+// Hochformat für Instagram und TikTok, nur auf Wunsch. Jeder Aufruf bringt es einen Schritt weiter.
+export async function hochformat(o: any): Promise<{ url?: string; pending?: boolean; error?: string }> {
+  const p = o.pipeline ?? {};
+  if (!o.film_url) return { error: 'kein_film' };
+  if (p.filmHoch) return { url: await signedUrl(p.filmHoch, 60 * 60 * 6) };
+  if (p.renderIdHoch && !p.hochFailed) {
+    try {
+      const h = await checkRender(p.renderIdHoch);
+      if (!h) return { pending: true };
+      const path = await mirror(h, `${o.id}/film_hochformat.mp4`);
+      await updateOrder(o.id, { pipeline: { ...p, filmHoch: path } });
+      return { url: await signedUrl(path, 60 * 60 * 6) };
+    } catch {
+      await updateOrder(o.id, { pipeline: { ...p, hochFailed: true } });
+      return { error: 'fehler' };
+    }
+  }
+  if (p.cleaned || !p.clips?.length) return { error: 'abgelaufen' };
+  const renderIdHoch = await submitRender({ ...(await renderOpts(o, p)), hoch: true });
+  await updateOrder(o.id, { pipeline: { ...p, renderIdHoch, hochFailed: false } });
+  return { pending: true };
+}
+
+// 30 Tage nach der Lieferung: Zwischendateien löschen, nur was der Kunde bekommen hat bleibt
+export async function aufraeumen(limit = 3) {
+  const vor30t = new Date(Date.now() - 30 * 24 * 3600_000).toISOString();
+  const { data: rows } = await db()
+    .from('orders')
+    .select('*')
+    .eq('status', 'delivered')
+    .lt('pipeline->>deliveredAt', vor30t)
+    .is('pipeline->>cleaned', null)
+    .limit(limit);
+  for (const o of rows ?? []) {
+    const p = o.pipeline ?? {};
+    const behalten = new Set([o.film_url, p.filmHoch, p.poster, p.song, p.book, p.hoer].filter(Boolean));
+    const weg: string[] = [];
+    for (const ordner of [o.id, `${o.id}/hoer`]) {
+      const { data: files } = await db().storage.from('media').list(ordner, { limit: 1000 });
+      for (const f of files ?? []) {
+        if (!f.id) continue; // Unterordner
+        const pfad = `${ordner}/${f.name}`;
+        if (!behalten.has(pfad)) weg.push(pfad);
+      }
+    }
+    for (let i = 0; i < weg.length; i += 100) {
+      const { error } = await db().storage.from('media').remove(weg.slice(i, i + 100));
+      if (error) throw error;
+    }
+    await updateOrder(o.id, { pipeline: { ...p, cleaned: new Date().toISOString() } });
   }
 }

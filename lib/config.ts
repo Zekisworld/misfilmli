@@ -93,5 +93,5 @@ export function nachkaufOptionen(o: any): string[] {
   if (o?.status !== 'delivered') return [];
   const p = o.pipeline ?? {};
   const kid = o.data?.fuer === 'Meinem Kind';
-  return NACHKAUF.filter((k) => (k === 'lied' ? !p.song : k === 'buch' ? !p.book && p.images?.length : kid && !p.hoer));
+  return NACHKAUF.filter((k) => (k === 'lied' ? !p.song && !p.cleaned : k === 'buch' ? !p.book && p.images?.length && !p.cleaned : kid && !p.hoer));
 }

@@ -1,3 +1,4 @@
+import Hochformat from '@/app/Hochformat';
 import type { Metadata } from 'next';
 import { getOrder, signedUrl } from '@/lib/db';
 import { siteOf } from '@/lib/site';
@@ -31,7 +32,7 @@ export default async function Geschenk({ params, searchParams }: { params: { id:
       {widmung && <p style={{ fontSize: 22, fontStyle: 'italic', margin: '10px 0 24px' }}>{en ? `“${widmung}”` : `«${widmung}»`}</p>}
       <div className="row" style={{ justifyContent: 'center' }}>
         <a className="btn" href={film} download>{T('Film herunterladen', 'Download the movie')}</a>
-        {hoch && <a className="btn ghost" href={hoch} download>{T('Hochformat für Instagram', 'Vertical version for Instagram')}</a>}
+        {(hoch || !p.cleaned) && <Hochformat id={o.id} g={p.gift} url={hoch} en={en} />}
       </div>
       <div className="card" style={{ marginTop: 48 }}>
         <h3 style={{ marginTop: 0 }}>{T('Auch jemandem eine Freude machen?', 'Want to surprise someone too?')}</h3>

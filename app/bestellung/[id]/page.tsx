@@ -1,3 +1,4 @@
+import Hochformat from '@/app/Hochformat';
 import { getOrder, signedUrl } from '@/lib/db';
 import { nachkaufOptionen } from '@/lib/config';
 import ScriptActions from './ScriptActions';
@@ -58,7 +59,6 @@ export default async function OrderPage({ params, searchParams }: { params: { id
           p.song && signedUrl(p.song, 86400).then((u) => ({ u, t: T('Lied als MP3', 'Song as MP3') })),
           p.book && signedUrl(p.book, 86400).then((u) => ({ u, t: T('Bilderbuch als PDF', 'Picture book as PDF') })),
           p.hoer && signedUrl(p.hoer, 86400).then((u) => ({ u, t: T('Hörspiel als MP3', 'Audio story as MP3') })),
-          p.filmHoch && signedUrl(p.filmHoch, 86400).then((u) => ({ u, t: T('Hochformat für Instagram', 'Vertical version for Instagram') })),
         ])
       ).filter(Boolean)
     : [];
@@ -78,6 +78,7 @@ export default async function OrderPage({ params, searchParams }: { params: { id
             {p.gift && <a className="btn" href={`/film/${o.id}?g=${p.gift}`}>{T('Geschenkseite zum Weiterschicken', 'Gift page to share')}</a>}
             <a className="btn ghost" href={film} download>{T('Film herunterladen', 'Download the movie')}</a>
             {extras.map((x: any) => <a key={x.t} className="btn ghost" href={x.u} download>{x.t}</a>)}
+            {!p.cleaned && <Hochformat id={o.id} t={o.token} url={p.filmHoch ? await signedUrl(p.filmHoch, 86400) : null} en={en} />}
           </div>
         </div>
       )}
