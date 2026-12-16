@@ -2,8 +2,14 @@ import Anthropic from '@anthropic-ai/sdk';
 import { env, sceneCount } from './config';
 import { regieFuer, szenenProAkt, musterFuer, KAMERA, FLOSKELN, CHECKLISTE } from './regie';
 
-export type Scene = { bild: string; bewegung: string; text: string };
-export type Script = { titel: string; figuren: string; szenen: Scene[]; widmung: string; brief?: string };
+export type Scene = { bild: string; bewegung: string; text: string; wer?: string[] };
+export type Rolle = { name: string; look: string };
+export type Script = { titel: string; figuren: string; besetzung?: Rolle[]; szenen: Scene[]; widmung: string; brief?: string };
+
+// Zwei Figuren sind inbegriffen, jede weitere Figur (Person oder Haustier) kostet extra
+export function maxFiguren(data: any) {
+  return 2 + (data?.x?.person ? Math.max(1, Number(data.personen) || 1) : 0);
+}
 
 // Claude schreibt aus den Antworten des Kunden das Drehbuch.
 // bild und bewegung sind englische Anweisungen für die Bild und Video KI,
@@ -53,6 +59,7 @@ MUNDART TAUGLICH SCHREIBEN (sehr wichtig, der Text wird automatisch in Zürichde
 ANGABEN DES KUNDEN
 Schenkende Person: ${data.a}
 Beschenkte Person(en): ${data.b}${data.x?.person ? `\nZusätzliche Figuren im Film: ${data.personen ?? 1} (Namen stehen bei den beschenkten Personen)` : ''}
+FIGUREN IM BILD (verbindlich): höchstens ${maxFiguren(data)} Figuren, Personen und Haustiere zusammengezählt. Wer sonst in den Antworten vorkommt (zum Beispiel ein Baby, Geschwister, Freunde, ein Hund), erscheint nie im Bild, darf aber im Erzähltext erwähnt werden. Wähle die Figuren, um die es im Film geht.
 Empfänger: ${data.fuer}
 Anlass: ${data.anlass}
 Filmwelt (nur bei Kinderfilmen): ${data.welt || 'keine, realistische Welt passend zum Anlass'}
@@ -76,7 +83,9 @@ ${mundartRegeln}
 FORMAT
 "text": Erzähltext der Szene auf ${sprache}, höchstens 11 Wörter, wie ein Märchenerzähler gesprochen.
 "bild": auf Englisch, Kameraeinstellung, Ort, Licht, was die Figuren tun, passend zur Bildwelt. Die Figuren heissen dort "the main characters". Köpfe immer vollständig im Bild.
-"bewegung": auf Englisch, ein Satz für die Video KI, eine klare, ruhige Bewegung.
+"bewegung": auf Englisch, ein Satz für die Video KI, eine einzige einfache Bewegung am Ort: lächeln, lachen, sich umarmen, den Kopf drehen, winken, auf der Stelle tanzen, etwas in die Hand nehmen, oder die Kamera fährt langsam heran. Niemand geht oder läuft durch das Bild, keine Gruppen in Bewegung, nie rückwärts, keine schnellen Bewegungen, niemand verlässt das Bild.
+"besetzung": Liste der Figuren im Film, höchstens ${maxFiguren(data)}. "name" wie in den Antworten, "look" auf Englisch, woran man die Figur auf den Fotos erkennt (zum Beispiel "the man with short dark hair and a beard").
+"wer": in jeder Szene die Namen aus der Besetzung, die im Bild zu sehen sind. Nur wer in der Szene etwas tut, nicht immer alle.
 "figuren": auf Englisch, Kleidungsstil und Stimmung der Figuren, passend zum Anlass.
 "titel": kurzer, origineller Filmtitel auf ${en ? 'amerikanischem Englisch' : 'Hochdeutsch'}, der ein Detail aus den Antworten aufgreift. "widmung": die Widmung des Kunden, unverändert.
 Keine bekannten Filmfiguren, keine Marken.
@@ -85,7 +94,7 @@ Das folgende Beispiel zeigt nur Stil, Detailtiefe und Dichte. Übernimm keine In
 ${musterFuer(data, gruppe)}
 
 Antworte nur mit JSON in dieser Form:
-{"titel":"","figuren":"","szenen":[{"bild":"","bewegung":"","text":""}],"widmung":""}`;
+{"titel":"","figuren":"","besetzung":[{"name":"","look":""}],"szenen":[{"bild":"","bewegung":"","text":"","wer":[""]}],"widmung":""}`;
 
   const entwurf = (await askJson(prompt)) as Script;
   if (!Array.isArray(entwurf.szenen) || entwurf.szenen.length === 0) throw new Error('Drehbuch ohne Szenen');
@@ -102,10 +111,41 @@ ${JSON.stringify(entwurf)}
 
 Antworte nur mit JSON in derselben Form wie der Entwurf, mit genau ${n} Szenen.`)) as Script;
     if (Array.isArray(geprueft?.szenen) && geprueft.szenen.length >= Math.min(n, entwurf.szenen.length)) script = geprueft;
+    // Besetzung und Figuren pro Szene aus dem Entwurf behalten, falls das Lektorat sie weglässt
+    if (!script.besetzung && entwurf.besetzung) script.besetzung = entwurf.besetzung;
+    script.szenen.forEach((x, i) => { if (!x.wer && entwurf.szenen[i]?.wer) x.wer = entwurf.szenen[i].wer; });
   } catch {
     // Lektorat ist eine Verbesserung, kein Muss: bei Fehler bleibt der Entwurf
   }
 
+  // Mundart Lektorat: jeder Satz muss sich natürlich in Zürichdeutsch sagen lassen
+  if (!en && data.sprache !== 'Hochdeutsch') {
+    try {
+      const texte = script.szenen.map((x) => x.text);
+      const r = (await askJson(`Diese Erzähltexte werden automatisch Wort für Wort in Zürichdeutsch übersetzt und gesprochen. Wörter ohne gängige Mundart Entsprechung bleiben dabei Hochdeutsch und klingen falsch.
+Prüfe jeden Satz: Würde ein Zürcher Grosi das beim Erzählen am Familientisch genau so sagen? Wenn nicht, formuliere ihn um.
+Regeln:
+- Nur Wörter, die man im Zürcher Alltag wirklich sagt. Ersetze Schriftsprache: beeindruckend, erschaffen, verantwortungsbewusst, aufmerksam, plötzlich, jedoch, bereits, sogleich, erblicken, Feierabend haben (bildlich), sich verlieben in schwülstiger Form.
+- Keine zusammengesetzten Fachwörter und keine Aufzählungen von Eigenschaften. Lieber ein Beispiel: "Er vergisst nie, wo sie den Schirm liegen gelassen hat."
+- Keine Jahreszahlen ausgeschrieben. Statt "Zweitausendvierundzwanzig" lieber "Vor zwei Jahren" oder "In jenem Sommer".
+- Nur Gegenwart oder Perfekt, kein Präteritum, kein Genitiv.
+- Keine Redewendungen, die es nur auf Hochdeutsch gibt.
+- Inhalt, Namen, Pointe und Länge (höchstens 11 Wörter) bleiben gleich.
+Texte:
+${JSON.stringify(texte)}
+Antworte nur mit JSON: {"texte":["", ...]} in derselben Reihenfolge und Anzahl.`)) as any;
+      if (Array.isArray(r?.texte) && r.texte.length === texte.length) script.szenen.forEach((x, i) => { if (String(r.texte[i] || '').trim()) x.text = String(r.texte[i]).trim(); });
+    } catch {
+      // Lektorat ist eine Verbesserung, kein Muss
+    }
+  }
+
+  // Besetzung auf die bezahlte Anzahl Figuren begrenzen
+  if (Array.isArray(script.besetzung)) {
+    script.besetzung = script.besetzung.filter((r) => r?.name).slice(0, maxFiguren(data));
+    const namen = new Set(script.besetzung.map((r) => r.name));
+    for (const x of script.szenen) x.wer = (Array.isArray(x.wer) ? x.wer : []).filter((w) => namen.has(w));
+  }
   script.szenen = script.szenen.slice(0, n);
   script.widmung = data.widmung || script.widmung;
   if (data.x?.brief && data.brief) script.brief = data.brief;

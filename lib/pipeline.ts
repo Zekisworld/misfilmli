@@ -89,7 +89,7 @@ async function step(o: any) {
       }
       if (!p.charJob) {
         const urls = await Promise.all(o.photos.map((path: string) => signedUrl(path)));
-        const job = await submitCharacters(urls, o.script?.figuren ?? '');
+        const job = await submitCharacters(urls, o.script?.figuren ?? '', o.script?.besetzung);
         return save({ charJob: job });
       }
       const url = await check(p.charJob);
@@ -104,7 +104,8 @@ async function step(o: any) {
       if (!jobs.length) {
         const charUrl = await signedUrl(p.characters);
         const submitted = [];
-        for (const s of scenes) submitted.push(await submitSceneImage(charUrl, s.bild));
+        const looks = new Map<string, string>((o.script?.besetzung ?? []).map((r: any) => [r.name, r.look]));
+        for (const s of scenes) submitted.push(await submitSceneImage(charUrl, s.bild, (s.wer ?? []).map((w: string) => looks.get(w)).filter(Boolean) as string[]));
         return save({ imgJobs: submitted, images: [] });
       }
       const images: (string | null)[] = p.images?.length ? p.images : jobs.map(() => null);

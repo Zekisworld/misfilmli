@@ -15,12 +15,16 @@ function init() {
 export const STYLE =
   'stylized 3D animated family feature film look, big expressive eyes, soft rounded shapes, warm cinematic lighting, high quality CGI render, no text, no logos';
 
-export async function submitCharacters(photoUrls: string[], figuren: string) {
+export async function submitCharacters(photoUrls: string[], figuren: string, besetzung?: { name: string; look: string }[]) {
   init();
   const model = env('FAL_IMAGE_MODEL', 'fal-ai/nano-banana/edit');
+  // Nur die bezahlten Figuren: weitere Personen auf den Fotos (zum Beispiel ein Baby) werden weggelassen
+  const nur = besetzung?.length
+    ? ` Create exactly ${besetzung.length} character${besetzung.length > 1 ? 's' : ''} and nobody else: ${besetzung.map((r) => r.look).join('; ')}. If the photos show any other people or animals, leave them out completely.`
+    : ' Keep every person clearly recognizable.';
   const { request_id } = await fal.queue.submit(model, {
     input: {
-      prompt: `Turn the people in the reference photos into ${STYLE}. Keep every person clearly recognizable: face, hair, glasses, beard and typical clothing. Show them together, standing side by side, neutral friendly pose, plain soft background, whole heads and hair fully visible with space above them. ${figuren}`,
+      prompt: `Turn the people in the reference photos into ${STYLE}.${nur} Keep their faces, hair, glasses, beards and typical clothing recognizable. Show them together, standing side by side, neutral friendly pose, plain soft background, whole heads and hair fully visible with space above them. ${figuren}`,
       image_urls: photoUrls,
       aspect_ratio: '16:9',
     },
@@ -28,12 +32,16 @@ export async function submitCharacters(photoUrls: string[], figuren: string) {
   return { model, id: request_id };
 }
 
-export async function submitSceneImage(characterUrl: string, bild: string) {
+export async function submitSceneImage(characterUrl: string, bild: string, wer?: string[]) {
   init();
   const model = env('FAL_IMAGE_MODEL', 'fal-ai/nano-banana/edit');
+  // Nur die Figuren, die in dieser Szene vorkommen, nicht immer alle
+  const nur = wer?.length
+    ? ` In this scene only these characters appear: ${wer.join('; ')}. Every other character from the reference image is absent.`
+    : '';
   const { request_id } = await fal.queue.submit(model, {
     input: {
-      prompt: `${STYLE}. The main characters are exactly the characters from the reference image, same faces, hair and clothes. Scene: ${bild}. Wide 16:9 film frame, medium wide shot, the characters' complete heads and faces are fully inside the frame with headroom above, nobody cut off at the top.`,
+      prompt: `${STYLE}. The characters look exactly like in the reference image, same faces, hair and clothes.${nur} Scene: ${bild}. Wide 16:9 film frame, medium wide shot, the characters' complete heads and faces are fully inside the frame with headroom above, nobody cut off at the top.`,
       image_urls: [characterUrl],
       aspect_ratio: '16:9',
     },
@@ -46,7 +54,7 @@ export async function submitSceneVideo(imageUrl: string, bewegung: string) {
   const model = env('FAL_VIDEO_MODEL', 'fal-ai/bytedance/seedance/v1/pro/image-to-video');
   const { request_id } = await fal.queue.submit(model, {
     input: {
-      prompt: `${bewegung} Smooth playful animation film motion, keep characters and setting consistent with the start image. No text.`,
+      prompt: `${bewegung} Gentle, natural animation film motion. Characters move only in the direction they face, nobody walks or moves backwards, no reversed motion, no sudden moves, no extra people appear. Keep faces, bodies, characters and setting consistent with the start image. No text.`,
       image_url: imageUrl,
       duration: '5',
       aspect_ratio: '16:9',
