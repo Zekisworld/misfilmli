@@ -21,6 +21,11 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   } else if (action === 'redo_film') {
     // Film komplett neu produzieren (Drehbuch bleibt)
     await updateOrder(o.id, { status: 'characters', pipeline: {}, film_url: null, attempts: 0, error: null });
+  } else if (action === 'recut') {
+    // Nur neu schneiden: Szenen, Stimmen und Musik bleiben, kostet nur die Renderminuten
+    if (o.status !== 'review' || !o.pipeline?.clips?.length) return NextResponse.json({ error: 'Nur bei fertigem Film möglich' }, { status: 409 });
+    const { renderId, renderIdHoch, filmHoch, hochFailed, ...rest } = o.pipeline;
+    await updateOrder(o.id, { status: 'rendering', pipeline: rest, film_url: null, attempts: 0, error: null, locked_until: null });
   } else {
     return NextResponse.json({ error: 'Unbekannte Aktion' }, { status: 400 });
   }
