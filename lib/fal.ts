@@ -20,7 +20,7 @@ export async function submitCharacters(photoUrls: string[], figuren: string, bes
   const model = env('FAL_IMAGE_MODEL', 'fal-ai/nano-banana/edit');
   // Nur die bezahlten Figuren: weitere Personen auf den Fotos (zum Beispiel ein Baby) werden weggelassen
   const nur = besetzung?.length
-    ? ` Create exactly ${besetzung.length} character${besetzung.length > 1 ? 's' : ''} and nobody else: ${besetzung.map((r) => r.look).join('; ')}. If the photos show any other people or animals, leave them out completely.`
+    ? ` Create exactly ${besetzung.length} character${besetzung.length > 1 ? 's' : ''} and nobody else: ${besetzung.map((r) => r.look).join('; ')}. If the photos show any other people or animals, for example a baby or child in someone's arms, leave them out completely. Nobody holds a baby.`
     : ' Keep every person clearly recognizable.';
   const { request_id } = await fal.queue.submit(model, {
     input: {
@@ -37,7 +37,7 @@ export async function submitSceneImage(characterUrl: string, bild: string, wer?:
   const model = env('FAL_IMAGE_MODEL', 'fal-ai/nano-banana/edit');
   // Nur die Figuren, die in dieser Szene vorkommen, nicht immer alle
   const nur = wer?.length
-    ? ` In this scene only these characters appear: ${wer.join('; ')}. Every other character from the reference image is absent.`
+    ? ` In this scene only these characters appear: ${wer.join('; ')}. Every other character from the reference image is absent. No other people, no babies, no children and no animals in the picture.`
     : '';
   const { request_id } = await fal.queue.submit(model, {
     input: {

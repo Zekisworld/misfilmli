@@ -1,7 +1,8 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 import { NextResponse } from 'next/server';
-import { getOrder, updateOrder } from '@/lib/db';
+import { getOrder, updateOrder, db } from '@/lib/db';
+import { randomBytes } from 'crypto';
 import { deliver } from '@/lib/pipeline';
 
 export const runtime = 'nodejs';
@@ -21,6 +22,16 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   } else if (action === 'redo_film') {
     // Film komplett neu produzieren (Drehbuch bleibt)
     await updateOrder(o.id, { status: 'characters', pipeline: {}, film_url: null, attempts: 0, error: null });
+  } else if (action === 'test_copy') {
+    // Neue Testbestellung mit denselben Angaben und Fotos, ohne Zahlung, Drehbuch wird automatisch freigegeben
+    const { poster, ...data } = o.data ?? {};
+    const { data: neu, error } = await db()
+      .from('orders')
+      .insert({ token: randomBytes(24).toString('hex'), email: o.email, data: { ...data, test: true }, total_chf: 0, status: 'paid', photos: o.photos })
+      .select('id')
+      .single();
+    if (error) throw error;
+    return NextResponse.json({ ok: true, id: neu.id });
   } else if (action === 'recut') {
     // Nur neu schneiden: Szenen, Stimmen und Musik bleiben, kostet nur die Renderminuten
     if (o.status !== 'review' || !o.pipeline?.clips?.length) return NextResponse.json({ error: 'Nur bei fertigem Film möglich' }, { status: 409 });

@@ -76,6 +76,11 @@ async function step(o: any) {
     case 'paid':
     case 'script_change': {
       const script = await writeScript(o.data, o.status === 'script_change' ? o.change_request : null, o.script);
+      // Testbestellungen aus dem Adminbereich: Drehbuch automatisch freigeben
+      if (o.data?.test) {
+        await updateOrder(o.id, { script, status: 'characters', pipeline: {}, change_request: null });
+        return;
+      }
       await updateOrder(o.id, { script, status: 'script_ready', change_request: null });
       await mailScriptReady({ ...o, script });
       return;

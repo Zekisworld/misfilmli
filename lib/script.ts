@@ -82,7 +82,7 @@ ${mundartRegeln}
 
 FORMAT
 "text": Erzähltext der Szene auf ${sprache}, höchstens 11 Wörter, wie ein Märchenerzähler gesprochen.
-"bild": auf Englisch, Kameraeinstellung, Ort, Licht, was die Figuren tun, passend zur Bildwelt. Die Figuren heissen dort "the main characters". Köpfe immer vollständig im Bild.
+"bild": auf Englisch, Kameraeinstellung, Ort, Licht, was die Figuren tun, passend zur Bildwelt. Die Figuren heissen dort "the main characters". Köpfe immer vollständig im Bild. Im Bild kommen nur Figuren aus der Besetzung vor: nenne nie ein Baby, ein Kind, weitere Personen oder ein Tier, das nicht in der Besetzung steht, auch nicht im Schlitten, im Arm oder im Hintergrund. Wenn eine Szene von so jemandem erzählt, zeigt das Bild nur die Figuren der Besetzung, zum Beispiel wie sie lächelnd zuschauen.
 "bewegung": auf Englisch, ein Satz für die Video KI, eine einzige einfache Bewegung am Ort: lächeln, lachen, sich umarmen, den Kopf drehen, winken, auf der Stelle tanzen, etwas in die Hand nehmen, oder die Kamera fährt langsam heran. Niemand geht oder läuft durch das Bild, keine Gruppen in Bewegung, nie rückwärts, keine schnellen Bewegungen, niemand verlässt das Bild.
 "besetzung": Liste der Figuren im Film, höchstens ${maxFiguren(data)}. "name" wie in den Antworten, "look" auf Englisch, woran man die Figur auf den Fotos erkennt (zum Beispiel "the man with short dark hair and a beard").
 "wer": in jeder Szene die Namen aus der Besetzung, die im Bild zu sehen sind. Nur wer in der Szene etwas tut, nicht immer alle.
