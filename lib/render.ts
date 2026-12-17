@@ -3,7 +3,10 @@ import { env, SCENE_SECONDS } from './config';
 // Schnitt über Shotstack: Szenen hintereinander, Erzählstimme pro Szene,
 // Musik leise darunter, am Ende Titel mit Widmung.
 
-const base = () => `https://api.shotstack.io/edit/${env('SHOTSTACK_ENV', 'v1')}`;
+// Sobald SHOTSTACK_API_KEY_PROD gesetzt ist, läuft alles über die Produktion (ohne Wasserzeichen).
+const prod = () => Boolean(process.env.SHOTSTACK_API_KEY_PROD);
+const key = () => (prod() ? String(process.env.SHOTSTACK_API_KEY_PROD) : env('SHOTSTACK_API_KEY'));
+const base = () => `https://api.shotstack.io/edit/${prod() ? 'v1' : env('SHOTSTACK_ENV', 'v1')}`;
 
 export async function submitRender(opts: {
   clips: string[];
@@ -78,7 +81,7 @@ export async function submitRender(opts: {
 
   const res = await fetch(`${base()}/render`, {
     method: 'POST',
-    headers: { 'x-api-key': env('SHOTSTACK_API_KEY'), 'Content-Type': 'application/json' },
+    headers: { 'x-api-key': key(), 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
   const j: any = await res.json();
@@ -87,7 +90,7 @@ export async function submitRender(opts: {
 }
 
 export async function checkRender(id: string): Promise<string | null> {
-  const res = await fetch(`${base()}/render/${id}`, { headers: { 'x-api-key': env('SHOTSTACK_API_KEY') } });
+  const res = await fetch(`${base()}/render/${id}`, { headers: { 'x-api-key': key() } });
   const j: any = await res.json();
   const st = j?.response?.status;
   if (st === 'done') return j.response.url;
