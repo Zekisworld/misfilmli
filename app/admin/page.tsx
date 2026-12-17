@@ -52,7 +52,7 @@ export default async function Admin() {
             {rows.map((o) => (
               <tr key={o.id}>
                 <td>{new Date(o.created_at).toLocaleString('de-CH')}</td>
-                <td>{o.data?.anlass}<br /><span className="mute">{o.email}</span></td>
+                <td>{o.data?.test && <b style={{ background: '#ffe08a', padding: '1px 6px', borderRadius: 6, marginRight: 6 }}>TEST</b>}{o.data?.anlass}<br /><span className="mute">{o.email}</span></td>
                 <td>{o.status}{o.error && <div className="err">{o.error}</div>}</td>
                 <td>{o.total_chf}</td>
                 <td><a href={`/bestellung/${o.id}?t=${o.token}`}>ansehen</a><AdminActions id={o.id} status={o.status} small /></td>
