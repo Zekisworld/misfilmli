@@ -27,8 +27,9 @@ export async function submitRender(opts: {
     fit,
     start: i * L,
     length: L,
-    transition: i ? { in: 'fade' } : undefined,
-  }));
+    // Harter Schnitt zwischen den Szenen. Eine Blende auf derselben Spur blendet über Schwarz und wirkt wie ein Unterbruch.
+    transition: i === 0 ? { in: 'fade' } : undefined,
+  })) as any[];
 
   // Brief: über einer verlängerten letzten Szene, falls bestellt
   let end = n * L;
@@ -37,7 +38,7 @@ export async function submitRender(opts: {
   );
   if (opts.briefVoice) {
     const briefLen = 20;
-    video.push({ asset: { type: 'video', src: opts.clips[n - 1], volume: 0 }, fit, start: end, length: briefLen, transition: { in: 'fade' } });
+    video.push({ asset: { type: 'video', src: opts.clips[n - 1], volume: 0 }, fit, start: end, length: briefLen, transition: undefined });
     audio.push({ asset: { type: 'audio', src: opts.briefVoice, volume: 1 }, start: end + 0.5, length: briefLen - 0.5 });
     end += briefLen;
   }
@@ -62,7 +63,8 @@ export async function submitRender(opts: {
         fit,
         start: start + t,
         length: per,
-        transition: { in: 'fade' },
+        // Langsamer Zoom statt Blende über Schwarz
+        effect: i % 2 ? 'zoomOutSlow' : 'zoomInSlow',
       });
     }
     audio.push({ asset: { type: 'audio', src: opts.song, volume: 1, effect: 'fadeOut' }, start, length: ABSPANN });
