@@ -54,14 +54,16 @@ export async function runWorker(limit = 5) {
       const o = await getOrder(id);
       const attempts = (o.attempts ?? 0) + 1;
       const failed = attempts >= MAX_ATTEMPTS;
+      const text = `Schritt ${o.status}: ${fehlerText(e)}`;
+      console.error('Pipeline', id, text);
       await updateOrder(id, {
         locked_until: null,
         attempts,
-        error: String(e?.message ?? e).slice(0, 2000),
+        error: text.slice(0, 2000),
         ...(failed ? { status: 'failed', pipeline: { ...o.pipeline, failedAt: o.status } } : {}),
       });
-      if (failed) await mailAdmin('Bestellung fehlgeschlagen', `${id}: ${e?.message ?? e}`).catch(() => {});
-      results.push({ id, ok: false, error: String(e?.message ?? e) });
+      if (failed) await mailAdmin('Bestellung fehlgeschlagen', `${id}: ${text}`).catch(() => {});
+      results.push({ id, ok: false, error: text });
     }
   }
   return results;
@@ -417,4 +419,14 @@ export async function aufraeumen(limit = 3) {
     }
     await updateOrder(o.id, { pipeline: { ...p, cleaned: new Date().toISOString() } });
   }
+}
+
+// Fehler lesbar machen, auch wenn die Meldung leer ist (zum Beispiel bei fal.ai Validierungsfehlern)
+function fehlerText(e: any): string {
+  const teile = [e?.name && e.name !== 'Error' ? e.name : '', e?.status ? `Status ${e.status}` : '', e?.message || ''];
+  let body = '';
+  try { body = e?.body ? JSON.stringify(e.body) : ''; } catch {}
+  const t = [...teile, body].filter(Boolean).join(' ').trim();
+  if (t) return t;
+  try { return JSON.stringify(e, Object.getOwnPropertyNames(e ?? {})).slice(0, 1500) || String(e); } catch { return String(e); }
 }
