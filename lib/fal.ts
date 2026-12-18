@@ -66,6 +66,12 @@ export async function submitSceneVideo(imageUrl: string, bewegung: string) {
 
 // Gibt die Adresse des Ergebnisses zurück, null wenn noch nicht fertig.
 // Wirft einen Fehler, wenn der Auftrag gescheitert ist.
+// Auftrag existiert bei fal.ai nicht mehr (z.B. nach leerem Guthaben abgelehnt): neu beauftragen statt abbrechen
+export function verloren(e: any): boolean {
+  const txt = `${e?.status ?? ''} ${e?.message ?? ''} ${JSON.stringify(e?.body ?? '')}`;
+  return e?.status === 404 || /NOT_FOUND/.test(txt);
+}
+
 export async function check(job: { model: string; id: string }): Promise<string | null> {
   init();
   const st: any = await fal.queue.status(job.model, { requestId: job.id });

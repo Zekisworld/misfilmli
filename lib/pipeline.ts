@@ -2,7 +2,7 @@ import { randomBytes } from 'crypto';
 import { db, getOrder, updateOrder, signedUrl, mirror, putFile, getFile } from './db';
 import { writeScript, writeSong, writeStory } from './script';
 import { buildBook } from './book';
-import { submitCharacters, submitSceneImage, submitSceneVideo, submitSong, submitMusic, check } from './fal';
+import { submitCharacters, submitSceneImage, submitSceneVideo, submitSong, submitMusic, check, verloren } from './fal';
 import { regieFuer } from './regie';
 import { speak } from './voice';
 import { submitRender, checkRender } from './render';
@@ -99,7 +99,13 @@ async function step(o: any) {
         const job = await submitCharacters(urls, o.script?.figuren ?? '', o.script?.besetzung);
         return save({ charJob: job });
       }
-      const url = await check(p.charJob);
+      let url: string | null;
+      try {
+        url = await check(p.charJob);
+      } catch (e) {
+        if (verloren(e)) return save({ charJob: null });
+        throw e;
+      }
       if (!url) return;
       const path = await mirror(url, `${o.id}/figuren.png`);
       return save({ characters: path }, 'scene_images');
@@ -116,13 +122,21 @@ async function step(o: any) {
         return save({ imgJobs: submitted, images: [] });
       }
       const images: (string | null)[] = p.images?.length ? p.images : jobs.map(() => null);
+      let neu = false;
       for (let i = 0; i < jobs.length; i++) {
         if (images[i]) continue;
-        const url = await check(jobs[i]);
-        if (url) images[i] = await mirror(url, `${o.id}/szene${i + 1}.png`);
+        try {
+          const url = await check(jobs[i]);
+          if (url) images[i] = await mirror(url, `${o.id}/szene${i + 1}.png`);
+        } catch (e) {
+          if (!verloren(e)) throw e;
+          const looks = new Map<string, string>((o.script?.besetzung ?? []).map((r: any) => [r.name, r.look]));
+          jobs[i] = await submitSceneImage(await signedUrl(p.characters), scenes[i].bild, (scenes[i].wer ?? []).map((w: string) => looks.get(w)).filter(Boolean) as string[]);
+          neu = true;
+        }
       }
       const done = images.every(Boolean);
-      return save({ images }, done ? 'scene_videos' : undefined);
+      return save({ images, ...(neu ? { imgJobs: jobs } : {}) }, done ? 'scene_videos' : undefined);
     }
 
     case 'scene_videos': {
@@ -136,13 +150,20 @@ async function step(o: any) {
         return save({ vidJobs: submitted, clips: [] });
       }
       const clips: (string | null)[] = p.clips?.length ? p.clips : jobs.map(() => null);
+      let neu = false;
       for (let i = 0; i < jobs.length; i++) {
         if (clips[i]) continue;
-        const url = await check(jobs[i]);
-        if (url) clips[i] = await mirror(url, `${o.id}/clip${i + 1}.mp4`);
+        try {
+          const url = await check(jobs[i]);
+          if (url) clips[i] = await mirror(url, `${o.id}/clip${i + 1}.mp4`);
+        } catch (e) {
+          if (!verloren(e)) throw e;
+          jobs[i] = await submitSceneVideo(await signedUrl(p.images[i]), scenes[i].bewegung);
+          neu = true;
+        }
       }
       const done = clips.every(Boolean);
-      return save({ clips }, done ? 'audio' : undefined);
+      return save({ clips, ...(neu ? { vidJobs: jobs } : {}) }, done ? 'audio' : undefined);
     }
 
     case 'audio': {
