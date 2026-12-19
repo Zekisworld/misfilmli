@@ -26,29 +26,32 @@ export async function submitRender(opts: {
   const fit = opts.hoch ? 'crop' : 'contain';
   const L = SCENE_SECONDS;
   const n = opts.clips.length;
-  const video: any[] = [];
+  // Clips laufen immer in normaler Geschwindigkeit, jede Szene dauert genau einen Clip.
+  const video: any[] = opts.clips.map((src, i) => ({
+    asset: { type: 'video', src, volume: 0 },
+    fit,
+    start: i * L,
+    length: L,
+    // Harter Schnitt zwischen den Szenen. Eine Blende auf derselben Spur blendet über Schwarz und wirkt wie ein Unterbruch.
+    transition: i === 0 ? { in: 'fade' } : undefined,
+  }));
+  // Erzählstimme wird nie abgeschnitten: ein Satz beginnt mit seiner Szene oder direkt nach dem vorherigen Satz.
   const audio: any[] = [];
-  // Jede Szene dauert so lange wie ihr Satz plus kurze Pause, mindestens so lange wie der Clip.
-  // Ist der Satz länger, läuft der Clip langsamer (bis halbe Geschwindigkeit), danach steht das Szenenbild mit leichtem Zoom.
-  let t = 0;
+  let frei = 0;
   for (let i = 0; i < n; i++) {
-    const v = opts.voiceLen?.[i] ?? null;
-    const len = v ? Math.max(L, Math.ceil((v + 1.1) * 10) / 10) : L;
-    const speed = Math.max(0.5, Math.min(1, L / len));
-    const playLen = Math.min(len, L / speed);
-    video.push({
-      asset: { type: 'video', src: opts.clips[i], volume: 0, ...(speed < 1 ? { speed: Math.round(speed * 100) / 100 } : {}) },
-      fit,
-      start: t,
-      length: playLen,
-      // Harter Schnitt zwischen den Szenen. Eine Blende auf derselben Spur blendet über Schwarz und wirkt wie ein Unterbruch.
-      transition: i === 0 ? { in: 'fade' } : undefined,
-    });
-    if (len > playLen && opts.images?.[i]) {
-      video.push({ asset: { type: 'image', src: opts.images[i] }, fit, start: t + playLen, length: len - playLen, effect: 'zoomInSlow' });
-    }
-    if (opts.voices[i]) audio.push({ asset: { type: 'audio', src: opts.voices[i], volume: 1 }, start: t + 0.3, length: len - 0.3 });
-    t += len;
+    if (!opts.voices[i]) continue;
+    const v = opts.voiceLen?.[i] ?? L - 0.3;
+    const start = Math.max(i * L + 0.3, frei + 0.3);
+    audio.push({ asset: { type: 'audio', src: opts.voices[i], volume: 1 }, start, length: Math.ceil((v + 0.2) * 10) / 10 });
+    frei = start + v;
+  }
+  // Läuft der letzte Satz über das Filmende, bleibt das letzte Bild mit leichtem Zoom stehen
+  let t = n * L;
+  if (frei + 0.6 > t) {
+    const extra = Math.ceil((frei + 0.8 - t) * 10) / 10;
+    const lastImg = opts.images?.[n - 1];
+    if (lastImg) video.push({ asset: { type: 'image', src: lastImg }, fit, start: t, length: extra, effect: 'zoomInSlow' });
+    t += extra;
   }
 
   // Brief: über dem letzten Szenenbild mit langsamem Zoom, so lang wie die Lesung

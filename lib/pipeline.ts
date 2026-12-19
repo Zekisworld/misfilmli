@@ -1,13 +1,13 @@
 import { randomBytes } from 'crypto';
 import { db, getOrder, updateOrder, signedUrl, mirror, putFile, getFile } from './db';
-import { writeScript, writeSong, writeStory } from './script';
+import { writeScript, writeSong, writeStory, kuerzer } from './script';
 import { buildBook } from './book';
 import { submitCharacters, submitSceneImage, submitSceneVideo, submitSong, submitMusic, check, verloren } from './fal';
 import { regieFuer } from './regie';
 import { speak } from './voice';
 import { submitRender, checkRender } from './render';
 import { mailScriptReady, mailFilmReady, mailAdmin, mailPosterReminder, mailReviewRequest } from './mail';
-import { urlSeconds } from './audiolen';
+import { urlSeconds, audioSeconds } from './audiolen';
 import { requireReview, SCENE_SECONDS, siteUrl, nachkaufOptionen } from './config';
 
 // Ablauf einer Bestellung:
@@ -179,12 +179,24 @@ async function step(o: any) {
       const voices: (string | null)[] = p.voices?.length ? p.voices : scenes.map(() => null);
       // Höchstens 12 Sprachdateien pro Durchlauf, damit die Funktion nicht zu lange läuft
       let made = 0;
+      let gekuerzt = false;
       for (let i = 0; i < scenes.length && made < 12; i++) {
         if (voices[i] || !scenes[i].text) continue;
-        const mp3 = await speak(scenes[i].text, o.data.sprache);
+        let mp3 = await speak(scenes[i].text, o.data.sprache);
+        // Jeder Satz muss in seine Szene passen (Clips laufen immer normal schnell). Zu lange Sätze kürzen und neu sprechen.
+        for (let versuch = 0; versuch < 2; versuch++) {
+          const sek = audioSeconds(mp3);
+          if (!sek || sek <= SCENE_SECONDS - 0.5) break;
+          const neu = await kuerzer(scenes[i].text, sek, o.data).catch(() => scenes[i].text);
+          if (neu === scenes[i].text) break;
+          scenes[i].text = neu;
+          gekuerzt = true;
+          mp3 = await speak(neu, o.data.sprache);
+        }
         voices[i] = await putFile(`${o.id}/stimme${i + 1}.mp3`, mp3, 'audio/mpeg');
         made++;
       }
+      if (gekuerzt) await updateOrder(o.id, { script: { ...o.script, szenen: scenes } });
       const sceneDone = scenes.every((s: any, i: number) => voices[i] || !s.text);
       let brief = p.briefVoice ?? null;
       if (sceneDone && o.script.brief && !brief) {

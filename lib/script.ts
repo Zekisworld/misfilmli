@@ -81,7 +81,7 @@ Verbotene Floskeln: ${verboten}
 ${mundartRegeln}
 
 FORMAT
-"text": Erzähltext der Szene auf ${sprache}, höchstens 11 Wörter, wie ein Märchenerzähler gesprochen.
+"text": Erzähltext der Szene auf ${sprache}, höchstens 9 Wörter (muss gesprochen in 5 Sekunden Platz haben), wie ein Märchenerzähler gesprochen.
 "bild": auf Englisch, Kameraeinstellung, Ort, Licht, was die Figuren tun, passend zur Bildwelt. Die Figuren heissen dort "the main characters". Köpfe immer vollständig im Bild. Im Bild kommen nur Figuren aus der Besetzung vor: nenne nie ein Baby, ein Kind, weitere Personen oder ein Tier, das nicht in der Besetzung steht, auch nicht im Schlitten, im Arm oder im Hintergrund. Wenn eine Szene von so jemandem erzählt, zeigt das Bild nur die Figuren der Besetzung, zum Beispiel wie sie lächelnd zuschauen.
 "bewegung": auf Englisch, ein Satz für die Video KI, eine einzige einfache Bewegung am Ort: lächeln, lachen, sich umarmen, den Kopf drehen, winken, auf der Stelle tanzen, etwas in die Hand nehmen, oder die Kamera fährt langsam heran. Niemand geht oder läuft durch das Bild, keine Gruppen in Bewegung, nie rückwärts, keine schnellen Bewegungen, niemand verlässt das Bild.
 "besetzung": Liste der Figuren im Film, höchstens ${maxFiguren(data)}. "name" wie in den Antworten, "look" auf Englisch, woran man die Figur auf den Fotos erkennt (zum Beispiel "the man with short dark hair and a beard").
@@ -130,7 +130,7 @@ Regeln:
 - Keine Jahreszahlen ausgeschrieben. Statt "Zweitausendvierundzwanzig" lieber "Vor zwei Jahren" oder "In jenem Sommer".
 - Nur Gegenwart oder Perfekt, kein Präteritum, kein Genitiv.
 - Keine Redewendungen, die es nur auf Hochdeutsch gibt.
-- Inhalt, Namen, Pointe und Länge (höchstens 11 Wörter) bleiben gleich.
+- Inhalt, Namen, Pointe und Länge (höchstens 9 Wörter) bleiben gleich.
 Texte:
 ${JSON.stringify(texte)}
 Antworte nur mit JSON: {"texte":["", ...]} in derselben Reihenfolge und Anzahl.`)) as any;
@@ -192,6 +192,17 @@ async function askJson(prompt: string, maxTokens = 16000): Promise<any> {
     console.error(letzte);
   }
   throw new Error(letzte);
+}
+
+// Satz kürzen, wenn er gesprochen nicht in eine Szene passt
+export async function kuerzer(text: string, sekunden: number, data: any): Promise<string> {
+  const ziel = Math.max(4, Math.round(text.split(/\s+/).length * (4.3 / sekunden)) - 1);
+  const j = await askJson(`Dieser Erzählsatz aus einem persönlichen Geschenkfilm dauert gesprochen ${sekunden.toFixed(1)} Sekunden, darf aber höchstens 4.5 Sekunden dauern.
+Schreibe ihn kürzer, mit höchstens ${ziel} Wörtern. Inhalt, Namen und Gefühl bleiben, Nebensachen fallen weg. Gleiche Sprache und Schreibweise: ${sprachText(data)}. Keine Jahreszahlen ausschreiben, keine Bindestriche.
+Satz: ${text}
+Antworte nur mit JSON: {"text": "..."}`, 400);
+  const t = String(j?.text ?? '').trim();
+  return t && t.length < text.length ? t : text;
 }
 
 // Liedtext für den Abspann
