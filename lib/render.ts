@@ -27,16 +27,20 @@ export async function submitRender(opts: {
   const fit = opts.hoch ? 'crop' : 'contain';
   const L = SCENE_SECONDS;
   const n = opts.clips.length;
-  // Szenen mit eingezeichneten schwarzen Balken: Balken wegschneiden und bildfüllend zeigen
-  const crop = (i: number) => {
+  // Szenen mit eingezeichneten schwarzen Balken: Bild so weit vergrössern, dass die Balken ausserhalb liegen.
+  // (Shotstack crop schneidet nur weg und lässt Schwarz stehen, deshalb Zoom über scale.)
+  const zoom = (i: number) => {
     const b = opts.balken?.[i];
-    return b && (b.top || b.bottom) ? { crop: { top: Math.round(b.top * 1000) / 1000, bottom: Math.round(b.bottom * 1000) / 1000 } } : {};
+    if (!b || !(b.top || b.bottom)) return {};
+    const sichtbar = 1 - 2 * Math.max(b.top, b.bottom);
+    return { scale: Math.round((1 / sichtbar) * 1.01 * 1000) / 1000 };
   };
   const fitOf = (i: number) => (opts.balken?.[i]?.top ? 'cover' : fit);
   // Clips laufen immer in normaler Geschwindigkeit, jede Szene dauert genau einen Clip.
   const video: any[] = opts.clips.map((src, i) => ({
-    asset: { type: 'video', src, volume: 0, ...crop(i) },
+    asset: { type: 'video', src, volume: 0 },
     fit: fitOf(i),
+    ...zoom(i),
     start: i * L,
     length: L,
     // Harter Schnitt zwischen den Szenen. Eine Blende auf derselben Spur blendet über Schwarz und wirkt wie ein Unterbruch.
@@ -57,7 +61,7 @@ export async function submitRender(opts: {
   if (frei + 0.6 > t) {
     const extra = Math.ceil((frei + 0.8 - t) * 10) / 10;
     const lastImg = opts.images?.[n - 1];
-    if (lastImg) video.push({ asset: { type: 'image', src: lastImg, ...crop(n - 1) }, fit: 'cover', start: t, length: extra, effect: 'zoomInSlow' });
+    if (lastImg) video.push({ asset: { type: 'image', src: lastImg }, fit: 'cover', ...zoom(n - 1), start: t, length: extra, effect: 'zoomInSlow' });
     t += extra;
   }
 
@@ -68,7 +72,7 @@ export async function submitRender(opts: {
     const lastImg = opts.images?.[n - 1];
     video.push(
       lastImg
-        ? { asset: { type: 'image', src: lastImg, ...crop(n - 1) }, fit: 'cover', start: end, length: briefLen, effect: 'zoomInSlow' }
+        ? { asset: { type: 'image', src: lastImg }, fit: 'cover', ...zoom(n - 1), start: end, length: briefLen, effect: 'zoomInSlow' }
         : { asset: { type: 'video', src: opts.clips[n - 1], volume: 0, speed: 0.5 }, fit, start: end, length: Math.min(briefLen, L * 2) }
     );
     audio.push({ asset: { type: 'audio', src: opts.briefVoice, volume: 1 }, start: end + 0.5, length: briefLen - 0.5 });
@@ -80,7 +84,7 @@ export async function submitRender(opts: {
   const WL = 6;
   const lastImg = opts.images?.[n - 1];
   if (lastImg) {
-    video.push({ asset: { type: 'image', src: lastImg, ...crop(n - 1) }, fit: 'cover', start: end, length: WL, effect: 'zoomInSlow', transition: { in: 'fade' } });
+    video.push({ asset: { type: 'image', src: lastImg }, fit: 'cover', ...zoom(n - 1), start: end, length: WL, effect: 'zoomInSlow' });
   }
   const size = opts.hoch ? 54 : widmung.length > 60 ? 50 : 62;
   const maxW = opts.hoch ? 640 : 1100;
@@ -117,8 +121,9 @@ export async function submitRender(opts: {
     for (let j = 0; j < k; j++) {
       const i = Math.min(n - 1, Math.floor((j * n) / k));
       video.push({
-        asset: { type: 'video', src: opts.clips[i], volume: 0, trim: 0.5, ...crop(i) },
+        asset: { type: 'video', src: opts.clips[i], volume: 0, trim: 0.5 },
         fit: 'cover',
+        ...zoom(i),
         start: start + j * per,
         length: Math.min(per, ABSPANN - j * per),
       });
