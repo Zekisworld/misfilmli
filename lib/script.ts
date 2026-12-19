@@ -35,7 +35,8 @@ MUNDART TAUGLICH SCHREIBEN (sehr wichtig, der Text wird automatisch in Zürichde
 - Schweizer Wörter: Velo, Glace, Znacht, Zmorge, Grosi, Grosspapi, parkieren, Natel, Rüebli, Guetzli, Schoggi, Trottoir, grillieren.
 - Einfache, gesprochene Sätze wie beim Erzählen am Familientisch. Keine Schriftsprache, keine poetischen oder altmodischen Wörter (also nicht: jedoch, sogleich, alsbald, erblicken, verweilen, Gefilde, Geheimwaffe).
 - Keine Wortspiele und Reime, die nur auf Hochdeutsch funktionieren.
-- Zahlen und Uhrzeiten als Wörter: "um vier am Morgen" statt "4 Uhr früh".`
+- Zahlen und Uhrzeiten als Wörter: "um vier am Morgen" statt "4 Uhr früh".
+- Trotzdem immer Hochdeutsch schreiben, nie Mundart Schreibweise (also nicht "bisch", "isch", "de Gröscht", "nöd"). Zitate des Kunden in Mundart überträgst du ins Hochdeutsche: "Du bisch de Gröscht" wird "Du bist der Grösste". Die Stimme macht daraus automatisch wieder Mundart. Mundart als Vorlage spricht sie falsch aus.`
     : '';
   const { gruppe, regie } = regieFuer(data);
   const verteilung = szenenProAkt(regie.akte, n);
@@ -81,9 +82,9 @@ Verbotene Floskeln: ${verboten}
 ${mundartRegeln}
 
 FORMAT
-"text": Erzähltext der Szene auf ${sprache}, höchstens 9 Wörter (muss gesprochen in 5 Sekunden Platz haben), wie ein Märchenerzähler gesprochen.
+"text": Erzähltext der Szene auf ${sprache}, höchstens 9 Wörter (muss gesprochen in 5 Sekunden Platz haben), wie ein Märchenerzähler gesprochen. Jeder Text ist ein ganzer, natürlicher Satz mit Subjekt und Verb, so wie man ihn laut vorliest. Keine Stichworte ("Schiff und Meer ermutigen."), keine eingeschobenen Beifügungen ("Malik, einjährig, staunt."), keine Satzfetzen. Lieber sechs klare Wörter als neun gequetschte. Der Text erzählt genau das, was im Bild dieser Szene passiert. Kommt eine Person vor, die nicht im Bild ist (zum Beispiel ein Baby), dann so, dass das Bild trotzdem stimmt: "Zeki und Yuliya denken an Malik" statt "Malik staunt".
 "bild": auf Englisch, Kameraeinstellung, Ort, Licht, was die Figuren tun, passend zur Bildwelt. Die Figuren heissen dort "the main characters". Köpfe immer vollständig im Bild. Im Bild kommen nur Figuren aus der Besetzung vor: nenne nie ein Baby, ein Kind, weitere Personen oder ein Tier, das nicht in der Besetzung steht, auch nicht im Schlitten, im Arm oder im Hintergrund. Wenn eine Szene von so jemandem erzählt, zeigt das Bild nur die Figuren der Besetzung, zum Beispiel wie sie lächelnd zuschauen.
-"bewegung": auf Englisch, ein Satz für die Video KI, eine einzige einfache Bewegung am Ort: lächeln, lachen, sich umarmen, den Kopf drehen, winken, auf der Stelle tanzen, etwas in die Hand nehmen, oder die Kamera fährt langsam heran. Niemand geht oder läuft durch das Bild, keine Gruppen in Bewegung, nie rückwärts, keine schnellen Bewegungen, niemand verlässt das Bild.
+"bewegung": auf Englisch, ein Satz für die Video KI: eine lebendige, natürliche Handlung, die genau zum Erzähltext passt, zum Beispiel sich lachend anschauen, mit Gesten erzählen, sich umarmen, tanzen, zusammen ein paar Schritte auf die Kamera zu gehen, etwas überreichen, dazu eine sanfte Kamerafahrt. Ausdrucksstarke Gesichter und Körpersprache wie in einem Animationsfilm, nicht steif. Nie rückwärts, keine hektischen oder wilden Bewegungen, niemand verlässt das Bild, keine neuen Personen.
 "besetzung": Liste der Figuren im Film, höchstens ${maxFiguren(data)}. "name" wie in den Antworten, "look" auf Englisch, woran man die Figur auf den Fotos erkennt (zum Beispiel "the man with short dark hair and a beard").
 "wer": in jeder Szene die Namen aus der Besetzung, die im Bild zu sehen sind. Nur wer in der Szene etwas tut, nicht immer alle.
 "figuren": auf Englisch, Kleidungsstil und Stimmung der Figuren, passend zum Anlass.
@@ -131,12 +132,30 @@ Regeln:
 - Nur Gegenwart oder Perfekt, kein Präteritum, kein Genitiv.
 - Keine Redewendungen, die es nur auf Hochdeutsch gibt.
 - Inhalt, Namen, Pointe und Länge (höchstens 9 Wörter) bleiben gleich.
+- Schreibe Hochdeutsch, nie Mundart Schreibweise ("bisch", "isch", "de Gröscht"): die Stimme übersetzt selbst. Mundart Zitate ins Hochdeutsche übertragen.
+- Jeder Text ist ein ganzer, natürlicher Satz mit Verb, keine Stichworte und keine Satzfetzen.
 Texte:
 ${JSON.stringify(texte)}
 Antworte nur mit JSON: {"texte":["", ...]} in derselben Reihenfolge und Anzahl.`)) as any;
       if (Array.isArray(r?.texte) && r.texte.length === texte.length) script.szenen.forEach((x, i) => { if (String(r.texte[i] || '').trim()) x.text = String(r.texte[i]).trim(); });
     } catch {
       // Lektorat ist eine Verbesserung, kein Muss
+    }
+  }
+
+  // Wächter: Mundart Schreibweise in den Vorlagen für die Stimme ins Hochdeutsche übertragen
+  if (!en) {
+    const MUNDART = /(^|[^\p{L}])(bisch|isch|gsi|hät|händ|nöd|nüt|öppis|chli|gröscht|mer|mir sind|de grösst\p{L}*|gäll|lueg\p{L}*|ufe|abe|go)(?![\p{L}])/iu;
+    const verdaechtig = script.szenen.map((x, i) => (MUNDART.test(String(x.text ?? '')) ? i : -1)).filter((i) => i >= 0);
+    if (verdaechtig.length) {
+      try {
+        const r = (await askJson(`Diese Sätze sind teilweise in Schweizer Mundart geschrieben. Schreibe jeden auf Hochdeutsch (Schweizer Schreibweise ohne ß), gleicher Inhalt, gleiche Länge, ganzer natürlicher Satz.
+Sätze: ${JSON.stringify(verdaechtig.map((i) => script.szenen[i].text))}
+Antworte nur mit JSON: {"texte":["", ...]} in derselben Reihenfolge.`, 1000)) as any;
+        if (Array.isArray(r?.texte) && r.texte.length === verdaechtig.length) verdaechtig.forEach((i, k) => { if (String(r.texte[k] || '').trim()) script.szenen[i].text = String(r.texte[k]).trim(); });
+      } catch {
+        // im schlimmsten Fall bleibt der Satz, die Stimme spricht ihn trotzdem
+      }
     }
   }
 
