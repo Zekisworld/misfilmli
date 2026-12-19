@@ -31,7 +31,39 @@ export const ACTIVE = ['paid', 'script_change', 'characters', 'scene_images', 's
 
 const MAX_ATTEMPTS = 3;
 
+// Fehlgeschlagene Bestellungen starten nach 10, 30 und 90 Minuten automatisch neu.
+// Erst wenn auch der dritte Neustart scheitert, geht eine Mail an den Admin.
+const NEUSTART_MINUTEN = [10, 30, 90];
+
+// Unfertige Aufträge zum Neubeauftragen markieren, fertige Ergebnisse behalten
+export function fuerNeustart(pipeline: any) {
+  const p = { ...(pipeline ?? {}) };
+  if (!p.characters) delete p.charJob;
+  if (Array.isArray(p.imgJobs)) p.imgJobs = p.imgJobs.map((j: any, k: number) => (p.images?.[k] ? j : { model: 'neu', id: '' }));
+  if (Array.isArray(p.vidJobs)) p.vidJobs = p.vidJobs.map((j: any, k: number) => (p.clips?.[k] || j?.model === 'still' ? j : { model: 'neu', id: '' }));
+  if (!p.song) delete p.songJob;
+  delete p.renderId;
+  delete p.renderIdHoch;
+  delete p.reviveAt;
+  delete p.failedAt;
+  return p;
+}
+
+async function neustarten() {
+  const now = new Date().toISOString();
+  const { data } = await db().from('orders').select('id').eq('status', 'failed').filter('pipeline->>reviveAt', 'lt', now).limit(5);
+  for (const { id } of data ?? []) {
+    const o = await getOrder(id);
+    const zurueck = o.pipeline?.failedAt;
+    if (!zurueck) continue;
+    const p = fuerNeustart(o.pipeline);
+    p.revives = (o.pipeline?.revives ?? 0) + 1;
+    await updateOrder(id, { status: zurueck, attempts: 0, error: null, locked_until: null, pipeline: p });
+  }
+}
+
 export async function runWorker(limit = 5) {
+  await neustarten().catch((e) => console.error('Neustart', e?.message ?? e));
   const now = new Date().toISOString();
   const { data: orders, error } = await db()
     .from('orders')
@@ -58,13 +90,17 @@ export async function runWorker(limit = 5) {
       const failed = attempts >= MAX_ATTEMPTS;
       const text = `Schritt ${o.status}: ${fehlerText(e)}`;
       console.error('Pipeline', id, text);
+      const revives = o.pipeline?.revives ?? 0;
+      const nochmal = failed && revives < NEUSTART_MINUTEN.length;
+      const reviveAt = nochmal ? new Date(Date.now() + NEUSTART_MINUTEN[revives] * 60 * 1000).toISOString() : undefined;
       await updateOrder(id, {
         locked_until: null,
         attempts,
         error: text.slice(0, 2000),
-        ...(failed ? { status: 'failed', pipeline: { ...o.pipeline, failedAt: o.status } } : {}),
+        ...(failed ? { status: 'failed', pipeline: { ...o.pipeline, failedAt: o.status, ...(reviveAt ? { reviveAt } : {}) } } : {}),
       });
-      if (failed) await mailAdmin('Bestellung fehlgeschlagen', `${id}: ${text}`).catch(() => {});
+      // Admin erst informieren, wenn alle automatischen Neustarts aufgebraucht sind
+      if (failed && !nochmal) await mailAdmin('Bestellung fehlgeschlagen', `${id}: ${text}\n\nDrei automatische Neustarts haben nicht geholfen. Bitte im Kontrollzentrum prüfen.`).catch(() => {});
       results.push({ id, ok: false, error: text });
     }
   }
@@ -124,21 +160,41 @@ async function step(o: any) {
         return save({ imgJobs: submitted, images: [] });
       }
       const images: (string | null)[] = p.images?.length ? p.images : jobs.map(() => null);
+      const sanft: boolean[] = p.imgSanft ?? jobs.map(() => false);
+      const ersatz: boolean[] = p.imgErsatz ?? jobs.map(() => false);
+      const looks = new Map<string, string>((o.script?.besetzung ?? []).map((r: any) => [r.name, r.look]));
+      const werVon = (i: number) => (scenes[i].wer ?? []).map((w: string) => looks.get(w)).filter(Boolean) as string[];
       let neu = false;
       for (let i = 0; i < jobs.length; i++) {
         if (images[i]) continue;
+        if (ersatz[i]) continue; // wird unten durch ein Nachbarbild ersetzt
         try {
           const url = await check(jobs[i]);
           if (url) images[i] = await mirror(url, `${o.id}/szene${i + 1}.png`);
         } catch (e) {
-          if (!verloren(e)) throw e;
-          const looks = new Map<string, string>((o.script?.besetzung ?? []).map((r: any) => [r.name, r.look]));
-          jobs[i] = await submitSceneImage(await signedUrl(p.characters), scenes[i].bild, (scenes[i].wer ?? []).map((w: string) => looks.get(w)).filter(Boolean) as string[]);
+          if (verloren(e)) {
+            jobs[i] = await submitSceneImage(await signedUrl(p.characters), scenes[i].bild, werVon(i), sanft[i]);
+          } else if (gesperrt(e)) {
+            // Inhaltsfilter: einmal mit entschärfter Beschreibung, danach Bild der Nachbarszene
+            if (sanft[i]) ersatz[i] = true;
+            else {
+              sanft[i] = true;
+              jobs[i] = await submitSceneImage(await signedUrl(p.characters), scenes[i].bild, werVon(i), true);
+            }
+          } else throw e;
           neu = true;
         }
       }
+      // Ersatzbilder aus der nächstgelegenen fertigen Szene
+      for (let i = 0; i < images.length; i++) {
+        if (images[i] || !ersatz[i]) continue;
+        for (let d = 1; d < images.length && !images[i]; d++) {
+          const n = images[i - d] && !ersatz[i - d] ? images[i - d] : images[i + d] && !ersatz[i + d] ? images[i + d] : null;
+          if (n) images[i] = n;
+        }
+      }
       const done = images.every(Boolean);
-      return save({ images, ...(neu ? { imgJobs: jobs } : {}) }, done ? 'scene_videos' : undefined);
+      return save({ images, ...(neu ? { imgJobs: jobs, imgSanft: sanft, imgErsatz: ersatz } : {}) }, done ? 'scene_videos' : undefined);
     }
 
     case 'scene_videos': {

@@ -32,7 +32,7 @@ export async function submitCharacters(photoUrls: string[], figuren: string, bes
   return { model, id: request_id };
 }
 
-export async function submitSceneImage(characterUrl: string, bild: string, wer?: string[]) {
+export async function submitSceneImage(characterUrl: string, bild: string, wer?: string[], sanft = false) {
   init();
   const model = env('FAL_IMAGE_MODEL', 'fal-ai/nano-banana/edit');
   // Nur die Figuren, die in dieser Szene vorkommen, nicht immer alle
@@ -41,7 +41,7 @@ export async function submitSceneImage(characterUrl: string, bild: string, wer?:
     : '';
   const { request_id } = await fal.queue.submit(model, {
     input: {
-      prompt: `${STYLE}. The characters look exactly like in the reference image, same faces, hair and clothes.${nur} Scene: ${bild}. Full-bleed 16:9 image that fills the entire frame edge to edge, no black bars, no letterbox, no borders. Medium wide shot, the characters' complete heads and faces are fully inside the frame with headroom above, nobody cut off at the top.`,
+      prompt: `${STYLE}. The characters look exactly like in the reference image, same faces, hair and clothes.${nur} Scene: ${sanft ? `${bild} Wholesome family friendly picture, everyone fully dressed, standing side by side and smiling, no physical contact.` : bild}. Full-bleed 16:9 image that fills the entire frame edge to edge, no black bars, no letterbox, no borders. Medium wide shot, the characters' complete heads and faces are fully inside the frame with headroom above, nobody cut off at the top.`,
       image_urls: [characterUrl],
       aspect_ratio: '16:9',
     },
@@ -81,6 +81,8 @@ export function gesperrt(e: any): boolean {
 }
 
 export async function check(job: { model: string; id: string }): Promise<string | null> {
+  // Nach einem automatischen Neustart markierte Aufträge: wie verloren behandeln, damit sie neu beauftragt werden
+  if (job?.model === 'neu') throw Object.assign(new Error('NOT_FOUND neu beauftragen'), { status: 404 });
   init();
   const st: any = await fal.queue.status(job.model, { requestId: job.id });
   if (st.status !== 'COMPLETED') return null;

@@ -3,7 +3,7 @@ export const fetchCache = 'force-no-store';
 import { NextResponse } from 'next/server';
 import { getOrder, updateOrder, db } from '@/lib/db';
 import { randomBytes } from 'crypto';
-import { deliver } from '@/lib/pipeline';
+import { deliver, fuerNeustart } from '@/lib/pipeline';
 
 export const runtime = 'nodejs';
 
@@ -18,7 +18,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   } else if (action === 'retry') {
     // Fehlgeschlagenen Schritt neu starten
     const back = o.pipeline?.failedAt ?? o.status;
-    await updateOrder(o.id, { status: back, attempts: 0, error: null, locked_until: null });
+    await updateOrder(o.id, { status: back, attempts: 0, error: null, locked_until: null, pipeline: fuerNeustart(o.pipeline) });
   } else if (action === 'redo_film') {
     // Film komplett neu produzieren (Drehbuch bleibt)
     await updateOrder(o.id, { status: 'characters', pipeline: {}, film_url: null, attempts: 0, error: null });
