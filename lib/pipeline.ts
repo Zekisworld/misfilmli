@@ -2,7 +2,7 @@ import { randomBytes } from 'crypto';
 import { db, getOrder, updateOrder, signedUrl, mirror, putFile, getFile } from './db';
 import { writeScript, writeSong, writeStory, kuerzer } from './script';
 import { buildBook } from './book';
-import { submitCharacters, submitSceneImage, submitSceneVideo, submitSong, submitMusic, check, verloren } from './fal';
+import { submitCharacters, submitSceneImage, submitSceneVideo, submitSong, submitMusic, check, verloren, gesperrt } from './fal';
 import { regieFuer } from './regie';
 import { speak } from './voice';
 import { submitRender, checkRender } from './render';
@@ -147,25 +147,49 @@ async function step(o: any) {
       if (!jobs.length) {
         const submitted = [];
         for (let i = 0; i < scenes.length; i++) {
-          submitted.push(await submitSceneVideo(await signedUrl(p.images[i]), scenes[i].bewegung));
+          try {
+            submitted.push(await submitSceneVideo(await signedUrl(p.images[i]), scenes[i].bewegung));
+          } catch (e) {
+            if (!gesperrt(e)) throw e;
+            submitted.push({ model: 'still', id: 'gesperrt' });
+          }
         }
         return save({ vidJobs: submitted, clips: [] });
       }
       const clips: (string | null)[] = p.clips?.length ? p.clips : jobs.map(() => null);
+      const ruhig: boolean[] = p.vidRuhig ?? jobs.map(() => false);
       let neu = false;
       for (let i = 0; i < jobs.length; i++) {
         if (clips[i]) continue;
+        // Videomodell hat die Szene zweimal abgelehnt: Szenenbild mit langsamem Zoom statt Clip
+        if (jobs[i]?.model === 'still' && ruhig[i]) {
+          clips[i] = `bild:${p.images[i]}`;
+          continue;
+        }
         try {
+          if (jobs[i]?.model === 'still') throw Object.assign(new Error('content_policy'), { body: 'content_policy' });
           const url = await check(jobs[i]);
           if (url) clips[i] = await mirror(url, `${o.id}/clip${i + 1}.mp4`);
         } catch (e) {
-          if (!verloren(e)) throw e;
-          jobs[i] = await submitSceneVideo(await signedUrl(p.images[i]), scenes[i].bewegung);
+          if (verloren(e)) {
+            jobs[i] = await submitSceneVideo(await signedUrl(p.images[i]), scenes[i].bewegung, ruhig[i]);
+          } else if (gesperrt(e)) {
+            // Erst ein zweiter Versuch mit ganz ruhiger Kamerafahrt, sonst Standbild
+            if (ruhig[i]) {
+              clips[i] = `bild:${p.images[i]}`;
+            } else {
+              ruhig[i] = true;
+              jobs[i] = await submitSceneVideo(await signedUrl(p.images[i]), scenes[i].bewegung, true).catch((e2) => {
+                if (gesperrt(e2)) return { model: 'still', id: 'gesperrt' };
+                throw e2;
+              });
+            }
+          } else throw e;
           neu = true;
         }
       }
       const done = clips.every(Boolean);
-      return save({ clips, ...(neu ? { vidJobs: jobs } : {}) }, done ? 'audio' : undefined);
+      return save({ clips, ...(neu ? { vidJobs: jobs, vidRuhig: ruhig } : {}) }, done ? 'audio' : undefined);
     }
 
     case 'audio': {
@@ -394,12 +418,13 @@ export async function askReviews() {
 
 // Bausteine für den Schnitt bei Shotstack
 async function renderOpts(o: any, p: any) {
-  const clips = await Promise.all(p.clips.map((c: string) => signedUrl(c)));
+  // Szenen, die das Videomodell abgelehnt hat, stehen als 'bild:<Pfad>' in der Liste
+  const stills = p.clips.map((c: string) => String(c).startsWith('bild:'));
+  const clips = await Promise.all(p.clips.map((c: string) => signedUrl(String(c).replace(/^bild:/, ''))));
   const voices = await Promise.all((p.voices ?? []).map((v: string | null) => (v ? signedUrl(v) : null)));
   const briefVoice = p.briefVoice ? await signedUrl(p.briefVoice) : null;
   const song = p.song ? await signedUrl(p.song) : null;
   const images = await Promise.all((p.images ?? []).map((i: string) => signedUrl(i)));
-  const stills = song ? images : [];
   const music = p.music ? await signedUrl(p.music) : null;
   // Längen messen, damit kein Satz abgeschnitten wird
   const [voiceLen, briefLen, musicLen] = await Promise.all([
@@ -418,7 +443,7 @@ async function renderOpts(o: any, p: any) {
       }
     })
   );
-  return { clips, voices, voiceLen, briefVoice, briefLen, images, musicLen, balken: balkenListe, widmung: o.script.widmung || o.data.widmung, song, stills, music, en: o.data?.sprache === 'English' };
+  return { clips, standbild: stills, voices, voiceLen, briefVoice, briefLen, images, musicLen, balken: balkenListe, widmung: o.script.widmung || o.data.widmung, song, music, en: o.data?.sprache === 'English' };
 }
 
 // Hochformat für Instagram und TikTok, nur auf Wunsch. Jeder Aufruf bringt es einen Schritt weiter.

@@ -49,12 +49,14 @@ export async function submitSceneImage(characterUrl: string, bild: string, wer?:
   return { model, id: request_id };
 }
 
-export async function submitSceneVideo(imageUrl: string, bewegung: string) {
+export async function submitSceneVideo(imageUrl: string, bewegung: string, ruhig = false) {
   init();
   const model = env('FAL_VIDEO_MODEL', 'fal-ai/bytedance/seedance/v1/pro/image-to-video');
   const { request_id } = await fal.queue.submit(model, {
     input: {
-      prompt: `${bewegung} Gentle, natural animation film motion. Characters move only in the direction they face, nobody walks or moves backwards, no reversed motion, no sudden moves, no extra people appear. Keep faces, bodies, characters and setting consistent with the start image. No text, no black bars, no letterbox, the picture fills the whole frame.`,
+      prompt: ruhig
+        ? 'Slow gentle camera push in on a peaceful animated film scene. Soft light, subtle natural movement, warm friendly mood. Keep everything consistent with the start image. No text, no black bars.'
+        : `${bewegung} Gentle, natural animation film motion. Characters move only in the direction they face, nobody walks or moves backwards, no reversed motion, no sudden moves, no extra people appear. Keep faces, bodies, characters and setting consistent with the start image. No text, no black bars, no letterbox, the picture fills the whole frame.`,
       image_url: imageUrl,
       duration: '5',
       aspect_ratio: '16:9',
@@ -70,6 +72,12 @@ export async function submitSceneVideo(imageUrl: string, bewegung: string) {
 export function verloren(e: any): boolean {
   const txt = `${e?.status ?? ''} ${e?.message ?? ''} ${JSON.stringify(e?.body ?? '')}`;
   return e?.status === 404 || /NOT_FOUND/.test(txt);
+}
+
+// Inhaltsfilter des Modells hat abgelehnt (oft harmlose Bilder, z.B. Umarmungen oder Kinder)
+export function gesperrt(e: any): boolean {
+  const txt = `${e?.status ?? ''} ${e?.message ?? ''} ${JSON.stringify(e?.body ?? '')}`;
+  return /content_policy|content checker|model_moderated|flagged/i.test(txt);
 }
 
 export async function check(job: { model: string; id: string }): Promise<string | null> {

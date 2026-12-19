@@ -14,7 +14,7 @@ export async function submitRender(opts: {
   widmung: string;
   briefVoice?: string | null;
   song?: string | null;
-  stills?: string[];
+  standbild?: boolean[]; // Szene ist ein Standbild statt Clip (Videomodell hat abgelehnt)
   music?: string | null;
   voiceLen?: (number | null)[];
   briefLen?: number | null;
@@ -37,9 +37,11 @@ export async function submitRender(opts: {
   };
   const fitOf = (i: number) => (opts.balken?.[i]?.top ? 'cover' : fit);
   // Clips laufen immer in normaler Geschwindigkeit, jede Szene dauert genau einen Clip.
+  const still = (i: number) => Boolean(opts.standbild?.[i]);
   const video: any[] = opts.clips.map((src, i) => ({
-    asset: { type: 'video', src, volume: 0 },
-    fit: fitOf(i),
+    asset: still(i) ? { type: 'image', src } : { type: 'video', src, volume: 0 },
+    fit: still(i) ? 'cover' : fitOf(i),
+    ...(still(i) ? { effect: i % 2 ? 'zoomOutSlow' : 'zoomInSlow' } : {}),
     ...zoom(i),
     start: i * L,
     length: L,
@@ -121,7 +123,7 @@ export async function submitRender(opts: {
     for (let j = 0; j < k; j++) {
       const i = Math.min(n - 1, Math.floor((j * n) / k));
       video.push({
-        asset: { type: 'video', src: opts.clips[i], volume: 0, trim: 0.5 },
+        asset: still(i) ? { type: 'image', src: opts.clips[i] } : { type: 'video', src: opts.clips[i], volume: 0, trim: 0.5 },
         fit: 'cover',
         ...zoom(i),
         start: start + j * per,
