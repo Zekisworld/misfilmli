@@ -7,6 +7,7 @@ import { regieFuer } from './regie';
 import { speak } from './voice';
 import { submitRender, checkRender } from './render';
 import { mailScriptReady, mailFilmReady, mailAdmin, mailPosterReminder, mailReviewRequest } from './mail';
+import { urlSeconds } from './audiolen';
 import { requireReview, SCENE_SECONDS, siteUrl, nachkaufOptionen } from './config';
 
 // Ablauf einer Bestellung:
@@ -171,7 +172,7 @@ async function step(o: any) {
       // Hintergrundmusik früh beauftragen, sie ist bis zum Schnitt fertig
       if (!p.musicJob && !process.env.MUSIC_URL) {
         const { regie } = regieFuer(o.data);
-        const sek = scenes.length * SCENE_SECONDS + 5 + (o.script.brief ? 20 : 0);
+        const sek = scenes.length * (SCENE_SECONDS + 2) + 5 + (o.script.brief ? 30 : 0);
         const musicJob = await submitMusic(regie.musik, sek).catch(() => null);
         if (musicJob) p.musicJob = musicJob;
       }
@@ -384,9 +385,16 @@ async function renderOpts(o: any, p: any) {
   const voices = await Promise.all((p.voices ?? []).map((v: string | null) => (v ? signedUrl(v) : null)));
   const briefVoice = p.briefVoice ? await signedUrl(p.briefVoice) : null;
   const song = p.song ? await signedUrl(p.song) : null;
-  const stills = song ? await Promise.all((p.images ?? []).map((i: string) => signedUrl(i))) : [];
+  const images = await Promise.all((p.images ?? []).map((i: string) => signedUrl(i)));
+  const stills = song ? images : [];
   const music = p.music ? await signedUrl(p.music) : null;
-  return { clips, voices, widmung: o.script.widmung || o.data.widmung, briefVoice, song, stills, music, en: o.data?.sprache === 'English' };
+  // Längen messen, damit kein Satz abgeschnitten wird
+  const [voiceLen, briefLen, musicLen] = await Promise.all([
+    Promise.all(voices.map((v: string | null) => urlSeconds(v))),
+    urlSeconds(briefVoice),
+    urlSeconds(music),
+  ]);
+  return { clips, voices, voiceLen, briefVoice, briefLen, images, musicLen, widmung: o.script.widmung || o.data.widmung, song, stills, music, en: o.data?.sprache === 'English' };
 }
 
 // Hochformat für Instagram und TikTok, nur auf Wunsch. Jeder Aufruf bringt es einen Schritt weiter.
