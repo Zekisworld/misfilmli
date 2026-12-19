@@ -50,7 +50,7 @@ export async function submitRender(opts: {
   if (frei + 0.6 > t) {
     const extra = Math.ceil((frei + 0.8 - t) * 10) / 10;
     const lastImg = opts.images?.[n - 1];
-    if (lastImg) video.push({ asset: { type: 'image', src: lastImg }, fit, start: t, length: extra, effect: 'zoomInSlow' });
+    if (lastImg) video.push({ asset: { type: 'image', src: lastImg }, fit: 'cover', start: t, length: extra, effect: 'zoomInSlow' });
     t += extra;
   }
 
@@ -61,7 +61,7 @@ export async function submitRender(opts: {
     const lastImg = opts.images?.[n - 1];
     video.push(
       lastImg
-        ? { asset: { type: 'image', src: lastImg }, fit, start: end, length: briefLen, effect: 'zoomInSlow' }
+        ? { asset: { type: 'image', src: lastImg }, fit: 'cover', start: end, length: briefLen, effect: 'zoomInSlow' }
         : { asset: { type: 'video', src: opts.clips[n - 1], volume: 0, speed: 0.5 }, fit, start: end, length: Math.min(briefLen, L * 2) }
     );
     audio.push({ asset: { type: 'audio', src: opts.briefVoice, volume: 1 }, start: end + 0.5, length: briefLen - 0.5 });
@@ -77,19 +77,20 @@ export async function submitRender(opts: {
     },
   ];
 
-  // Abspann mit eigenem Lied: Szenenbilder als Diashow, Lied darüber
-  if (opts.song && opts.stills?.length) {
+  // Abspann mit eigenem Lied: die schönsten Szenen nochmals als bewegte Clips, bildfüllend, harte Schnitte.
+  // (Standbilder mit Zoom hatten andere Seitenverhältnisse und zeigten schwarze Ränder.)
+  if (opts.song) {
     const start = end + 5;
     const ABSPANN = 60;
     const per = 4;
-    for (let t = 0, i = 0; t < ABSPANN; t += per, i++) {
+    const k = Math.ceil(ABSPANN / per);
+    for (let j = 0; j < k; j++) {
+      const i = Math.min(n - 1, Math.floor((j * n) / k));
       video.push({
-        asset: { type: 'image', src: opts.stills[i % opts.stills.length] } as any,
-        fit,
-        start: start + t,
-        length: per,
-        // Langsamer Zoom statt Blende über Schwarz
-        effect: i % 2 ? 'zoomOutSlow' : 'zoomInSlow',
+        asset: { type: 'video', src: opts.clips[i], volume: 0, trim: 0.5 },
+        fit: 'cover',
+        start: start + j * per,
+        length: Math.min(per, ABSPANN - j * per),
       });
     }
     audio.push({ asset: { type: 'audio', src: opts.song, volume: 1, effect: 'fadeOut' }, start, length: ABSPANN });
