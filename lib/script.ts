@@ -51,7 +51,7 @@ MUNDART TAUGLICH SCHREIBEN (sehr wichtig, der Text wird automatisch in Zürichde
 
   const brief = data.x?.brief && data.brief ? `\nBrief des Schenkenden, wird am Ende vorgelesen: ${data.brief}` : '';
   const aenderung = changeRequest && previous
-    ? `\n\nDas bisherige Drehbuch war:\n${JSON.stringify(previous)}\n\nDer Kunde wünscht diese Änderung: ${changeRequest}\nÜbernimm alles andere möglichst unverändert.`
+    ? `\n\nDas bisherige Drehbuch war:\n${JSON.stringify(previous)}\n\nDer Kunde wünscht diese Änderung: ${changeRequest}\nÜbernimm alles andere möglichst unverändert. Auch bei dieser Änderung gelten alle Regeln oben: höchstens 9 Wörter pro Erzähltext, Erzähltexte in der vorgegebenen Sprache (bei Schweizerdeutsch trotzdem Hochdeutsch schreiben), nur die bezahlten Figuren im Bild, einfache Bewegungen. Schreibt der Kunde einen längeren Satz oder Mundart vor, übernimm den Sinn und kürze ihn passend.`
     : '';
 
   const prompt = `Du bist Drehbuchautor für kurze, persönliche 3D Animationsfilme, die als Geschenk zu Tränen rühren und zum Lachen bringen.
