@@ -198,7 +198,7 @@ async function askJson(prompt: string, maxTokens = 16000): Promise<any> {
 export async function kuerzer(text: string, sekunden: number, data: any): Promise<string> {
   const ziel = Math.max(4, Math.round(text.split(/\s+/).length * (4.3 / sekunden)) - 1);
   const j = await askJson(`Dieser Erzählsatz aus einem persönlichen Geschenkfilm dauert gesprochen ${sekunden.toFixed(1)} Sekunden, darf aber höchstens 4.5 Sekunden dauern.
-Schreibe ihn kürzer, mit höchstens ${ziel} Wörtern. Inhalt, Namen und Gefühl bleiben, Nebensachen fallen weg. Gleiche Sprache und Schreibweise: ${sprachText(data)}. Keine Jahreszahlen ausschreiben, keine Bindestriche.
+Schreibe ihn kürzer, mit höchstens ${ziel} Wörtern. Inhalt, Namen und Gefühl bleiben, Nebensachen fallen weg. ${data?.sprache === 'English' ? 'Same language: English.' : 'Schreibe Hochdeutsch in Schweizer Schreibweise (ohne ß), genau wie der Originalsatz, auf keinen Fall Mundart: der Satz wird danach automatisch übersetzt.'} Keine Jahreszahlen ausschreiben, keine Bindestriche.
 Satz: ${text}
 Antworte nur mit JSON: {"text": "..."}`, 400);
   const t = String(j?.text ?? '').trim();
