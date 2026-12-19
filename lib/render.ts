@@ -68,14 +68,30 @@ export async function submitRender(opts: {
     end += briefLen;
   }
 
+  // Widmung: gross und warm über dem letzten Szenenbild, Schrift DM Serif Display (OFL, liegt in public/fonts)
+  const widmung = opts.widmung || (opts.en ? 'For you' : 'Für dich');
+  const WL = 6;
+  const lastImg = opts.images?.[n - 1];
+  if (lastImg) {
+    video.push({ asset: { type: 'image', src: lastImg }, fit: 'cover', start: end, length: WL, effect: 'zoomInSlow', transition: { in: 'fade' } });
+  }
   const titles = [
     {
-      asset: { type: 'title', text: opts.widmung || (opts.en ? 'For you' : 'Für dich'), style: 'minimal', size: 'medium' },
-      start: end,
-      length: 5,
+      asset: {
+        type: 'text',
+        text: widmung,
+        font: { family: 'DM Serif Display', color: '#ffffff', size: opts.hoch ? 54 : widmung.length > 60 ? 50 : 66, lineHeight: 1.2 },
+        width: opts.hoch ? 620 : 1080,
+        height: opts.hoch ? 700 : 420,
+        alignment: { horizontal: 'center', vertical: 'center' },
+        background: { color: '#000000', opacity: 0.45, padding: 40, borderRadius: 28 },
+      },
+      start: end + 0.4,
+      length: WL - 0.4,
       transition: { in: 'fade', out: 'fade' },
     },
   ];
+  end += WL - 5; // Abspann und Musik beginnen nach der Widmung
 
   // Abspann mit eigenem Lied: die schönsten Szenen nochmals als bewegte Clips, bildfüllend, harte Schnitte.
   // (Standbilder mit Zoom hatten andere Seitenverhältnisse und zeigten schwarze Ränder.)
@@ -115,6 +131,7 @@ export async function submitRender(opts: {
   const body = {
     timeline: {
       background: '#000000',
+      fonts: [{ src: `${process.env.FONT_BASE || 'https://www.misfilmli.ch'}/fonts/DMSerifDisplay-Regular.ttf` }],
       tracks: [{ clips: titles }, { clips: audio }, ...(bgm.length ? [{ clips: bgm }] : []), { clips: video }],
     },
     output: opts.hoch ? { format: 'mp4', resolution: 'hd', aspectRatio: '9:16' } : { format: 'mp4', resolution: 'hd' },
