@@ -41,7 +41,7 @@ export async function submitSceneImage(characterUrl: string, bild: string, wer?:
     : '';
   const { request_id } = await fal.queue.submit(model, {
     input: {
-      prompt: `${STYLE}. The characters look exactly like in the reference image, same faces, hair and clothes.${nur} Scene: ${bild}. Wide 16:9 film frame, medium wide shot, the characters' complete heads and faces are fully inside the frame with headroom above, nobody cut off at the top.`,
+      prompt: `${STYLE}. The characters look exactly like in the reference image, same faces, hair and clothes.${nur} Scene: ${bild}. Full-bleed 16:9 image that fills the entire frame edge to edge, no black bars, no letterbox, no borders. Medium wide shot, the characters' complete heads and faces are fully inside the frame with headroom above, nobody cut off at the top.`,
       image_urls: [characterUrl],
       aspect_ratio: '16:9',
     },
@@ -54,7 +54,7 @@ export async function submitSceneVideo(imageUrl: string, bewegung: string) {
   const model = env('FAL_VIDEO_MODEL', 'fal-ai/bytedance/seedance/v1/pro/image-to-video');
   const { request_id } = await fal.queue.submit(model, {
     input: {
-      prompt: `${bewegung} Gentle, natural animation film motion. Characters move only in the direction they face, nobody walks or moves backwards, no reversed motion, no sudden moves, no extra people appear. Keep faces, bodies, characters and setting consistent with the start image. No text.`,
+      prompt: `${bewegung} Gentle, natural animation film motion. Characters move only in the direction they face, nobody walks or moves backwards, no reversed motion, no sudden moves, no extra people appear. Keep faces, bodies, characters and setting consistent with the start image. No text, no black bars, no letterbox, the picture fills the whole frame.`,
       image_url: imageUrl,
       duration: '5',
       aspect_ratio: '16:9',

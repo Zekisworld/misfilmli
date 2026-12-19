@@ -20,16 +20,23 @@ export async function submitRender(opts: {
   briefLen?: number | null;
   images?: string[];
   musicLen?: number | null;
+  balken?: ({ top: number; bottom: number } | null)[];
   hoch?: boolean; // Hochformat 9:16 zum Teilen auf Instagram und TikTok
   en?: boolean;
 }) {
   const fit = opts.hoch ? 'crop' : 'contain';
   const L = SCENE_SECONDS;
   const n = opts.clips.length;
+  // Szenen mit eingezeichneten schwarzen Balken: Balken wegschneiden und bildfüllend zeigen
+  const crop = (i: number) => {
+    const b = opts.balken?.[i];
+    return b && (b.top || b.bottom) ? { crop: { top: Math.round(b.top * 1000) / 1000, bottom: Math.round(b.bottom * 1000) / 1000 } } : {};
+  };
+  const fitOf = (i: number) => (opts.balken?.[i]?.top ? 'cover' : fit);
   // Clips laufen immer in normaler Geschwindigkeit, jede Szene dauert genau einen Clip.
   const video: any[] = opts.clips.map((src, i) => ({
-    asset: { type: 'video', src, volume: 0 },
-    fit,
+    asset: { type: 'video', src, volume: 0, ...crop(i) },
+    fit: fitOf(i),
     start: i * L,
     length: L,
     // Harter Schnitt zwischen den Szenen. Eine Blende auf derselben Spur blendet über Schwarz und wirkt wie ein Unterbruch.
@@ -50,7 +57,7 @@ export async function submitRender(opts: {
   if (frei + 0.6 > t) {
     const extra = Math.ceil((frei + 0.8 - t) * 10) / 10;
     const lastImg = opts.images?.[n - 1];
-    if (lastImg) video.push({ asset: { type: 'image', src: lastImg }, fit: 'cover', start: t, length: extra, effect: 'zoomInSlow' });
+    if (lastImg) video.push({ asset: { type: 'image', src: lastImg, ...crop(n - 1) }, fit: 'cover', start: t, length: extra, effect: 'zoomInSlow' });
     t += extra;
   }
 
@@ -61,7 +68,7 @@ export async function submitRender(opts: {
     const lastImg = opts.images?.[n - 1];
     video.push(
       lastImg
-        ? { asset: { type: 'image', src: lastImg }, fit: 'cover', start: end, length: briefLen, effect: 'zoomInSlow' }
+        ? { asset: { type: 'image', src: lastImg, ...crop(n - 1) }, fit: 'cover', start: end, length: briefLen, effect: 'zoomInSlow' }
         : { asset: { type: 'video', src: opts.clips[n - 1], volume: 0, speed: 0.5 }, fit, start: end, length: Math.min(briefLen, L * 2) }
     );
     audio.push({ asset: { type: 'audio', src: opts.briefVoice, volume: 1 }, start: end + 0.5, length: briefLen - 0.5 });
@@ -73,19 +80,26 @@ export async function submitRender(opts: {
   const WL = 6;
   const lastImg = opts.images?.[n - 1];
   if (lastImg) {
-    video.push({ asset: { type: 'image', src: lastImg }, fit: 'cover', start: end, length: WL, effect: 'zoomInSlow', transition: { in: 'fade' } });
+    video.push({ asset: { type: 'image', src: lastImg, ...crop(n - 1) }, fit: 'cover', start: end, length: WL, effect: 'zoomInSlow', transition: { in: 'fade' } });
   }
+  const size = opts.hoch ? 54 : widmung.length > 60 ? 50 : 62;
+  const maxW = opts.hoch ? 640 : 1100;
+  const textW = widmung.length * size * 0.5;
+  const zeilen = Math.max(1, Math.ceil(textW / (maxW - 100)));
   const titles = [
     {
       asset: {
         type: 'text',
         text: widmung,
-        font: { family: 'DM Serif Display', color: '#ffffff', size: opts.hoch ? 54 : widmung.length > 60 ? 50 : 66, lineHeight: 1.2 },
-        width: opts.hoch ? 620 : 1080,
-        height: opts.hoch ? 700 : 420,
+        font: { family: 'DM Serif Display', color: '#ffffff', size, lineHeight: 1.2 },
+        width: Math.round(Math.min(maxW, textW + 120)),
+        height: Math.round(zeilen * size * 1.3 + 60),
         alignment: { horizontal: 'center', vertical: 'center' },
-        background: { color: '#000000', opacity: 0.45, padding: 40, borderRadius: 28 },
+        background: { color: '#000000', opacity: 0.4, padding: 24, borderRadius: 24 },
       },
+      // im unteren Drittel, damit die Gesichter frei bleiben
+      position: 'bottom',
+      offset: { y: 0.08 },
       start: end + 0.4,
       length: WL - 0.4,
       transition: { in: 'fade', out: 'fade' },
@@ -103,7 +117,7 @@ export async function submitRender(opts: {
     for (let j = 0; j < k; j++) {
       const i = Math.min(n - 1, Math.floor((j * n) / k));
       video.push({
-        asset: { type: 'video', src: opts.clips[i], volume: 0, trim: 0.5 },
+        asset: { type: 'video', src: opts.clips[i], volume: 0, trim: 0.5, ...crop(i) },
         fit: 'cover',
         start: start + j * per,
         length: Math.min(per, ABSPANN - j * per),

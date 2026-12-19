@@ -8,6 +8,7 @@ import { speak } from './voice';
 import { submitRender, checkRender } from './render';
 import { mailScriptReady, mailFilmReady, mailAdmin, mailPosterReminder, mailReviewRequest } from './mail';
 import { urlSeconds, audioSeconds } from './audiolen';
+import { balken } from './balken';
 import { requireReview, SCENE_SECONDS, siteUrl, nachkaufOptionen } from './config';
 
 // Ablauf einer Bestellung:
@@ -406,7 +407,18 @@ async function renderOpts(o: any, p: any) {
     urlSeconds(briefVoice),
     urlSeconds(music),
   ]);
-  return { clips, voices, voiceLen, briefVoice, briefLen, images, musicLen, widmung: o.script.widmung || o.data.widmung, song, stills, music, en: o.data?.sprache === 'English' };
+  // Eingezeichnete schwarze Balken in den Szenenbildern erkennen (gelten auch für die Clips daraus)
+  const balkenListe = await Promise.all(
+    images.map(async (u: string) => {
+      try {
+        const r = await fetch(u);
+        return r.ok ? await balken(Buffer.from(await r.arrayBuffer())) : null;
+      } catch {
+        return null;
+      }
+    })
+  );
+  return { clips, voices, voiceLen, briefVoice, briefLen, images, musicLen, balken: balkenListe, widmung: o.script.widmung || o.data.widmung, song, stills, music, en: o.data?.sprache === 'English' };
 }
 
 // Hochformat für Instagram und TikTok, nur auf Wunsch. Jeder Aufruf bringt es einen Schritt weiter.
