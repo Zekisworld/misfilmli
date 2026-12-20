@@ -5,7 +5,7 @@ export type Site = 'de' | 'en';
 
 export const SITES = {
   // pixel: Meta Pixel ID, auch in public/track.js eintragen
-  de: { pixel: '', url: 'https://www.misfilmli.ch', currency: 'chf', cur: 'CHF', name: 'misfilmli', mail: 'hallo@misfilmli.ch', from: 'misfilmli <hallo@misfilmli.ch>', methods: ['card', 'twint'] },
+  de: { pixel: '1643388967046584', url: 'https://www.misfilmli.ch', currency: 'chf', cur: 'CHF', name: 'misfilmli', mail: 'hallo@misfilmli.ch', from: 'misfilmli <hallo@misfilmli.ch>', methods: ['card', 'twint'] },
   en: { pixel: '', url: 'https://www.ourmoviegift.com', currency: 'usd', cur: '$', name: 'Our Movie Gift', mail: 'hello@ourmoviegift.com', from: 'Our Movie Gift <hello@ourmoviegift.com>', methods: ['card'] },
 } as const;
 
