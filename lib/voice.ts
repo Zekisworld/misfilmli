@@ -13,7 +13,24 @@ export async function speak(text: string, sprache: string): Promise<Buffer> {
     const ch = await plapperiTranslate(text);
     return plapperiSpeak(ch);
   }
-  return suisseSpeak(text);
+  return suisseSpeak(mundartTauglich(text));
+}
+
+// Hochdeutsche Wörter, die Suisse Speech nicht in Mundart übersetzt, sondern hochdeutsch ausspricht.
+// Sie werden vor dem Sprechen durch Wörter ersetzt, die in Mundart sauber herauskommen.
+// Neue Fälle hier ergänzen (gemeldet aus Testfilmen).
+const ERSATZ: [RegExp, string][] = [
+  [/\bleiser\b/gi, 'stiller'],
+  [/\bleise\b/gi, 'still'],
+  [/\bleisen\b/gi, 'stillen'],
+];
+
+export function mundartTauglich(text: string): string {
+  let t = text;
+  for (const [re, neu] of ERSATZ) {
+    t = t.replace(re, (m) => (m[0] === m[0].toUpperCase() ? neu[0].toUpperCase() + neu.slice(1) : neu));
+  }
+  return t;
 }
 
 // Suisse Speech (suisse-speech.ch), Hosting in Zürich, Abrechnung pro Sekunde

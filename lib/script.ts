@@ -126,7 +126,7 @@ Antworte nur mit JSON in derselben Form wie der Entwurf, mit genau ${n} Szenen.`
       const r = (await askJson(`Diese Erzähltexte werden automatisch Wort für Wort in Zürichdeutsch übersetzt und gesprochen. Wörter ohne gängige Mundart Entsprechung bleiben dabei Hochdeutsch und klingen falsch.
 Prüfe jeden Satz: Würde ein Zürcher Grosi das beim Erzählen am Familientisch genau so sagen? Wenn nicht, formuliere ihn um.
 Regeln:
-- Nur Wörter, die man im Zürcher Alltag wirklich sagt. Ersetze Schriftsprache: beeindruckend, erschaffen, verantwortungsbewusst, aufmerksam, plötzlich, jedoch, bereits, sogleich, erblicken, Feierabend haben (bildlich), sich verlieben in schwülstiger Form.
+- Nur Wörter, die man im Zürcher Alltag wirklich sagt. Ersetze Schriftsprache: beeindruckend, erschaffen, verantwortungsbewusst, aufmerksam, plötzlich, jedoch, bereits, sogleich, erblicken, leise (lieber still), Feierabend haben (bildlich), sich verlieben in schwülstiger Form.
 - Keine zusammengesetzten Fachwörter und keine Aufzählungen von Eigenschaften. Lieber ein Beispiel: "Er vergisst nie, wo sie den Schirm liegen gelassen hat."
 - Keine Jahreszahlen ausgeschrieben. Statt "Zweitausendvierundzwanzig" lieber "Vor zwei Jahren" oder "In jenem Sommer".
 - Nur Gegenwart oder Perfekt, kein Präteritum, kein Genitiv.

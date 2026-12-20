@@ -56,7 +56,7 @@ export async function submitSceneVideo(imageUrl: string, bewegung: string, ruhig
     input: {
       prompt: ruhig
         ? 'Slow gentle camera push in on a peaceful animated film scene. Soft light, subtle natural movement, warm friendly mood. Keep everything consistent with the start image. No text, no black bars.'
-        : `${bewegung} Lively, fluid and natural character animation like a feature animation film: expressive faces, natural body language, smooth continuous motion, gentle camera movement. Characters move only in the direction they face, nobody walks or moves backwards, no reversed motion, nothing jerky, no extra people appear. Keep faces, bodies, characters and setting consistent with the start image. No text, no black bars, no letterbox, the picture fills the whole frame.`,
+        : `${bewegung} Lively, fluid and natural character animation like a feature animation film: expressive faces, natural body language, smooth continuous motion, gentle camera movement. Characters move only in the direction they face, nobody walks or moves backwards, no reversed motion, nothing jerky, no extra people appear. Faces stay friendly and natural: only smiles, laughing and talking, no tongue sticking out, no grimaces, no funny faces, no eating or licking motions. Keep faces, bodies, characters and setting consistent with the start image. No text, no black bars, no letterbox, the picture fills the whole frame.`,
       image_url: imageUrl,
       duration: '5',
       aspect_ratio: '16:9',
