@@ -1,4 +1,5 @@
-/* Werbe Messung (Meta Pixel) nur mit Einwilligung. Pixel IDs hier und in lib/site.ts eintragen. */
+/* Werbe Messung (Meta Pixel). misfilmli.ch: Widerspruchslösung nach Schweizer Recht (läuft sofort, Ablehnen jederzeit).
+   ourmoviegift.com: nur mit Einwilligung. Pixel IDs hier und in lib/site.ts eintragen. */
 (function () {
   var host = location.hostname.replace(/^www\./, '');
   var en = /ourmoviegift\.com$/.test(host);
@@ -21,11 +22,13 @@
     q.splice(0).forEach(function (x) { window.fbq('track', x[0], x[1] || {}, x[2] || {}); });
   }
   var c = get();
-  if (c === 'yes') return load();
   if (c === 'no') return;
+  if (c === 'yes') return load();
+  var optout = !en; // Schweiz: Hinweis mit Widerspruch statt Einwilligung
+  if (optout) load();
   var t = en
     ? { m: 'We use cookies to measure our ads and make them more relevant. Only with your consent.', y: 'Accept', n: 'Decline', p: '/privacy' }
-    : { m: 'Wir nutzen Cookies, um unsere Werbung zu messen und passender zu machen. Nur mit deiner Einwilligung.', y: 'Einverstanden', n: 'Ablehnen', p: '/datenschutz' };
+    : { m: 'Wir nutzen Cookies, um zu messen, ob unsere Werbung ankommt. Du kannst das jederzeit ablehnen.', y: 'OK', n: 'Ablehnen', p: '/datenschutz' };
   function banner() {
     var d = document.createElement('div');
     d.setAttribute('role', 'dialog');
@@ -36,7 +39,11 @@
       var x = document.createElement('button');
       x.textContent = label;
       x.style.cssText = 'min-height:44px;padding:0 18px;border-radius:999px;font:800 15px Nunito,sans-serif;cursor:pointer;border:2px solid ' + (main ? '#d6215b' : '#fff') + ';background:' + (main ? '#d6215b' : 'transparent') + ';color:#fff';
-      x.onclick = function () { set(val); d.remove(); if (val === 'yes') load(); };
+      x.onclick = function () {
+        set(val); d.remove();
+        if (val === 'yes') load();
+        else if (window.fbq) { window.fbq('consent', 'revoke'); ready = false; }
+      };
       return x;
     };
     d.appendChild(b(t.n, false, 'no'));

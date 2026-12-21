@@ -65,11 +65,11 @@ export default function Datenschutz() {
 
       <h2>Cookies und Werbemessung</h2>
       <p>
-        Ohne deine Einwilligung setzt diese Website nur technisch notwendige Cookies. Wenn du im Cookie Hinweis
-        einwilligst, nutzen wir das Meta Pixel von Meta Platforms Ireland Ltd. Damit messen wir, ob unsere Werbung auf
+        Diese Website nutzt das Meta Pixel von Meta Platforms Ireland Ltd. Damit messen wir, ob unsere Werbung auf
         Facebook und Instagram zu Bestellungen führt. Bei einer Bestellung übermitteln wir Meta zudem den Bestellwert und
-        deine Mailadresse in verschlüsselter Form (Hash). Du kannst die Einwilligung jederzeit widerrufen, indem du die
-        Website Daten in deinem Browser löschst. Bei der Zahlung gelten zusätzlich die Bestimmungen von Stripe.
+        deine Mailadresse in verschlüsselter Form (Hash). Du kannst dieser Messung jederzeit widersprechen, indem du im
+        Cookie Hinweis auf Ablehnen klickst. Hast du den Hinweis schon geschlossen, lösche die Website Daten in deinem
+        Browser, dann erscheint er wieder. Bei der Zahlung gelten zusätzlich die Bestimmungen von Stripe.
       </p>
 
       <h2>Deine Rechte</h2>
