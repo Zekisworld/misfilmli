@@ -213,6 +213,19 @@ async function askJson(prompt: string, maxTokens = 16000): Promise<any> {
   throw new Error(letzte);
 }
 
+// Namen und Kosenamen, die der Mundart Übersetzer als normale Wörter lesen würde (Kueche wird zu Chuchi).
+// Liefert eine Schreibweise, die in Zürichdeutsch richtig klingt, z.B. {"Kueche": "Chueche"}.
+export async function namenAussprache(data: any, texte: string[]): Promise<Record<string, string>> {
+  const j = await askJson(`Ein Erzähltext wird von einer KI automatisch von Hochdeutsch in Zürichdeutsch übersetzt und gesprochen.
+Dabei werden Namen und Kosenamen, die wie hochdeutsche Wörter aussehen, fälschlich mitübersetzt. Beispiel: der Kosename "Kueche" wird als "Küche" gelesen und als "Chuchi" gesprochen.
+Schenkende Person(en): ${data?.a ?? ''}. Beschenkte Person(en): ${data?.b ?? ''}.
+Text: ${texte.join(' ')}
+Finde alle Namen und Kosenamen von Personen und Tieren im Text, bei denen das passieren könnte. Gib für jeden eine Schreibweise, die die Übersetzungs KI unverändert lässt und die in Zürichdeutsch richtig klingt. Ein Kosename, der ein Mundartwort ist, kommt in Mundart Schreibweise (Kueche wird Chueche, Schätzeli bleibt Schätzeli). Normale Vornamen wie Anna, Selina oder Marco gehören nicht in die Liste.
+Antworte nur mit JSON, Schlüssel genau wie im Text geschrieben: {"namen": {"Kueche": "Chueche"}} oder {"namen": {}}`, 600);
+  const n = j?.namen && typeof j.namen === 'object' ? j.namen : {};
+  return Object.fromEntries(Object.entries(n).filter(([k, v]) => typeof v === 'string' && k.trim() && v.trim() && k !== v)) as Record<string, string>;
+}
+
 // Satz kürzen, wenn er gesprochen nicht in eine Szene passt
 export async function kuerzer(text: string, sekunden: number, data: any): Promise<string> {
   const ziel = Math.max(4, Math.round(text.split(/\s+/).length * (4.3 / sekunden)) - 1);

@@ -1,6 +1,6 @@
 import { randomBytes } from 'crypto';
 import { db, getOrder, updateOrder, signedUrl, mirror, putFile, getFile } from './db';
-import { writeScript, writeSong, writeStory, kuerzer } from './script';
+import { writeScript, writeSong, writeStory, kuerzer, namenAussprache } from './script';
 import { buildBook } from './book';
 import { submitCharacters, submitSceneImage, submitSceneVideo, submitSong, submitMusic, check, verloren, gesperrt } from './fal';
 import { regieFuer } from './regie';
@@ -257,13 +257,19 @@ async function step(o: any) {
         const musicJob = await submitMusic(regie.musik, sek).catch(() => null);
         if (musicJob) p.musicJob = musicJob;
       }
+      // Namen, die der Mundart Übersetzer falsch lesen würde, einmal pro Bestellung bestimmen
+      if (!p.aussprache && o.data.sprache !== 'Hochdeutsch' && o.data.sprache !== 'English') {
+        p.aussprache = await namenAussprache(o.data, scenes.map((s: any) => s.text).concat(o.script.brief ?? [])).catch(() => ({}));
+        await save({ aussprache: p.aussprache });
+      }
+      const namen = p.aussprache ?? {};
       const voices: (string | null)[] = p.voices?.length ? p.voices : scenes.map(() => null);
       // Höchstens 12 Sprachdateien pro Durchlauf, damit die Funktion nicht zu lange läuft
       let made = 0;
       let gekuerzt = false;
       for (let i = 0; i < scenes.length && made < 12; i++) {
         if (voices[i] || !scenes[i].text) continue;
-        let mp3 = await speak(scenes[i].text, o.data.sprache);
+        let mp3 = await speak(scenes[i].text, o.data.sprache, namen);
         // Jeder Satz muss in seine Szene passen (Clips laufen immer normal schnell). Zu lange Sätze kürzen und neu sprechen.
         for (let versuch = 0; versuch < 2; versuch++) {
           const sek = audioSeconds(mp3);
@@ -272,7 +278,7 @@ async function step(o: any) {
           if (neu === scenes[i].text) break;
           scenes[i].text = neu;
           gekuerzt = true;
-          mp3 = await speak(neu, o.data.sprache);
+          mp3 = await speak(neu, o.data.sprache, namen);
         }
         voices[i] = await putFile(`${o.id}/stimme${i + 1}.mp3`, mp3, 'audio/mpeg');
         made++;
@@ -281,7 +287,7 @@ async function step(o: any) {
       const sceneDone = scenes.every((s: any, i: number) => voices[i] || !s.text);
       let brief = p.briefVoice ?? null;
       if (sceneDone && o.script.brief && !brief) {
-        const mp3 = await speak(o.script.brief, o.data.sprache);
+        const mp3 = await speak(o.script.brief, o.data.sprache, namen);
         brief = await putFile(`${o.id}/brief.mp3`, mp3, 'audio/mpeg');
       }
       const done = sceneDone && (!o.script.brief || brief);
@@ -384,7 +390,7 @@ async function makeExtras(o: any, p: any): Promise<{ next: any; done: boolean }>
     let made = 0;
     for (let i = 0; i < story.length && made < 12; i++) {
       if (parts[i]) continue;
-      const mp3 = await speak(story[i], o.data.sprache);
+      const mp3 = await speak(story[i], o.data.sprache, p.aussprache ?? {});
       parts[i] = await putFile(`${o.id}/hoer/teil${String(i + 1).padStart(2, '0')}.mp3`, mp3, 'audio/mpeg');
       made++;
     }

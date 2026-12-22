@@ -6,14 +6,24 @@ import { speakGerman } from './fal';
 //   Umschalten mit VOICE_PROVIDER=suisse oder VOICE_PROVIDER=plapperi
 // Hochdeutsch: fal.ai spricht den Text direkt.
 
-export async function speak(text: string, sprache: string): Promise<Buffer> {
+export async function speak(text: string, sprache: string, namen: Record<string, string> = {}): Promise<Buffer> {
   if (sprache === 'English') return speakGerman(text, 'en');
   if (sprache === 'Hochdeutsch') return speakGerman(text);
   if ((process.env.VOICE_PROVIDER || 'suisse') === 'plapperi') {
     const ch = await plapperiTranslate(text);
     return plapperiSpeak(ch);
   }
-  return suisseSpeak(mundartTauglich(text));
+  return suisseSpeak(mitNamen(mundartTauglich(text), namen));
+}
+
+// Namen in die Mundart Schreibweise bringen, damit der Übersetzer sie nicht als Wörter behandelt
+export function mitNamen(text: string, namen: Record<string, string>): string {
+  let t = text;
+  for (const [alt, neu] of Object.entries(namen ?? {})) {
+    const esc = alt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    t = t.replace(new RegExp(`(^|[^\\p{L}])${esc}(?![\\p{L}])`, 'gu'), (_m, vor) => vor + neu);
+  }
+  return t;
 }
 
 // Hochdeutsche Wörter, die Suisse Speech nicht in Mundart übersetzt, sondern hochdeutsch ausspricht.
