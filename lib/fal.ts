@@ -85,7 +85,7 @@ export function verloren(e: any): boolean {
 // Inhaltsfilter des Modells hat abgelehnt (oft harmlose Bilder, z.B. Umarmungen oder Kinder)
 export function gesperrt(e: any): boolean {
   const txt = `${e?.status ?? ''} ${e?.message ?? ''} ${JSON.stringify(e?.body ?? '')}`;
-  return /content_policy|content checker|model_moderated|flagged/i.test(txt);
+  return /content_policy|content checker|model_moderated|flagged|did not generate the expected output|unsafe content/i.test(txt);
 }
 
 export async function check(job: { model: string; id: string }): Promise<string | null> {
