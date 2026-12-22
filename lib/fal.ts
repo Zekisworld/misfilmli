@@ -24,7 +24,7 @@ export async function submitCharacters(photoUrls: string[], figuren: string, bes
     : ' Keep every person clearly recognizable.';
   const { request_id } = await fal.queue.submit(model, {
     input: {
-      prompt: `Turn the people in the reference photos into ${STYLE}.${nur} Keep their faces, hair, glasses, beards and typical clothing recognizable. Show them together, standing side by side, neutral friendly pose, plain soft background, whole heads and hair fully visible with space above them. ${figuren}${korrektur ? ` Correct this mistake of the previous attempt: ${korrektur}` : ''}`,
+      prompt: `Turn the people in the reference photos into ${STYLE}.${nur} Keep their faces, hair, glasses, beards and typical clothing recognizable. Nobody wears sunglasses: if someone wears sunglasses in a photo, show their friendly open eyes instead (normal prescription glasses stay). Show them together, standing side by side, neutral friendly pose, plain soft background, whole heads and hair fully visible with space above them. ${figuren}${korrektur ? ` Correct this mistake of the previous attempt: ${korrektur}` : ''}`,
       image_urls: photoUrls,
       aspect_ratio: '16:9',
     },

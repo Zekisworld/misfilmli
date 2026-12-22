@@ -46,7 +46,7 @@ Prüfe streng das letzte Bild:
 1. Sind genau ${besetzung.length} Figuren zu sehen, keine zusätzlichen Personen, Babys oder Tiere?
 2. Hat jede Figur dasselbe Geschlecht wie die passende echte Person (ein Mann bleibt ein Mann, eine Frau bleibt eine Frau)?
 3. Stimmen ungefähres Alter, Haare (auch Glatze), Bart und Brille mit der echten Person überein?
-4. Sind alle Köpfe ganz im Bild?
+4. Sind alle Köpfe ganz im Bild, und trägt niemand eine Sonnenbrille (normale Brillen sind in Ordnung)?
 Kleine Stilunterschiede sind in Ordnung. ${JSON_ANTWORT}`,
   );
 }
