@@ -2,6 +2,7 @@ import { randomBytes } from 'crypto';
 import { db, getOrder, updateOrder, signedUrl, mirror, putFile, getFile } from './db';
 import { writeScript, writeSong, writeStory, kuerzer, namenAussprache } from './script';
 import { buildBook } from './book';
+import { pruefeFiguren, pruefeSzene } from './pruefung';
 import { submitCharacters, submitSceneImage, submitSceneVideo, submitSong, submitMusic, check, verloren, gesperrt } from './fal';
 import { regieFuer } from './regie';
 import { speak } from './voice';
@@ -146,6 +147,17 @@ async function step(o: any) {
       }
       if (!url) return;
       const path = await mirror(url, `${o.id}/figuren.png`);
+      // Kontrolle: stimmen Anzahl, Geschlecht und Aussehen? Sonst bis zu zweimal neu, mit Hinweis auf den Fehler
+      const versuche = p.charVersuche ?? 0;
+      if (versuche < 2 && o.script?.besetzung?.length) {
+        const fotos = await Promise.all(o.photos.slice(0, 4).map((x: string) => signedUrl(x, 3600)));
+        const b = await pruefeFiguren(fotos, await signedUrl(path, 3600), o.script.besetzung);
+        if (!b.ok) {
+          const urls = await Promise.all(o.photos.map((x: string) => signedUrl(x)));
+          const job = await submitCharacters(urls, o.script?.figuren ?? '', o.script?.besetzung, b.problem);
+          return save({ charJob: job, charVersuche: versuche + 1, charProblem: b.problem });
+        }
+      }
       return save({ characters: path }, 'scene_images');
     }
 
@@ -194,7 +206,27 @@ async function step(o: any) {
         }
       }
       const done = images.every(Boolean);
-      return save({ images, ...(neu ? { imgJobs: jobs, imgSanft: sanft, imgErsatz: ersatz } : {}) }, done ? 'scene_videos' : undefined);
+      if (!done) return save({ images, ...(neu ? { imgJobs: jobs, imgSanft: sanft, imgErsatz: ersatz } : {}) });
+      // Kontrolle aller Szenenbilder: richtige Figuren, keine Doppelgänger, keine Fremden. Fehlerhafte bis zu zweimal neu.
+      const versuche: number[] = p.imgVersuche ?? jobs.map(() => 0);
+      const charSigned = await signedUrl(p.characters, 3600);
+      const offen = images.map((_, i) => i).filter((i) => !ersatz[i] && !(p.imgOk ?? [])[i] && versuche[i] < 2);
+      const befunde = await Promise.all(
+        offen.map(async (i) => ({ i, b: await pruefeSzene(charSigned, await signedUrl(images[i]!, 3600), (scenes[i].wer ?? []).map((w: string) => ({ name: w, look: looks.get(w) ?? '' })), scenes[i].bild) })),
+      );
+      const imgOk: boolean[] = [...(p.imgOk ?? jobs.map(() => false))];
+      let nochmal = false;
+      for (const { i, b } of befunde) {
+        if (b.ok) { imgOk[i] = true; continue; }
+        versuche[i]++;
+        images[i] = null;
+        jobs[i] = await submitSceneImage(await signedUrl(p.characters), scenes[i].bild, werVon(i), sanft[i], b.problem);
+        nochmal = true;
+      }
+      return save(
+        { images, imgJobs: jobs, imgSanft: sanft, imgErsatz: ersatz, imgVersuche: versuche, imgOk },
+        nochmal ? undefined : 'scene_videos',
+      );
     }
 
     case 'scene_videos': {

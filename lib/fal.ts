@@ -15,16 +15,16 @@ function init() {
 export const STYLE =
   'stylized 3D animated family feature film look, big expressive eyes, soft rounded shapes, warm cinematic lighting, high quality CGI render, no text, no logos';
 
-export async function submitCharacters(photoUrls: string[], figuren: string, besetzung?: { name: string; look: string }[]) {
+export async function submitCharacters(photoUrls: string[], figuren: string, besetzung?: { name: string; look: string }[], korrektur = '') {
   init();
   const model = env('FAL_IMAGE_MODEL', 'fal-ai/nano-banana/edit');
   // Nur die bezahlten Figuren: weitere Personen auf den Fotos (zum Beispiel ein Baby) werden weggelassen
   const nur = besetzung?.length
-    ? ` Create exactly ${besetzung.length} character${besetzung.length > 1 ? 's' : ''} and nobody else: ${besetzung.map((r) => r.look).join('; ')}. If the photos show any other people or animals, for example a baby or child in someone's arms, leave them out completely. Nobody holds a baby.`
+    ? ` Create exactly ${besetzung.length} character${besetzung.length > 1 ? 's' : ''} and nobody else: ${besetzung.map((r) => `${r.name} is ${r.look}`).join('; ')}. Every character keeps the gender, age, hair (or bald head), beard and glasses of the matching real person: a man stays a man, a woman stays a woman. If the photos show any other people or animals, for example a baby or child in someone's arms, leave them out completely. Nobody holds a baby.`
     : ' Keep every person clearly recognizable.';
   const { request_id } = await fal.queue.submit(model, {
     input: {
-      prompt: `Turn the people in the reference photos into ${STYLE}.${nur} Keep their faces, hair, glasses, beards and typical clothing recognizable. Show them together, standing side by side, neutral friendly pose, plain soft background, whole heads and hair fully visible with space above them. ${figuren}`,
+      prompt: `Turn the people in the reference photos into ${STYLE}.${nur} Keep their faces, hair, glasses, beards and typical clothing recognizable. Show them together, standing side by side, neutral friendly pose, plain soft background, whole heads and hair fully visible with space above them. ${figuren}${korrektur ? ` Correct this mistake of the previous attempt: ${korrektur}` : ''}`,
       image_urls: photoUrls,
       aspect_ratio: '16:9',
     },
@@ -32,7 +32,7 @@ export async function submitCharacters(photoUrls: string[], figuren: string, bes
   return { model, id: request_id };
 }
 
-export async function submitSceneImage(characterUrl: string, bild: string, wer?: string[], sanft = false) {
+export async function submitSceneImage(characterUrl: string, bild: string, wer?: string[], sanft = false, korrektur = '') {
   init();
   const model = env('FAL_IMAGE_MODEL', 'fal-ai/nano-banana/edit');
   // Nur die Figuren, die in dieser Szene vorkommen, nicht immer alle
@@ -41,7 +41,7 @@ export async function submitSceneImage(characterUrl: string, bild: string, wer?:
     : '';
   const { request_id } = await fal.queue.submit(model, {
     input: {
-      prompt: `${STYLE}. The characters look exactly like in the reference image, same faces, hair and clothes.${nur} Scene: ${sanft ? `${bild} Wholesome family friendly picture, everyone fully dressed, standing side by side and smiling, no physical contact.` : bild}. Full-bleed 16:9 image that fills the entire frame edge to edge, no black bars, no letterbox, no borders. Medium wide shot, the characters' complete heads and faces are fully inside the frame with headroom above, nobody cut off at the top.`,
+      prompt: `${STYLE}. The characters look exactly like in the reference image, same faces, hair and clothes.${nur} Scene: ${sanft ? `${bild} Wholesome family friendly picture, everyone fully dressed, standing side by side and smiling, no physical contact.` : bild}. Full-bleed 16:9 image that fills the entire frame edge to edge, no black bars, no letterbox, no borders. Medium wide shot, the characters' complete heads and faces are fully inside the frame with headroom above, nobody cut off at the top. Every character keeps exactly the gender, hair, beard and glasses from the reference image, nobody appears twice.${korrektur ? ` Correct this mistake of the previous attempt: ${korrektur}` : ''}`,
       image_urls: [characterUrl],
       aspect_ratio: '16:9',
     },
