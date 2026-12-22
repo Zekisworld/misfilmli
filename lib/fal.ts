@@ -49,14 +49,22 @@ export async function submitSceneImage(characterUrl: string, bild: string, wer?:
   return { model, id: request_id };
 }
 
+// Gehen, Laufen und Tragen an einen anderen Ort sieht bei der Video KI oft rückwärts aus. Solche Szenen bleiben am Platz.
+const ORTSWECHSEL = /\b(walk\w*|step\w*|stroll\w*|run|runs|running|march\w*|tiptoe\w*|wander\w*|head(s|ing)? (to|toward|into|inside)|(move|moves|moving|go|goes|going|come|comes|coming) (to|toward|towards|into|through|inside|out)|carr\w+ [^.,]{0,40}\b(to|toward|towards|into|through|inside|home))\b/i;
+export const amPlatz = (bewegung: string) =>
+  ORTSWECHSEL.test(bewegung ?? '')
+    ? 'The characters stay exactly where they are in the picture, look at each other, smile and talk with lively, natural gestures, slow gentle push in.'
+    : bewegung;
+
 export async function submitSceneVideo(imageUrl: string, bewegung: string, ruhig = false) {
   init();
+  bewegung = amPlatz(bewegung);
   const model = env('FAL_VIDEO_MODEL', 'fal-ai/bytedance/seedance/v1/pro/image-to-video');
   const { request_id } = await fal.queue.submit(model, {
     input: {
       prompt: ruhig
         ? 'Slow gentle camera push in on a peaceful animated film scene. Soft light, subtle natural movement, warm friendly mood. Keep everything consistent with the start image. No text, no black bars.'
-        : `${bewegung} Lively, fluid and natural character animation like a feature animation film: expressive faces, natural body language, smooth continuous motion, gentle camera movement. Characters move only in the direction they face, nobody walks or moves backwards, no reversed motion, nothing jerky, no extra people appear. Faces stay friendly and natural: only smiles, laughing and talking, no tongue sticking out, no grimaces, no funny faces, no eating or licking motions. Keep faces, bodies, characters and setting consistent with the start image. No text, no black bars, no letterbox, the picture fills the whole frame.`,
+        : `${bewegung} Lively, fluid and natural character animation like a feature animation film: expressive faces, natural body language, smooth continuous motion, gentle camera movement. Characters stay in place and do not walk anywhere, nothing jerky, no extra people appear. Faces stay friendly and natural: only smiles, laughing and talking, no tongue sticking out, no grimaces, no funny faces, no eating or licking motions. Keep faces, bodies, characters and setting consistent with the start image. No text, no black bars, no letterbox, the picture fills the whole frame.`,
       image_url: imageUrl,
       duration: '5',
       aspect_ratio: '16:9',
