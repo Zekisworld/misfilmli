@@ -56,7 +56,7 @@ export const amPlatz = (bewegung: string) =>
     ? 'The characters stay exactly where they are in the picture, look at each other, smile and talk with lively, natural gestures, slow gentle push in.'
     : bewegung;
 
-export async function submitSceneVideo(imageUrl: string, bewegung: string, ruhig = false) {
+export async function submitSceneVideo(imageUrl: string, bewegung: string, ruhig = false, lang = false) {
   init();
   bewegung = amPlatz(bewegung);
   const model = env('FAL_VIDEO_MODEL', 'fal-ai/bytedance/seedance/v1/pro/image-to-video');
@@ -66,7 +66,7 @@ export async function submitSceneVideo(imageUrl: string, bewegung: string, ruhig
         ? 'Slow gentle camera push in on a peaceful animated film scene. Soft light, subtle natural movement, warm friendly mood. Keep everything consistent with the start image. No text, no black bars.'
         : `${bewegung} Lively, fluid and natural character animation like a feature animation film: expressive faces, natural body language, smooth continuous motion, gentle camera movement. Characters stay in place and do not walk anywhere, nothing jerky, no extra people appear. Faces stay friendly and natural: only smiles, laughing and talking, no tongue sticking out, no grimaces, no funny faces, no eating or licking motions. Keep faces, bodies, characters and setting consistent with the start image. No text, no black bars, no letterbox, the picture fills the whole frame.`,
       image_url: imageUrl,
-      duration: '5',
+      duration: lang ? '10' : '5',
       aspect_ratio: '16:9',
       resolution: '720p',
     },

@@ -52,7 +52,7 @@ MUNDART TAUGLICH SCHREIBEN (sehr wichtig, der Text wird automatisch in Zürichde
 
   const brief = data.x?.brief && data.brief ? `\nBrief des Schenkenden, wird am Ende vorgelesen: ${data.brief}` : '';
   const aenderung = changeRequest && previous
-    ? `\n\nDas bisherige Drehbuch war:\n${JSON.stringify(previous)}\n\nDer Kunde wünscht diese Änderung: ${changeRequest}\nÜbernimm alles andere möglichst unverändert. Auch bei dieser Änderung gelten alle Regeln oben: höchstens 9 Wörter pro Erzähltext, Erzähltexte in der vorgegebenen Sprache (bei Schweizerdeutsch trotzdem Hochdeutsch schreiben), nur die bezahlten Figuren im Bild, einfache Bewegungen. Schreibt der Kunde einen längeren Satz oder Mundart vor, übernimm den Sinn und kürze ihn passend.`
+    ? `\n\nDas bisherige Drehbuch war:\n${JSON.stringify(previous)}\n\nDer Kunde wünscht diese Änderung: ${changeRequest}\nÜbernimm alles andere möglichst unverändert. Auch bei dieser Änderung gelten alle Regeln oben: höchstens 14 Wörter pro Erzähltext, Erzähltexte in der vorgegebenen Sprache (bei Schweizerdeutsch trotzdem Hochdeutsch schreiben), nur die bezahlten Figuren im Bild, einfache Bewegungen. Schreibt der Kunde einen längeren Satz oder Mundart vor, übernimm den Sinn und kürze ihn passend.`
     : '';
 
   const prompt = `Du bist Drehbuchautor für kurze, persönliche 3D Animationsfilme, die als Geschenk zu Tränen rühren und zum Lachen bringen.
@@ -82,7 +82,7 @@ Verbotene Floskeln: ${verboten}
 ${mundartRegeln}
 
 FORMAT
-"text": Erzähltext der Szene auf ${sprache}, höchstens 9 Wörter (muss gesprochen in 5 Sekunden Platz haben), wie ein Märchenerzähler gesprochen. Jeder Text ist ein ganzer, natürlicher Satz mit Subjekt und Verb, so wie man ihn laut vorliest. Keine Stichworte ("Schiff und Meer ermutigen."), keine eingeschobenen Beifügungen ("Malik, einjährig, staunt."), keine Satzfetzen. Lieber sechs klare Wörter als neun gequetschte. Der Text erzählt genau das, was im Bild dieser Szene passiert. Kommt eine Person vor, die nicht im Bild ist (zum Beispiel ein Baby), dann so, dass das Bild trotzdem stimmt: "Zeki und Yuliya denken an Malik" statt "Malik staunt".
+"text": Erzähltext der Szene auf ${sprache}, meist 6 bis 10 Wörter, höchstens 14 (muss gesprochen in 9 Sekunden Platz haben), wie ein Märchenerzähler gesprochen. Jeder Text ist ein ganzer, natürlicher Satz mit Subjekt und Verb, so wie man ihn laut vorliest. Keine Stichworte ("Schiff und Meer ermutigen."), keine eingeschobenen Beifügungen ("Malik, einjährig, staunt."), keine Satzfetzen. Lieber ein klarer, vollständiger Satz als ein gequetschter. Der Text erzählt genau das, was im Bild dieser Szene passiert. Kommt eine Person vor, die nicht im Bild ist (zum Beispiel ein Baby), dann so, dass das Bild trotzdem stimmt: "Zeki und Yuliya denken an Malik" statt "Malik staunt".
 "bild": auf Englisch, Kameraeinstellung, Ort, Licht, was die Figuren tun, passend zur Bildwelt. Die Figuren heissen dort "the main characters". Köpfe immer vollständig im Bild. Im Bild kommen nur Figuren aus der Besetzung vor: nenne nie ein Baby, ein Kind, weitere Personen oder ein Tier, das nicht in der Besetzung steht, auch nicht im Schlitten, im Arm oder im Hintergrund. Wenn eine Szene von so jemandem erzählt, zeigt das Bild nur die Figuren der Besetzung, zum Beispiel wie sie lächelnd zuschauen.
 "bewegung": auf Englisch, ein Satz für die Video KI: eine lebendige, natürliche Handlung, die genau zum Erzähltext passt, zum Beispiel sich lachend anschauen, mit Gesten erzählen, sich umarmen, tanzen, etwas überreichen, dazu eine sanfte Kamerafahrt. Ausdrucksstarke Gesichter und Körpersprache wie in einem Animationsfilm, nicht steif. Die Figuren bleiben an ihrem Platz: niemand geht, läuft, schleicht oder trägt etwas an einen anderen Ort (die Video KI macht daraus oft Rückwärtslaufen). Keine hektischen oder wilden Bewegungen, niemand verlässt das Bild, keine neuen Personen.
 "besetzung": Liste der Figuren im Film, höchstens ${maxFiguren(data)}. "name" wie in den Antworten, "look" auf Englisch, woran man die Figur auf den Fotos erkennt (zum Beispiel "the man with short dark hair and a beard").
@@ -131,7 +131,7 @@ Regeln:
 - Keine Jahreszahlen ausgeschrieben. Statt "Zweitausendvierundzwanzig" lieber "Vor zwei Jahren" oder "In jenem Sommer".
 - Nur Gegenwart oder Perfekt, kein Präteritum, kein Genitiv.
 - Keine Redewendungen, die es nur auf Hochdeutsch gibt.
-- Inhalt, Namen, Pointe und Länge (höchstens 9 Wörter) bleiben gleich.
+- Inhalt, Namen, Pointe und Länge (höchstens 14 Wörter) bleiben gleich.
 - Schreibe Hochdeutsch, nie Mundart Schreibweise ("bisch", "isch", "de Gröscht"): die Stimme übersetzt selbst. Mundart Zitate ins Hochdeutsche übertragen.
 - Jeder Text ist ein ganzer, natürlicher Satz mit Verb, keine Stichworte und keine Satzfetzen.
 Texte:
@@ -228,9 +228,9 @@ Antworte nur mit JSON, Schlüssel genau wie im Text geschrieben: {"namen": {"Kue
 
 // Satz kürzen, wenn er gesprochen nicht in eine Szene passt
 export async function kuerzer(text: string, sekunden: number, data: any): Promise<string> {
-  const ziel = Math.max(4, Math.round(text.split(/\s+/).length * (4.3 / sekunden)) - 1);
-  const j = await askJson(`Dieser Erzählsatz aus einem persönlichen Geschenkfilm dauert gesprochen ${sekunden.toFixed(1)} Sekunden, darf aber höchstens 4.5 Sekunden dauern.
-Schreibe ihn kürzer, mit höchstens ${ziel} Wörtern. Inhalt, Namen und Gefühl bleiben, Nebensachen fallen weg. ${data?.sprache === 'English' ? 'Same language: English.' : 'Schreibe Hochdeutsch in Schweizer Schreibweise (ohne ß), genau wie der Originalsatz, auf keinen Fall Mundart: der Satz wird danach automatisch übersetzt.'} Keine Jahreszahlen ausschreiben, keine Bindestriche.
+  const ziel = Math.max(6, Math.round(text.split(/\s+/).length * (8.5 / sekunden)) - 1);
+  const j = await askJson(`Dieser Erzählsatz aus einem persönlichen Geschenkfilm dauert gesprochen ${sekunden.toFixed(1)} Sekunden, darf aber höchstens 9 Sekunden dauern.
+Schreibe ihn kürzer, mit höchstens ${ziel} Wörtern. Inhalt, Namen und Gefühl bleiben, Nebensachen fallen weg. Es muss ein ganzer, natürlicher Satz bleiben, keine Stichworte, und Namen werden nie getrennt oder verändert. ${data?.sprache === 'English' ? 'Same language: English.' : 'Schreibe Hochdeutsch in Schweizer Schreibweise (ohne ß), genau wie der Originalsatz, auf keinen Fall Mundart: der Satz wird danach automatisch übersetzt.'} Keine Jahreszahlen ausschreiben, keine Bindestriche.
 Satz: ${text}
 Antworte nur mit JSON: {"text": "..."}`, 400);
   const t = String(j?.text ?? '').trim();

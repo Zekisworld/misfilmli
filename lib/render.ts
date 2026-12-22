@@ -17,6 +17,7 @@ export async function submitRender(opts: {
   standbild?: boolean[]; // Szene ist ein Standbild statt Clip (Videomodell hat abgelehnt)
   music?: string | null;
   voiceLen?: (number | null)[];
+  langeClips?: boolean[]; // Szenen mit 10 Sekunden Clip für lange Sätze
   briefLen?: number | null;
   images?: string[];
   musicLen?: number | null;
@@ -36,15 +37,24 @@ export async function submitRender(opts: {
     return { scale: Math.round((1 / sichtbar) * 1.01 * 1000) / 1000 };
   };
   const fitOf = (i: number) => (opts.balken?.[i]?.top ? 'cover' : fit);
-  // Clips laufen immer in normaler Geschwindigkeit, jede Szene dauert genau einen Clip.
+  // Clips laufen immer in normaler Geschwindigkeit. Eine Szene dauert 5 Sekunden, bei einem langen Satz so lange wie der Satz
+  // (dafür gibt es einen 10 Sekunden Clip; ein Standbild kann beliebig lange stehen).
   const still = (i: number) => Boolean(opts.standbild?.[i]);
+  const dauer = opts.clips.map((_, i) => {
+    const v = opts.voiceLen?.[i] ?? 0;
+    const darf = still(i) || opts.langeClips?.[i];
+    return darf && v > L - 0.6 ? Math.min(10, Math.ceil((v + 0.9) * 10) / 10) : L;
+  });
+  const beginn: number[] = [];
+  dauer.reduce((acc, d, i) => ((beginn[i] = acc), acc + d), 0);
+  const gesamt = dauer.reduce((a, b) => a + b, 0);
   const video: any[] = opts.clips.map((src, i) => ({
     asset: still(i) ? { type: 'image', src } : { type: 'video', src, volume: 0 },
     fit: still(i) ? 'cover' : fitOf(i),
     ...(still(i) ? { effect: i % 2 ? 'zoomOutSlow' : 'zoomInSlow' } : {}),
     ...zoom(i),
-    start: i * L,
-    length: L,
+    start: beginn[i],
+    length: dauer[i],
     // Harter Schnitt zwischen den Szenen. Eine Blende auf derselben Spur blendet über Schwarz und wirkt wie ein Unterbruch.
     transition: i === 0 ? { in: 'fade' } : undefined,
   }));
@@ -54,12 +64,12 @@ export async function submitRender(opts: {
   for (let i = 0; i < n; i++) {
     if (!opts.voices[i]) continue;
     const v = opts.voiceLen?.[i] ?? L - 0.3;
-    const start = Math.max(i * L + 0.3, frei + 0.3);
+    const start = Math.max(beginn[i] + 0.3, frei + 0.3);
     audio.push({ asset: { type: 'audio', src: opts.voices[i], volume: 1 }, start, length: Math.ceil((v + 0.2) * 10) / 10 });
     frei = start + v;
   }
   // Läuft der letzte Satz über das Filmende, bleibt das letzte Bild mit leichtem Zoom stehen
-  let t = n * L;
+  let t = gesamt;
   if (frei + 0.6 > t) {
     const extra = Math.ceil((frei + 0.8 - t) * 10) / 10;
     const lastImg = opts.images?.[n - 1];
