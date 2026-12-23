@@ -70,10 +70,14 @@ export function priceOf(data: any): { total: number; cents: number; currency: st
   return { total: Math.round(cents / 100), cents, currency: SITES[site].currency, lines };
 }
 
+// Durchschnittliche Szenenlänge, seit die Szene so lange dauert wie ihr Satz
+export const DURCHSCHNITT_SZENE = 6;
+
 export function sceneCount(data: any): number {
   if (testMode()) return 4;
   const len = LENGTHS[data?.laenge] ?? LENGTHS['3:00'];
-  return Math.round(len.seconds / SCENE_SECONDS) - 1; // eine Szene Platz für die Widmung
+  // Eine Szene dauert im Schnitt etwa 6 Sekunden (kurze Sätze 5, lange Sätze bis 10). Eine Szene Platz für die Widmung.
+  return Math.round(len.seconds / DURCHSCHNITT_SZENE) - 1;
 }
 
 // Extras, die nach der Lieferung noch dazugekauft werden können.

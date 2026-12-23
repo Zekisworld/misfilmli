@@ -51,12 +51,12 @@ Kleine Stilunterschiede sind in Ordnung. ${JSON_ANTWORT}`,
   );
 }
 
-export async function pruefeSzene(figurenBild: string, szenenBild: string, wer: { name: string; look: string }[], beschreibung: string): Promise<Befund> {
+export async function pruefeSzene(figurenBild: string, szenenBild: string, wer: { name: string; look: string }[], beschreibung: string, erzaehltext = ''): Promise<Befund> {
   const liste = wer.length ? wer.map((r) => `${r.name}: ${r.look}`).join('\n') : 'keine Angabe, die Figuren aus dem ersten Bild';
   return frage(
     [figurenBild, szenenBild],
     `Das erste Bild zeigt die Figuren eines Animationsfilms. Das zweite Bild ist eine Szene daraus.
-Szene: ${beschreibung}
+Szene: ${beschreibung}${erzaehltext ? `\nDazu sagt der Erzähler: ${erzaehltext}` : ''}
 In dieser Szene sollen genau diese Figuren vorkommen:
 ${liste}
 Prüfe streng das zweite Bild:
@@ -64,7 +64,8 @@ Prüfe streng das zweite Bild:
 2. Sieht jede Figur aus wie im ersten Bild: gleiches Geschlecht, gleiche Haare (auch Glatze), gleicher Bart, gleiche Brille?
 3. Keine fremden Personen, Babys oder Kinder, die nicht verlangt sind?
 4. Keine schwarzen Balken oben oder unten, kein abgeschnittener Kopf?
-Unterschiede bei Kleidung, Pose oder Hintergrund sind in Ordnung. ${JSON_ANTWORT}`,
+5. Zeigt das Bild, wovon der Erzähler spricht: den Ort und wichtige Dinge wie Tiere, Gegenstände oder Tätigkeiten? (Wer im Text vorkommt, aber nicht im Bild sein soll, zum Beispiel ein Baby, darf fehlen.)
+Unterschiede bei Kleidung oder Pose sind in Ordnung. ${JSON_ANTWORT}`,
   );
 }
 

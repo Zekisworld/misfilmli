@@ -217,7 +217,7 @@ async function step(o: any) {
       const charSigned = await signedUrl(p.characters, 3600);
       const offen = images.map((_, i) => i).filter((i) => !ersatz[i] && !(p.imgOk ?? [])[i] && versuche[i] < 2);
       const befunde = await Promise.all(
-        offen.map(async (i) => ({ i, b: await pruefeSzene(charSigned, await signedUrl(images[i]!, 3600), (scenes[i].wer ?? []).map((w: string) => ({ name: w, look: looks.get(w) ?? '' })), scenes[i].bild) })),
+        offen.map(async (i) => ({ i, b: await pruefeSzene(charSigned, await signedUrl(images[i]!, 3600), (scenes[i].wer ?? []).map((w: string) => ({ name: w, look: looks.get(w) ?? '' })), scenes[i].bild, scenes[i].text) })),
       );
       const imgOk: boolean[] = [...(p.imgOk ?? jobs.map(() => false))];
       let nochmal = false;
