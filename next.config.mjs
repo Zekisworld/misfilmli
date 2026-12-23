@@ -18,6 +18,11 @@ const nextConfig = {
       ],
     };
   },
-  experimental: { serverActions: { bodySizeLimit: '6mb' } },
+  experimental: {
+    serverActions: { bodySizeLimit: '6mb' },
+    // ffmpeg für die Videokontrolle im Worker mitliefern
+    outputFileTracingIncludes: { '/api/worker': ['./node_modules/ffmpeg-static/ffmpeg'] },
+    serverComponentsExternalPackages: ['ffmpeg-static'],
+  },
 };
 export default nextConfig;

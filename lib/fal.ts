@@ -111,6 +111,21 @@ export async function submitSong(style: string, lyrics: string) {
   return { model, id: request_id };
 }
 
+// Spracherkennung für die Aussprachekontrolle. Liefert den erkannten Text oder null.
+export async function transkribiere(audioUrl: string, sprache = 'de'): Promise<string | null> {
+  init();
+  try {
+    const res: any = await fal.subscribe(env('FAL_STT_MODEL', 'fal-ai/whisper'), {
+      input: { audio_url: audioUrl, task: 'transcribe', language: sprache, chunk_level: 'segment' },
+    });
+    const t = res?.data?.text ?? res?.text;
+    return typeof t === 'string' ? t.trim() : null;
+  } catch (e) {
+    console.error('Spracherkennung nicht möglich', e);
+    return null;
+  }
+}
+
 // Hochdeutsche Erzählstimme über fal.ai. Gibt die MP3 Datei zurück.
 export async function speakGerman(text: string, lang: 'de' | 'en' = 'de'): Promise<Buffer> {
   init();

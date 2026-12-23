@@ -85,6 +85,8 @@ export async function POST(req: Request, { params }: { params: { id: string } })
       setze('clips', i, null);
       setze('vidJobs', i, { model: 'neu', id: '' });
       setze('vidRuhig', i, false);
+      setze('vidOk', i, false);
+      setze('vidVersuche', i, 0);
       video = true;
     }
     // Hinweise in neue Bild und Bewegungsbeschreibungen umsetzen (parallel)

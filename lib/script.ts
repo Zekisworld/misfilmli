@@ -4,6 +4,15 @@ import { regieFuer, szenenProAkt, musterFuer, KAMERA, FLOSKELN, CHECKLISTE } fro
 
 export type Scene = { bild: string; bewegung: string; text: string; wer?: string[] };
 export type Rolle = { name: string; look: string };
+// Besetzung aus dem Bestellformular: Name, Geschlecht, Brille (verbindlich für die Figuren)
+function rollenText(data: any): string {
+  const r = Array.isArray(data?.rollen) ? data.rollen.filter((x: any) => x?.n) : [];
+  if (!r.length) return '';
+  return `\nPERSONEN IM FILM (verbindlich, so steht es im Bestellformular):\n${r
+    .map((x: any) => `- ${x.n}: ${x.g || 'Geschlecht nicht angegeben'}${x.br ? ', trägt eine Brille' : ', ohne Brille'}`)
+    .join('\n')}`;
+}
+
 export type Script = { titel: string; figuren: string; besetzung?: Rolle[]; szenen: Scene[]; widmung: string; brief?: string };
 
 // Zwei Figuren sind inbegriffen, jede weitere Figur (Person oder Haustier) kostet extra
@@ -59,7 +68,7 @@ MUNDART TAUGLICH SCHREIBEN (sehr wichtig, der Text wird automatisch in Zürichde
 
 ANGABEN DES KUNDEN
 Schenkende Person: ${data.a}
-Beschenkte Person(en): ${data.b}${data.x?.person ? `\nZusätzliche Figuren im Film: ${data.personen ?? 1} (Namen stehen bei den beschenkten Personen)` : ''}
+Beschenkte Person(en): ${data.b}${data.x?.person ? `\nZusätzliche Figuren im Film: ${data.personen ?? 1} (Namen stehen bei den beschenkten Personen)` : ''}${rollenText(data)}
 FIGUREN IM BILD (verbindlich): höchstens ${maxFiguren(data)} Figuren, Personen und Haustiere zusammengezählt. Wer sonst in den Antworten vorkommt (zum Beispiel ein Baby, Geschwister, Freunde, ein Hund), erscheint nie im Bild, darf aber im Erzähltext erwähnt werden. Wähle die Figuren, um die es im Film geht.
 Empfänger: ${data.fuer}
 Anlass: ${data.anlass}
@@ -85,7 +94,7 @@ FORMAT
 "text": Erzähltext der Szene auf ${sprache}, meist 6 bis 10 Wörter, höchstens 14 (muss gesprochen in 9 Sekunden Platz haben), wie ein Märchenerzähler gesprochen. Jeder Text ist ein ganzer, natürlicher Satz mit Subjekt und Verb, so wie man ihn laut vorliest. Keine Stichworte ("Schiff und Meer ermutigen."), keine eingeschobenen Beifügungen ("Malik, einjährig, staunt."), keine Satzfetzen. Lieber ein klarer, vollständiger Satz als ein gequetschter. Der Text erzählt genau das, was im Bild dieser Szene passiert. Kommt eine Person vor, die nicht im Bild ist (zum Beispiel ein Baby), dann so, dass das Bild trotzdem stimmt: "Zeki und Yuliya denken an Malik" statt "Malik staunt".
 "bild": auf Englisch, Kameraeinstellung, Ort, Licht, was die Figuren tun, passend zur Bildwelt. Die Figuren heissen dort "the main characters". Köpfe immer vollständig im Bild. Im Bild kommen nur Figuren aus der Besetzung vor: nenne nie ein Baby, ein Kind, weitere Personen oder ein Tier, das nicht in der Besetzung steht, auch nicht im Schlitten, im Arm oder im Hintergrund. Wenn eine Szene von so jemandem erzählt, zeigt das Bild nur die Figuren der Besetzung, zum Beispiel wie sie lächelnd zuschauen.
 "bewegung": auf Englisch, ein Satz für die Video KI: eine lebendige, natürliche Handlung, die genau zum Erzähltext passt, zum Beispiel sich lachend anschauen, mit Gesten erzählen, sich umarmen, tanzen, etwas überreichen, dazu eine sanfte Kamerafahrt. Ausdrucksstarke Gesichter und Körpersprache wie in einem Animationsfilm, nicht steif. Die Figuren bleiben an ihrem Platz: niemand geht, läuft, schleicht oder trägt etwas an einen anderen Ort (die Video KI macht daraus oft Rückwärtslaufen). Keine hektischen oder wilden Bewegungen, niemand verlässt das Bild, keine neuen Personen.
-"besetzung": Liste der Figuren im Film, höchstens ${maxFiguren(data)}. "name" wie in den Antworten, "look" auf Englisch, woran man die Figur auf den Fotos erkennt (zum Beispiel "the man with short dark hair and a beard").
+"besetzung": Liste der Figuren im Film, höchstens ${maxFiguren(data)}. "name" wie in den Antworten, "look" auf Englisch, woran man die Figur auf den Fotos erkennt (zum Beispiel "the man with short dark hair and a beard"). Der look beginnt immer mit dem Geschlecht und Alter aus den Angaben (a woman, a man, a girl, a boy, a baby) und nennt die Brille, wenn die Person eine trägt.
 "wer": in jeder Szene die Namen aus der Besetzung, die im Bild zu sehen sind. Nur wer in der Szene etwas tut, nicht immer alle.
 "figuren": auf Englisch, Kleidungsstil und Stimmung der Figuren, passend zum Anlass.
 "titel": kurzer, origineller Filmtitel auf ${en ? 'amerikanischem Englisch' : 'Hochdeutsch'}, der ein Detail aus den Antworten aufgreift. "widmung": die Widmung des Kunden, unverändert.

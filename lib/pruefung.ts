@@ -67,3 +67,47 @@ Prüfe streng das zweite Bild:
 Unterschiede bei Kleidung, Pose oder Hintergrund sind in Ordnung. ${JSON_ANTWORT}`,
   );
 }
+
+export async function pruefeVideo(figurenBild: string, einzelbilder: string, wer: { name: string; look: string }[], bewegung: string, sekunden: number): Promise<Befund> {
+  const liste = wer.length ? wer.map((r) => `${r.name}: ${r.look}`).join('\n') : 'die Figuren aus dem ersten Bild';
+  return frage(
+    [figurenBild, einzelbilder],
+    `Das erste Bild zeigt die Figuren eines Animationsfilms. Das zweite Bild zeigt fünf Einzelbilder aus einem ${sekunden} Sekunden langen Clip, von links nach rechts in zeitlicher Reihenfolge.
+Geplante Bewegung: ${bewegung}
+Figuren in dieser Szene:
+${liste}
+Prüfe streng den Clip:
+1. Bleibt jede Figur dieselbe Person wie im ersten Bild (gleiches Geschlecht, Haare, Bart, Brille), verwandelt sich niemand?
+2. Taucht keine zusätzliche Person auf, und ist keine Figur doppelt?
+3. Sind die Gesichter freundlich und natürlich: keine herausgestreckte Zunge, keine Grimasse, kein verzerrtes Gesicht, keine verformten Hände?
+4. Läuft niemand rückwärts (eine Figur bewegt sich in Richtung ihres eigenen Rückens)?
+5. Kein schwarzes oder leeres Bild, keine schwarzen Balken?
+Leichte Bewegungsunschärfe ist in Ordnung. ${JSON_ANTWORT}`,
+  );
+}
+
+// Aussprache: Vergleich des geplanten Satzes mit dem, was die Spracherkennung aus der Aufnahme gehört hat.
+// Liefert bei einem Namensfehler eine bessere Schreibweise für den Sprecher.
+export async function pruefeAussprache(geplant: string, gehoert: string, sprache: string, namen: Record<string, string>): Promise<Befund & { ersatz: Record<string, string> }> {
+  try {
+    const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') });
+    const res = await client.messages.create({
+      model: env('ANTHROPIC_MODEL', 'claude-sonnet-5-5'),
+      max_tokens: 800,
+      messages: [{ role: 'user', content: `Ein Sprecher hat diesen Satz aufgenommen (${sprache === 'Schweizerdeutsch' ? 'er übersetzt dabei selbst von Hochdeutsch in Zürichdeutsch' : sprache}):
+Geplant: ${geplant}
+Eine Spracherkennung hat in der Aufnahme gehört: ${gehoert}
+${Object.keys(namen).length ? `Diese Namen werden absichtlich so geschrieben, damit sie richtig klingen: ${Object.entries(namen).map(([a, b]) => `${a} als ${b}`).join(', ')}` : ''}
+Die Spracherkennung versteht Mundart nicht perfekt und schreibt oft Hochdeutsch. Kleine Abweichungen, Mundartwörter und Schreibweisen sind deshalb in Ordnung.
+Melde nur echte Fehler: ein Name wurde als normales Wort übersetzt (zum Beispiel Kueche als Chuchi oder Küche), ein wichtiger Teil des Satzes fehlt, ein falsches Wort mit anderem Sinn, oder der Satz bricht mitten drin ab.
+Antworte nur mit JSON: {"ok": true} oder {"ok": false, "problem": "kurz auf Deutsch", "ersatz": {"Wort wie im geplanten Satz": "Schreibweise, mit der der Sprecher es richtig ausspricht"}}. "ersatz" nur bei Namen oder einzelnen Wörtern, sonst {}.` }],
+    });
+    const raw = res.content.map((c: any) => (c.type === 'text' ? c.text : '')).join('');
+    const j = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+    const ersatz = j.ersatz && typeof j.ersatz === 'object' ? Object.fromEntries(Object.entries(j.ersatz).filter(([k, v]) => typeof v === 'string' && k !== v)) as Record<string, string> : {};
+    return { ok: j.ok !== false, problem: String(j.problem ?? ''), ersatz };
+  } catch (e) {
+    console.error('Ausspracheprüfung nicht möglich', e);
+    return { ok: true, problem: '', ersatz: {} };
+  }
+}

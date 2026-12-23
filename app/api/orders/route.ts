@@ -38,8 +38,23 @@ export async function POST(req: Request) {
       laenge: String(d.laenge), x: d.x ?? {},
       personen: Math.min(6, Math.max(1, Math.round(Number(d.personen) || 1))), brief: String(d.brief ?? '').slice(0, 400),
       widmung: String(d.widmung ?? '').slice(0, 200),
+      // Personen im Film mit Geschlecht, Brille und Aussprache (ab Dez 2026)
+      rollen: Array.isArray(d.rollen)
+        ? d.rollen.slice(0, 8).map((r: any) => ({
+            n: String(r?.n ?? '').slice(0, 60),
+            g: ['Frau', 'Mann', 'Mädchen', 'Bub', 'Baby', 'Woman', 'Man', 'Girl', 'Boy'].includes(r?.g) ? r.g : '',
+            br: Boolean(r?.br),
+            au: String(r?.au ?? '').slice(0, 60),
+          })).filter((r: any) => r.n.trim())
+        : undefined,
       poster: /^https:\/\/([a-z0-9-]+\.)*fal\.media\//.test(String(d.poster ?? '')) ? String(d.poster) : '',
     };
+    // Weitere Personen ergeben sich aus der Besetzung
+    if (data.rollen?.length) {
+      const extra = Math.max(0, data.rollen.length - 2);
+      data.x = { ...data.x, person: extra > 0 };
+      data.personen = Math.min(6, Math.max(1, extra));
+    }
     const { total, cents, currency, lines } = priceOf(data);
     (data as any).preis = { cents, currency };
     const token = randomBytes(24).toString('hex');

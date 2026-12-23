@@ -2,7 +2,9 @@ import { randomBytes } from 'crypto';
 import { db, getOrder, updateOrder, signedUrl, mirror, putFile, getFile } from './db';
 import { writeScript, writeSong, writeStory, kuerzer, namenAussprache } from './script';
 import { buildBook } from './book';
-import { pruefeFiguren, pruefeSzene } from './pruefung';
+import { pruefeFiguren, pruefeSzene, pruefeVideo, pruefeAussprache } from './pruefung';
+import { einzelbilder } from './videopruefung';
+import { transkribiere } from './fal';
 import { submitCharacters, submitSceneImage, submitSceneVideo, submitSong, submitMusic, check, verloren, gesperrt } from './fal';
 import { regieFuer } from './regie';
 import { speak } from './voice';
@@ -236,6 +238,7 @@ async function step(o: any) {
       const scenes = o.script.szenen;
       const jobs = p.vidJobs ?? [];
       const lang = (i: number) => (p.voiceSek?.[i] ?? 0) > SCENE_SECONDS - 0.6;
+      const looks = new Map<string, string>((o.script?.besetzung ?? []).map((r: any) => [r.name, r.look]));
       const vidLang: boolean[] = scenes.map((_: any, i: number) => lang(i));
       if (!jobs.length) {
         const submitted = [];
@@ -282,7 +285,38 @@ async function step(o: any) {
         }
       }
       const done = clips.every(Boolean);
-      return save({ clips, vidLang, ...(neu ? { vidJobs: jobs, vidRuhig: ruhig } : {}) }, done ? (p.voices?.length ? 'extras' : 'audio') : undefined);
+      if (!done) return save({ clips, vidLang, ...(neu ? { vidJobs: jobs, vidRuhig: ruhig } : {}) });
+      // Kontrolle der fertigen Clips: fünf Einzelbilder pro Clip, Claude prüft Figuren, Gesichter und Bewegung.
+      // Fehlerhafte Clips bis zu zweimal neu, danach das geprüfte Szenenbild mit langsamem Zoom.
+      const vidOk: boolean[] = [...(p.vidOk ?? jobs.map(() => false))];
+      const vidVersuche: number[] = [...(p.vidVersuche ?? jobs.map(() => 0))];
+      const charSigned = await signedUrl(p.characters, 3600);
+      const offen = clips.map((_, i) => i).filter((i) => !vidOk[i] && !String(clips[i]).startsWith('bild:')).slice(0, 6);
+      let nochmal = false;
+      await Promise.all(
+        offen.map(async (i) => {
+          const sek = vidLang[i] ? 10 : SCENE_SECONDS;
+          const bilder = await einzelbilder(await signedUrl(clips[i]!, 3600), sek);
+          if (!bilder) { vidOk[i] = true; return; }
+          const pfad = await putFile(`${o.id}/pruefung${i + 1}.jpg`, bilder, 'image/jpeg');
+          const b = await pruefeVideo(charSigned, await signedUrl(pfad, 3600), (scenes[i].wer ?? []).map((w: string) => ({ name: w, look: looks.get(w) ?? '' })), scenes[i].bewegung, sek);
+          if (b.ok) { vidOk[i] = true; return; }
+          vidVersuche[i]++;
+          if (vidVersuche[i] >= 3) { clips[i] = `bild:${p.images[i]}`; vidOk[i] = true; return; }
+          clips[i] = null;
+          ruhig[i] = vidVersuche[i] >= 2;
+          jobs[i] = await submitSceneVideo(await signedUrl(p.images[i]), `${scenes[i].bewegung} Avoid this mistake from the previous attempt: ${b.problem}`, ruhig[i], lang(i)).catch((e2) => {
+            if (gesperrt(e2)) return { model: 'still', id: 'gesperrt' };
+            throw e2;
+          });
+          nochmal = true;
+        })
+      );
+      const fertig = !nochmal && clips.every((c, i) => c && (vidOk[i] || String(c).startsWith('bild:')));
+      return save(
+        { clips, vidLang, vidJobs: jobs, vidRuhig: ruhig, vidOk, vidVersuche },
+        fertig ? (p.voices?.length ? 'extras' : 'audio') : undefined,
+      );
     }
 
     case 'audio': {
@@ -299,13 +333,18 @@ async function step(o: any) {
         p.aussprache = await namenAussprache(o.data, scenes.map((s: any) => s.text).concat(o.script.brief ?? [])).catch(() => ({}));
         await save({ aussprache: p.aussprache });
       }
+      // Aussprache aus dem Bestellformular hat Vorrang ("Chueche, wie Kuchen" wird zu "Chueche")
+      for (const r of o.data.rollen ?? []) {
+        const au = String(r?.au ?? '').split(/[,(;]/)[0].trim();
+        if (r?.n && au && au !== r.n) p.aussprache = { ...(p.aussprache ?? {}), [r.n]: au };
+      }
       const namen = p.aussprache ?? {};
       const voices: (string | null)[] = p.voices?.length ? p.voices : scenes.map(() => null);
       const voiceSek: (number | null)[] = p.voiceSek?.length ? [...p.voiceSek] : scenes.map(() => null);
-      // Höchstens 12 Sprachdateien pro Durchlauf, damit die Funktion nicht zu lange läuft
+      // Höchstens 8 Sprachdateien pro Durchlauf (mit Aussprachekontrolle), damit die Funktion nicht zu lange läuft
       let made = 0;
       let gekuerzt = false;
-      for (let i = 0; i < scenes.length && made < 12; i++) {
+      for (let i = 0; i < scenes.length && made < 8; i++) {
         if (voices[i] || !scenes[i].text) continue;
         let mp3 = await speak(scenes[i].text, o.data.sprache, namen);
         // Die Szene richtet sich nach dem Satz: bis gut 9 Sekunden bekommt sie einen langen Clip. Nur noch längere Sätze werden gekürzt.
@@ -319,11 +358,25 @@ async function step(o: any) {
           mp3 = await speak(neu, o.data.sprache, namen);
         }
         voices[i] = await putFile(`${o.id}/stimme${i + 1}.mp3`, mp3, 'audio/mpeg');
+        // Aussprachekontrolle: was hat die Spracherkennung gehört? Bei einem echten Fehler einmal neu sprechen,
+        // falls nötig mit besserer Schreibweise für Namen (gilt dann für den ganzen Film).
+        const gehoert = await transkribiere(await signedUrl(voices[i]!, 3600), o.data.sprache === 'English' ? 'en' : 'de');
+        if (gehoert) {
+          const b = await pruefeAussprache(scenes[i].text, gehoert, o.data.sprache, namen);
+          if (!b.ok) {
+            Object.assign(namen, b.ersatz);
+            p.aussprache = { ...(p.aussprache ?? {}), ...b.ersatz };
+            mp3 = await speak(scenes[i].text, o.data.sprache, namen);
+            voices[i] = await putFile(`${o.id}/stimme${i + 1}.mp3`, mp3, 'audio/mpeg');
+            p.ausspracheProbleme = [...(p.ausspracheProbleme ?? []), `Satz ${i + 1}: ${b.problem}`].slice(-30);
+          }
+        }
         voiceSek[i] = audioSeconds(mp3) || null;
         // Neuer, längerer Satz bei kurzem Clip: Clip in passender Länge neu erstellen
         if (p.clips?.[i] && !String(p.clips[i]).startsWith('bild:') && p.vidLang?.[i] === false && (voiceSek[i] ?? 0) > SCENE_SECONDS - 0.6) {
           p.clips = [...p.clips]; p.clips[i] = null;
           p.vidJobs = [...(p.vidJobs ?? [])]; p.vidJobs[i] = { model: 'neu', id: '' };
+          if (p.vidOk) { p.vidOk = [...p.vidOk]; p.vidOk[i] = false; }
         }
         made++;
       }
@@ -335,7 +388,7 @@ async function step(o: any) {
         brief = await putFile(`${o.id}/brief.mp3`, mp3, 'audio/mpeg');
       }
       const done = sceneDone && (!o.script.brief || brief);
-      return save({ voices, voiceSek, briefVoice: brief, clips: p.clips, vidJobs: p.vidJobs }, done ? (p.clips?.length && p.clips.every(Boolean) ? 'extras' : 'scene_videos') : undefined);
+      return save({ voices, voiceSek, briefVoice: brief, clips: p.clips, vidJobs: p.vidJobs, vidOk: p.vidOk, aussprache: p.aussprache, ausspracheProbleme: p.ausspracheProbleme }, done ? (p.clips?.length && p.clips.every(Boolean) ? 'extras' : 'scene_videos') : undefined);
     }
 
     case 'extras': {
