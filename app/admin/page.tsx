@@ -45,7 +45,7 @@ export default async function Admin() {
           <h3>{o.script?.titel} <span className="mute">für {o.data?.b}</span></h3>
           {o.film && <video src={o.film} controls playsInline style={{ width: '100%', borderRadius: 14 }} />}
           <AdminActions id={o.id} status={o.status} />
-          <SzenenKorrektur id={o.id} szenen={reviewSzenen[k]} />
+          <SzenenKorrektur id={o.id} szenen={reviewSzenen[k]} widmung={o.script?.widmung || o.data?.widmung || ''} brief={o.script?.brief || ''} />
         </div>
       ))}
 

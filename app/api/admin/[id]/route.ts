@@ -47,8 +47,21 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     const script = { ...o.script, szenen: [...(o.script?.szenen ?? [])] };
     if (o.status !== 'review') return NextResponse.json({ error: 'Nur bei fertigem Film möglich' }, { status: 409 });
     const setze = (key: string, i: number, v: any) => { const arr = [...(p[key] ?? [])]; arr[i] = v; p[key] = arr; };
-    let bild = false, text = false;
+    let bild = false, text = false, video = false;
     for (const k of liste) {
+      // Schlusstext (Widmung) und Brief gehören zu keiner Szene
+      if (k.art === 'widmung') {
+        script.widmung = String(k.text ?? '').trim();
+        continue;
+      }
+      if (k.art === 'brief') {
+        const t = String(k.text ?? '').trim();
+        if (!t) return NextResponse.json({ error: 'Brief ist leer' }, { status: 400 });
+        script.brief = t;
+        p.briefVoice = null;
+        text = true;
+        continue;
+      }
       const i = Number(k.szene) - 1;
       if (!(i >= 0 && i < script.szenen.length)) return NextResponse.json({ error: `Szene ${k.szene} gibt es nicht` }, { status: 400 });
       if (k.art === 'text') {
@@ -72,6 +85,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
       setze('clips', i, null);
       setze('vidJobs', i, { model: 'neu', id: '' });
       setze('vidRuhig', i, false);
+      video = true;
     }
     // Hinweise in neue Bild und Bewegungsbeschreibungen umsetzen (parallel)
     await Promise.all(
@@ -90,7 +104,8 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     );
     for (const key of ['renderId', 'renderIdHoch', 'filmHoch', 'hochFailed', 'film']) delete p[key];
     // Bilder zuerst, dann Stimme, dann Videos; die Pipeline erledigt jeweils nur die geleerten Szenen
-    const status = bild ? 'scene_images' : text ? 'audio' : 'scene_videos';
+    // Nur der Schlusstext geändert: neu schneiden genügt
+    const status = bild ? 'scene_images' : text ? 'audio' : video ? 'scene_videos' : 'rendering';
     await updateOrder(o.id, { status, script, pipeline: p, film_url: null, attempts: 0, error: null, locked_until: null });
   } else {
     return NextResponse.json({ error: 'Unbekannte Aktion' }, { status: 400 });

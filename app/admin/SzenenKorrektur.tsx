@@ -2,14 +2,16 @@
 import { useEffect, useState } from 'react';
 
 type Szene = { nr: number; ab: string; text: string; bild: string | null };
-type Art = '' | 'video' | 'bild' | 'text';
+type Art = '' | 'video' | 'bild' | 'text' | 'widmung' | 'brief';
 type Eintrag = { art: Art; hinweis: string; text: string; ok: boolean };
 
-const LABEL: Record<string, string> = { video: 'Bewegung falsch', bild: 'Figuren falsch', text: 'Satz ändern' };
+const LABEL: Record<string, string> = { video: 'Bewegung falsch', bild: 'Figuren falsch', text: 'Satz ändern', widmung: 'Schlusstext', brief: 'Brief' };
+// Schlusstext und Brief stehen unter eigenen Nummern, damit sie mit den Szenen gespeichert werden
+const WIDMUNG = 9001, BRIEF = 9002;
 
 // Eine oder mehrere Szenen eines fertigen Films korrigieren, ohne den ganzen Film neu zu produzieren.
 // Jede Korrektur wird mit dem Häkchen gespeichert (bleibt auch nach Neuladen erhalten) und erst am Schluss gemeinsam abgeschickt.
-export default function SzenenKorrektur({ id, szenen }: { id: string; szenen: Szene[] }) {
+export default function SzenenKorrektur({ id, szenen, widmung, brief }: { id: string; szenen: Szene[]; widmung: string; brief: string }) {
   const key = `mf_korrektur_${id}`;
   const [offen, setOffen] = useState(false);
   const [wahl, setWahl] = useState<Record<number, Eintrag>>({});
@@ -69,7 +71,8 @@ export default function SzenenKorrektur({ id, szenen }: { id: string; szenen: Sz
     if (!res.ok) alert(((await res.json().catch(() => ({}))).error ?? 'Das Abschicken hat nicht geklappt.') + ' Deine Korrekturen bleiben gespeichert, du kannst es gleich nochmals versuchen.');
     else {
       try { localStorage.removeItem(key); } catch {}
-      alert(`${korrekturen.length} Szene${korrekturen.length > 1 ? 'n werden' : ' wird'} korrigiert. In etwa 10 bis 20 Minuten kommt die Mail, dass der Film wieder auf dich wartet.`);
+      const nurSchluss = korrekturen.every((k) => k.art === 'widmung');
+      alert(nurSchluss ? 'Der Schlusstext wird geändert. In etwa 3 bis 5 Minuten kommt die Mail, dass der Film wieder auf dich wartet.' : `${korrekturen.length} Korrektur${korrekturen.length > 1 ? 'en werden' : ' wird'} ausgeführt. In etwa 10 bis 20 Minuten kommt die Mail, dass der Film wieder auf dich wartet.`);
       location.reload();
     }
   }
@@ -172,9 +175,41 @@ export default function SzenenKorrektur({ id, szenen }: { id: string; szenen: Sz
           );
         })}
       </div>
+      {[
+        { nr: WIDMUNG, art: 'widmung' as Art, titel: 'Schlusstext (Widmung am Ende des Films)', alt: widmung, hilfe: 'Erscheint so geschrieben im Bild, Mundart ist hier erlaubt.' },
+        ...(brief ? [{ nr: BRIEF, art: 'brief' as Art, titel: 'Brief (wird am Schluss vorgelesen)', alt: brief, hilfe: 'Auf Hochdeutsch schreiben, der Sprecher macht daraus Mundart.' }] : []),
+      ].map((x) => {
+        const e = wahl[x.nr];
+        const fertig = e?.ok && e.art;
+        const pseudo = { nr: x.nr, ab: '', text: x.alt, bild: null } as Szene;
+        return (
+          <div key={x.nr} style={{ marginTop: 10, border: fertig ? '2px solid #1f9d55' : e?.art ? '2px solid #e8457a' : '1px solid #ddd', borderRadius: 12, padding: 8, background: fertig ? '#effaf3' : '#fff' }}>
+            <b style={{ fontSize: 14 }}>{x.titel}</b>
+            <p style={{ fontSize: 14, margin: '4px 0' }}>{x.alt || <span className="mute">kein Text</span>}</p>
+            {fertig ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
+                <span style={{ color: '#1f9d55', fontWeight: 700 }}>✓ Gespeichert:</span>
+                <span style={{ flex: 1 }}>«{e.text}»</span>
+                <button type="button" className="btn ghost" style={{ minHeight: 30, padding: '0 10px', fontSize: 13 }} onClick={() => setze(x.nr, { ok: false }, pseudo)}>Ändern</button>
+                <button type="button" className="btn ghost" style={{ minHeight: 30, padding: '0 10px', fontSize: 13 }} onClick={() => entfernen(x.nr)}>Entfernen</button>
+              </div>
+            ) : e?.art ? (
+              <>
+                <p className="mute" style={{ fontSize: 13 }}>{x.hilfe}</p>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                  <textarea value={e.text} onChange={(ev) => setze(x.nr, { text: ev.target.value }, pseudo)} rows={x.art === 'brief' ? 6 : 2} style={{ width: '100%' }} />
+                  {haken(x.nr)}
+                </div>
+              </>
+            ) : (
+              <button type="button" className="btn ghost" style={{ minHeight: 30, padding: '0 10px', fontSize: 13 }} onClick={() => setze(x.nr, { art: x.art }, pseudo)}>Ändern</button>
+            )}
+          </div>
+        );
+      })}
       <div className="row" style={{ marginTop: 12, position: 'sticky', bottom: 8 }}>
         <button className="btn" disabled={busy || !gespeichert.length} onClick={senden}>
-          {busy ? 'Wird gestartet …' : gespeichert.length ? `${gespeichert.length} Szene${gespeichert.length > 1 ? 'n' : ''} korrigieren lassen` : 'Noch keine Korrektur gespeichert'}
+          {busy ? 'Wird gestartet …' : gespeichert.length ? `${gespeichert.length} Korrektur${gespeichert.length > 1 ? 'en' : ''} ausführen` : 'Noch keine Korrektur gespeichert'}
         </button>
         <button className="btn ghost" disabled={busy} onClick={() => setOffen(false)}>Schliessen</button>
       </div>
