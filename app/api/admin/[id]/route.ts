@@ -40,38 +40,51 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     const { renderId, renderIdHoch, filmHoch, hochFailed, ...rest } = o.pipeline;
     await updateOrder(o.id, { status: 'rendering', pipeline: rest, film_url: null, attempts: 0, error: null, locked_until: null });
   } else if (action === 'scene_fix') {
-    // Eine einzelne Szene korrigieren, der Rest bleibt. Danach wird automatisch neu geschnitten.
-    // art: 'bild' (Figuren falsch, Bild und Video neu), 'video' (nur Bewegung neu), 'text' (Satz neu sprechen)
-    const i = Number(body.szene) - 1;
+    // Eine oder mehrere Szenen korrigieren, der Rest bleibt. Danach wird automatisch neu geschnitten.
+    // Pro Szene art: 'bild' (Figuren falsch, Bild und Video neu), 'video' (nur Bewegung neu), 'text' (Satz neu sprechen)
+    const liste: any[] = Array.isArray(body.korrekturen) ? body.korrekturen : [body];
     const p = { ...(o.pipeline ?? {}) };
     const script = { ...o.script, szenen: [...(o.script?.szenen ?? [])] };
-    if (o.status !== 'review' || !(i >= 0 && i < script.szenen.length)) return NextResponse.json({ error: 'Nur bei fertigem Film und gültiger Szene' }, { status: 409 });
-    const neu = (arr: any[] | undefined, v: any) => { const a = [...(arr ?? [])]; a[i] = v; return a; };
-    let status = 'scene_videos';
-    if (body.art === 'text') {
-      const text = String(body.text ?? '').trim();
-      if (!text) return NextResponse.json({ error: 'Neuer Satz fehlt' }, { status: 400 });
-      script.szenen[i] = { ...script.szenen[i], text };
-      p.voices = neu(p.voices, null);
-      p.voiceSek = neu(p.voiceSek, null);
-      status = 'audio';
-    } else {
-      const hinweis = String(body.hinweis ?? '').trim();
-      if (hinweis) script.szenen[i] = { ...script.szenen[i], ...(await szeneVerbessern(script.szenen[i], hinweis)) };
-      if (body.art === 'bild') {
-        p.images = neu(p.images, null);
-        p.imgJobs = neu(p.imgJobs, { model: 'neu', id: '' });
-        p.imgOk = neu(p.imgOk, false);
-        p.imgVersuche = neu(p.imgVersuche, 0);
-        p.imgSanft = neu(p.imgSanft, false);
-        p.imgErsatz = neu(p.imgErsatz, false);
-        status = 'scene_images';
+    if (o.status !== 'review') return NextResponse.json({ error: 'Nur bei fertigem Film möglich' }, { status: 409 });
+    const setze = (key: string, i: number, v: any) => { const arr = [...(p[key] ?? [])]; arr[i] = v; p[key] = arr; };
+    let bild = false, text = false;
+    for (const k of liste) {
+      const i = Number(k.szene) - 1;
+      if (!(i >= 0 && i < script.szenen.length)) return NextResponse.json({ error: `Szene ${k.szene} gibt es nicht` }, { status: 400 });
+      if (k.art === 'text') {
+        const t = String(k.text ?? '').trim();
+        if (!t) return NextResponse.json({ error: `Szene ${k.szene}: neuer Satz fehlt` }, { status: 400 });
+        script.szenen[i] = { ...script.szenen[i], text: t };
+        setze('voices', i, null);
+        setze('voiceSek', i, null);
+        text = true;
+        continue;
       }
-      p.clips = neu(p.clips, null);
-      p.vidJobs = neu(p.vidJobs, { model: 'neu', id: '' });
-      p.vidRuhig = neu(p.vidRuhig, false);
+      if (k.art === 'bild') {
+        setze('images', i, null);
+        setze('imgJobs', i, { model: 'neu', id: '' });
+        setze('imgOk', i, false);
+        setze('imgVersuche', i, 0);
+        setze('imgSanft', i, false);
+        setze('imgErsatz', i, false);
+        bild = true;
+      }
+      setze('clips', i, null);
+      setze('vidJobs', i, { model: 'neu', id: '' });
+      setze('vidRuhig', i, false);
     }
-    for (const k of ['renderId', 'renderIdHoch', 'filmHoch', 'hochFailed', 'film']) delete p[k];
+    // Hinweise in neue Bild und Bewegungsbeschreibungen umsetzen (parallel)
+    await Promise.all(
+      liste
+        .filter((k) => k.art !== 'text' && String(k.hinweis ?? '').trim())
+        .map(async (k) => {
+          const i = Number(k.szene) - 1;
+          script.szenen[i] = { ...script.szenen[i], ...(await szeneVerbessern(script.szenen[i], String(k.hinweis).trim())) };
+        })
+    );
+    for (const key of ['renderId', 'renderIdHoch', 'filmHoch', 'hochFailed', 'film']) delete p[key];
+    // Bilder zuerst, dann Stimme, dann Videos; die Pipeline erledigt jeweils nur die geleerten Szenen
+    const status = bild ? 'scene_images' : text ? 'audio' : 'scene_videos';
     await updateOrder(o.id, { status, script, pipeline: p, film_url: null, attempts: 0, error: null, locked_until: null });
   } else {
     return NextResponse.json({ error: 'Unbekannte Aktion' }, { status: 400 });
