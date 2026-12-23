@@ -66,7 +66,7 @@ export default function SzenenKorrektur({ id, szenen }: { id: string; szenen: Sz
       body: JSON.stringify({ action: 'scene_fix', korrekturen }),
     });
     setBusy(false);
-    if (!res.ok) alert((await res.json().catch(() => ({}))).error ?? 'Fehler');
+    if (!res.ok) alert(((await res.json().catch(() => ({}))).error ?? 'Das Abschicken hat nicht geklappt.') + ' Deine Korrekturen bleiben gespeichert, du kannst es gleich nochmals versuchen.');
     else {
       try { localStorage.removeItem(key); } catch {}
       alert(`${korrekturen.length} Szene${korrekturen.length > 1 ? 'n werden' : ' wird'} korrigiert. In etwa 10 bis 20 Minuten kommt die Mail, dass der Film wieder auf dich wartet.`);
