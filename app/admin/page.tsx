@@ -1,6 +1,8 @@
 import { db, signedUrl } from '@/lib/db';
 import AdminActions from './AdminActions';
 import ReviewActions from './ReviewActions';
+import SzenenKorrektur from './SzenenKorrektur';
+import { SCENE_SECONDS } from '@/lib/config';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -15,6 +17,22 @@ export default async function Admin() {
     }))
   );
   const review = rows.filter((o) => o.status === 'review');
+  // Szenenliste mit Startzeit im Film, damit man die Stelle findet
+  const szenenVon = async (o: any) => {
+    const p = o.pipeline ?? {};
+    let t = 0;
+    return Promise.all(
+      (o.script?.szenen ?? []).map(async (s: any, i: number) => {
+        const v = p.voiceSek?.[i] ?? 0;
+        const lang = String(p.clips?.[i] ?? '').startsWith('bild:') || p.vidLang?.[i];
+        const d = lang && v > SCENE_SECONDS - 0.6 ? Math.min(10, Math.ceil((v + 0.9) * 10) / 10) : SCENE_SECONDS;
+        const ab = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+        t += d;
+        return { nr: i + 1, ab, text: s.text, bild: p.images?.[i] ? await signedUrl(p.images[i], 60 * 60) : null };
+      })
+    );
+  };
+  const reviewSzenen = await Promise.all(review.map(szenenVon));
   const { data: reviews } = await db().from('reviews').select('*').order('created_at', { ascending: false }).limit(100);
 
   return (
@@ -22,11 +40,12 @@ export default async function Admin() {
       <h1>Kontrollseite</h1>
       <p className="mute">{review.length} Filme warten auf deine Freigabe.</p>
 
-      {review.map((o) => (
+      {review.map((o, k) => (
         <div className="card" key={o.id}>
           <h3>{o.script?.titel} <span className="mute">für {o.data?.b}</span></h3>
           {o.film && <video src={o.film} controls playsInline style={{ width: '100%', borderRadius: 14 }} />}
           <AdminActions id={o.id} status={o.status} />
+          <SzenenKorrektur id={o.id} szenen={reviewSzenen[k]} />
         </div>
       ))}
 

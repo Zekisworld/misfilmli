@@ -226,6 +226,20 @@ Antworte nur mit JSON, Schlüssel genau wie im Text geschrieben: {"namen": {"Kue
   return Object.fromEntries(Object.entries(n).filter(([k, v]) => typeof v === 'string' && k.trim() && v.trim() && k !== v)) as Record<string, string>;
 }
 
+// Einzelne Szene nach einem Hinweis aus dem Kontrollzentrum verbessern (Bild und Bewegung, englisch für die Bild und Video KI)
+export async function szeneVerbessern(szene: any, hinweis: string): Promise<{ bild: string; bewegung: string }> {
+  const j = await askJson(`Eine Szene aus einem animierten Geschenkfilm ist misslungen. Schreibe Bildbeschreibung und Bewegung neu, so dass der Fehler nicht mehr passieren kann.
+Bisher:
+bild: ${szene.bild}
+bewegung: ${szene.bewegung}
+Erzähltext dieser Szene: ${szene.text}
+Figuren in der Szene: ${(szene.wer ?? []).join(', ')}
+Was nicht stimmt: ${hinweis}
+Regeln: Englisch. Die Figuren bleiben an ihrem Platz (niemand geht, läuft oder trägt etwas an einen anderen Ort). Einfache, ruhige, natürliche Bewegungen, freundliche Gesichter, keine herausgestreckte Zunge, keine Grimassen. Das Bild passt weiterhin zum Erzähltext. Bewegung endet mit einer langsamen Kamerabewegung.
+Antworte nur mit JSON: {"bild": "...", "bewegung": "..."}`, 800);
+  return { bild: String(j?.bild || szene.bild), bewegung: String(j?.bewegung || szene.bewegung) };
+}
+
 // Satz kürzen, wenn er gesprochen nicht in eine Szene passt
 export async function kuerzer(text: string, sekunden: number, data: any): Promise<string> {
   const ziel = Math.max(6, Math.round(text.split(/\s+/).length * (8.5 / sekunden)) - 1);

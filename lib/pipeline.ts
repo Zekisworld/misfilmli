@@ -320,6 +320,11 @@ async function step(o: any) {
         }
         voices[i] = await putFile(`${o.id}/stimme${i + 1}.mp3`, mp3, 'audio/mpeg');
         voiceSek[i] = audioSeconds(mp3) || null;
+        // Neuer, längerer Satz bei kurzem Clip: Clip in passender Länge neu erstellen
+        if (p.clips?.[i] && !String(p.clips[i]).startsWith('bild:') && p.vidLang?.[i] === false && (voiceSek[i] ?? 0) > SCENE_SECONDS - 0.6) {
+          p.clips = [...p.clips]; p.clips[i] = null;
+          p.vidJobs = [...(p.vidJobs ?? [])]; p.vidJobs[i] = { model: 'neu', id: '' };
+        }
         made++;
       }
       if (gekuerzt) await updateOrder(o.id, { script: { ...o.script, szenen: scenes } });
@@ -330,7 +335,7 @@ async function step(o: any) {
         brief = await putFile(`${o.id}/brief.mp3`, mp3, 'audio/mpeg');
       }
       const done = sceneDone && (!o.script.brief || brief);
-      return save({ voices, voiceSek, briefVoice: brief }, done ? (p.clips?.length && p.clips.every(Boolean) ? 'extras' : 'scene_videos') : undefined);
+      return save({ voices, voiceSek, briefVoice: brief, clips: p.clips, vidJobs: p.vidJobs }, done ? (p.clips?.length && p.clips.every(Boolean) ? 'extras' : 'scene_videos') : undefined);
     }
 
     case 'extras': {

@@ -24,7 +24,7 @@ export default function AdminActions({ id, status, small }: { id: string; status
       {status === 'review' && <button className={cls} style={style} disabled={busy} onClick={() => act('deliver')}>Freigeben und verschicken</button>}
       <button className="btn ghost" style={style} disabled={busy} onClick={() => act('test_copy', 'Neue Testbestellung mit denselben Angaben und Fotos starten? Ohne Zahlung, Drehbuch wird automatisch freigegeben.')}>Als Test nochmals bestellen</button>
       {status === 'review' && <button className="btn ghost" style={style} disabled={busy} onClick={() => act('recut', 'Film nur neu schneiden? Szenen und Stimme bleiben gleich.')}>Nur neu schneiden</button>}
-      {status === 'review' && <button className="btn ghost" style={style} disabled={busy} onClick={() => act('redo_film', 'Film komplett neu produzieren?')}>Neu produzieren</button>}
+      {status === 'review' && <button className="btn ghost" style={style} disabled={busy} onClick={() => act('redo_film', 'Wirklich den ganzen Film neu produzieren? Dabei entstehen auch die Figuren neu und können anders aussehen. Für einzelne Fehler besser „Eine Szene korrigieren“ nehmen.')}>Alles neu produzieren</button>}
       {status === 'failed' && <button className={cls} style={style} disabled={busy} onClick={() => act('retry')}>Neu starten</button>}
     </div>
   );
