@@ -79,7 +79,13 @@ export async function POST(req: Request, { params }: { params: { id: string } })
         .filter((k) => k.art !== 'text' && String(k.hinweis ?? '').trim())
         .map(async (k) => {
           const i = Number(k.szene) - 1;
-          script.szenen[i] = { ...script.szenen[i], ...(await szeneVerbessern(script.szenen[i], String(k.hinweis).trim())) };
+          const h = String(k.hinweis).trim();
+          // Klappt das Umschreiben nicht, geht der Hinweis direkt an die Bild und Video KI
+          const besser = await szeneVerbessern(script.szenen[i], h).catch(() => ({
+            bild: `${script.szenen[i].bild} Avoid this mistake: ${h}`,
+            bewegung: `${script.szenen[i].bewegung} Avoid this mistake: ${h}`,
+          }));
+          script.szenen[i] = { ...script.szenen[i], ...besser };
         })
     );
     for (const key of ['renderId', 'renderIdHoch', 'filmHoch', 'hochFailed', 'film']) delete p[key];

@@ -221,7 +221,7 @@ Dabei werden Namen und Kosenamen, die wie hochdeutsche Wörter aussehen, fälsch
 Schenkende Person(en): ${data?.a ?? ''}. Beschenkte Person(en): ${data?.b ?? ''}.
 Text: ${texte.join(' ')}
 Finde alle Namen und Kosenamen von Personen und Tieren im Text, bei denen das passieren könnte. Gib für jeden eine Schreibweise, die die Übersetzungs KI unverändert lässt und die in Zürichdeutsch richtig klingt. Ein Kosename, der ein Mundartwort ist, kommt in Mundart Schreibweise (Kueche wird Chueche, Schätzeli bleibt Schätzeli). Normale Vornamen wie Anna, Selina oder Marco gehören nicht in die Liste.
-Antworte nur mit JSON, Schlüssel genau wie im Text geschrieben: {"namen": {"Kueche": "Chueche"}} oder {"namen": {}}`, 600);
+Antworte nur mit JSON, Schlüssel genau wie im Text geschrieben: {"namen": {"Kueche": "Chueche"}} oder {"namen": {}}`, 2000);
   const n = j?.namen && typeof j.namen === 'object' ? j.namen : {};
   return Object.fromEntries(Object.entries(n).filter(([k, v]) => typeof v === 'string' && k.trim() && v.trim() && k !== v)) as Record<string, string>;
 }
@@ -236,7 +236,7 @@ Erzähltext dieser Szene: ${szene.text}
 Figuren in der Szene: ${(szene.wer ?? []).join(', ')}
 Was nicht stimmt: ${hinweis}
 Regeln: Englisch. Die Figuren bleiben an ihrem Platz (niemand geht, läuft oder trägt etwas an einen anderen Ort). Einfache, ruhige, natürliche Bewegungen, freundliche Gesichter, keine herausgestreckte Zunge, keine Grimassen. Das Bild passt weiterhin zum Erzähltext. Bewegung endet mit einer langsamen Kamerabewegung.
-Antworte nur mit JSON: {"bild": "...", "bewegung": "..."}`, 800);
+Antworte nur mit JSON: {"bild": "...", "bewegung": "..."}`, 3000);
   return { bild: String(j?.bild || szene.bild), bewegung: String(j?.bewegung || szene.bewegung) };
 }
 
